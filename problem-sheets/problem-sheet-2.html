@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Problem Sheet 2</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn home" href="../index.html">Contents</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Problem Sheet 2</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+
+        <div class="problem">
+    <p class="problem-tag">Problem 1</p>
+    <p>Solve the following BVP (Boundary Value Problem) using finite difference method with step size \(h = \frac{1}{4}\). Then compare with exact values</p>
+    \[
+    \frac{d^2y}{dx^2} = e^x, \quad y(0) = -5, \quad y(1) = e.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Grid Partition &amp; Finite Difference Discretization</h3>
+            <p>The domain is \([0, 1]\) with uniform step size \(h = \Delta x = \frac{1}{4} = 0.25\). Dividing \([0, 1]\) into \(N = \frac{1 - 0}{1/4} = 4\) equal subintervals gives the grid points \(x_i = i h\) (\(i = 0, 1, 2, 3, 4\)):</p>
+            \[
+            x_0 = 0, \qquad x_1 = \frac{1}{4} = 0.25, \qquad x_2 = \frac{1}{2} = 0.50, \qquad x_3 = \frac{3}{4} = 0.75, \qquad x_4 = 1
+            \]
+
+            <p>Let \(Y_i \approx y(x_i)\) denote the finite difference approximation at grid node \(x_i\). From the given Dirichlet boundary conditions:</p>
+            \[
+            Y_0 = y(0) = -5, \qquad Y_4 = y(1) = e
+            \]
+            <p>We need to determine the three interior nodal values \(Y_1, Y_2,\) and \(Y_3\).</p>
+
+            <p><strong>Second-Order Central Difference Formula:</strong><br>
+            At each interior node \(x_i\) (\(i = 1, 2, 3\)), we approximate the second derivative using the central difference formula:</p>
+            \[
+            \left.\frac{d^2y}{dx^2}\right|_{x=x_i} \approx \frac{Y_{i+1} - 2Y_i + Y_{i-1}}{h^2}
+            \]
+            <p>Substituting this into the ODE \(\frac{d^2y}{dx^2} = e^x\) with \(h = \frac{1}{4}\) (so \(\frac{1}{h^2} = 16\)) yields:</p>
+            \[
+            \frac{Y_{i+1} - 2Y_i + Y_{i-1}}{(1/4)^2} = e^{x_i} \implies 16(Y_{i+1} - 2Y_i + Y_{i-1}) = e^{x_i}, \quad i = 1, 2, 3
+            \]
+
+            <h3>2. Setting Up &amp; Solving the Linear System</h3>
+            <p>Writing the difference equation at each interior node \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = \frac{1}{4}\)):</strong>
+                    \[
+                    16(Y_2 - 2Y_1 + Y_0) = e^{1/4}
+                    \]
+                    Substituting \(Y_0 = -5\):
+                    \[
+                    16(Y_2 - 2Y_1 - 5) = e^{1/4} \implies -32Y_1 + 16Y_2 = 80 + e^{1/4} \tag{1}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = \frac{1}{2}\)):</strong>
+                    \[
+                    16(Y_3 - 2Y_2 + Y_1) = e^{1/2} \implies 16Y_1 - 32Y_2 + 16Y_3 = e^{1/2} \tag{2}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = \frac{3}{4}\)):</strong>
+                    \[
+                    16(Y_4 - 2Y_3 + Y_2) = e^{3/4}
+                    \]
+                    Substituting \(Y_4 = e\):
+                    \[
+                    16(e - 2Y_3 + Y_2) = e^{3/4} \implies 16Y_2 - 32Y_3 = -16e + e^{3/4} \tag{3}
+                    \]
+                </li>
+            </ul>
+
+            <p><strong>Tridiagonal Matrix Form \(A\mathbf{Y} = \mathbf{b}\):</strong></p>
+            \[
+            \begin{bmatrix}
+            -32 & 16 & 0 \\
+            16 & -32 & 16 \\
+            0 & 16 & -32
+            \end{bmatrix}
+            \begin{bmatrix}
+            Y_1 \\ Y_2 \\ Y_3
+            \end{bmatrix}
+            =
+            \begin{bmatrix}
+            80 + e^{1/4} \\
+            e^{1/2} \\
+            -16e + e^{3/4}
+            \end{bmatrix}
+            \]
+
+            <p><strong>Solving for \(Y_1, Y_2, Y_3\):</strong><br>
+            Dividing equations (1), (2), and (3) by \(16\) simplifies the system to:</p>
+            \[
+            \begin{aligned}
+            -2Y_1 + Y_2 &= 5 + \frac{1}{16}e^{1/4} \qquad &\text{(1')} \\
+            Y_1 - 2Y_2 + Y_3 &= \frac{1}{16}e^{1/2} \qquad &\text{(2')} \\
+            Y_2 - 2Y_3 &= -e + \frac{1}{16}e^{3/4} \qquad &\text{(3')}
+            \end{aligned}
+            \]
+            <p>Adding \(\text{(1')} + 2\times\text{(2')} + \text{(3')}\) eliminates \(Y_1\) and \(Y_3\):</p>
+            \[
+            -2Y_2 = 5 - e + \frac{1}{16}\left(e^{1/4} + 2e^{1/2} + e^{3/4}\right) \implies Y_2 = \frac{e - 5}{2} - \frac{1}{32}\left(e^{1/4} + 2e^{1/2} + e^{3/4}\right)
+            \]
+            <p>Back-substituting \(Y_2\) into \(\text{(1')}\) and \(\text{(3')}\):</p>
+            \[
+            Y_1 = \frac{1}{2}\left(Y_2 - 5 - \frac{1}{16}e^{1/4}\right) = \frac{e - 15}{4} - \frac{1}{64}\left(3e^{1/4} + 2e^{1/2} + e^{3/4}\right)
+            \]
+            \[
+            Y_3 = \frac{1}{2}\left(Y_2 + e - \frac{1}{16}e^{3/4}\right) = \frac{3e - 5}{4} - \frac{1}{64}\left(e^{1/4} + 2e^{1/2} + 3e^{3/4}\right)
+            \]
+
+            <p>Using the values \(e \approx 2.7182818\), \(e^{1/4} \approx 1.2840254\), \(e^{1/2} \approx 1.6487213\), and \(e^{3/4} \approx 2.1170000\):</p>
+            <ul>
+                <li>\(Y_1 \approx -3.0704295 - 0.1447894 = -3.2152189 \approx -3.2152\)</li>
+                <li>\(Y_2 \approx -1.1408591 - 0.2093271 = -1.3501862 \approx -1.3502\)</li>
+                <li>\(Y_3 \approx 0.7887114 - 0.1708198 = 0.6178916 \approx 0.6179\)</li>
+            </ul>
+
+            <h3>3. Exact Analytical Solution</h3>
+            <p>To find the exact solution, integrate \(\frac{d^2y}{dx^2} = e^x\) twice with respect to \(x\):</p>
+            \[
+            \frac{dy}{dx} = e^x + C_1 \implies y(x) = e^x + C_1 x + C_2
+            \]
+            <p>Applying the boundary conditions \(y(0) = -5\) and \(y(1) = e\):</p>
+            <ul>
+                <li>At \(x = 0\): \(y(0) = e^0 + C_2 = -5 \implies 1 + C_2 = -5 \implies C_2 = -6\)</li>
+                <li>At \(x = 1\): \(y(1) = e^1 + C_1(1) - 6 = e \implies C_1 = 6\)</li>
+            </ul>
+            <p>Thus, the exact solution of the BVP is:</p>
+            \[
+            y(x) = e^x + 6x - 6
+            \]
+
+            <p>Evaluating \(y(x)\) at the interior grid nodes:</p>
+            <ul>
+                <li>\(y(0.25) = e^{0.25} + 6(0.25) - 6 = 1.2840254 - 4.5 = -3.2159746 \approx -3.2160\)</li>
+                <li>\(y(0.50) = e^{0.50} + 6(0.50) - 6 = 1.6487213 - 3.0 = -1.3512787 \approx -1.3513\)</li>
+                <li>\(y(0.75) = e^{0.75} + 6(0.75) - 6 = 2.1170000 - 1.5 = 0.6170000 \approx 0.6170\)</li>
+            </ul>
+
+            <h3>4. Comparison Between Finite Difference and Exact Values</h3>
+            <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; text-align: center;">
+                <thead>
+                    <tr>
+                        <th>Node \(x_i\)</th>
+                        <th>Finite Difference \(Y_i\)</th>
+                        <th>Exact Value \(y(x_i)\)</th>
+                        <th>Absolute Error \(|y(x_i) - Y_i|\)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>\(x_0 = 0.00\)</td>
+                        <td>\(-5.0000\)</td>
+                        <td>\(-5.0000\)</td>
+                        <td>\(0\) (Boundary)</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_1 = 0.25\)</td>
+                        <td>\(-3.2152\)</td>
+                        <td>\(-3.2160\)</td>
+                        <td>\(0.0008\) (\(7.56 \times 10^{-4}\))</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_2 = 0.50\)</td>
+                        <td>\(-1.3502\)</td>
+                        <td>\(-1.3513\)</td>
+                        <td>\(0.0011\) (\(1.09 \times 10^{-3}\))</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_3 = 0.75\)</td>
+                        <td>\(0.6179\)</td>
+                        <td>\(0.6170\)</td>
+                        <td>\(0.0009\) (\(8.92 \times 10^{-4}\))</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_4 = 1.00\)</td>
+                        <td>\(e \approx 2.7183\)</td>
+                        <td>\(e \approx 2.7183\)</td>
+                        <td>\(0\) (Boundary)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>The finite difference approximations closely match the exact analytical values to within \(\sim 10^{-3}\), reflecting the second-order \(O(h^2)\) accuracy of the central difference discretization.</p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 2</p>
+    <p>Obtain the system of equations \(AU = b\) to solve the following Laplace equation using finite difference method, with \(\Delta x = \Delta y = \frac{1}{3}\)</p>
+    \[
+    \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0, \quad 0 < x < 1, \quad 0 < y < 1
+    \]
+    <p>and \(u(x,y) = x^2 - y^2\) on it's boundary.</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Grid Discretization, Interior Nodes &amp; Boundary Values</h3>
+            <p>We partition the square domain \([0, 1] \times [0, 1]\) using uniform step sizes \(\Delta x = \Delta y = h = \frac{1}{3}\). This divides both intervals \([0, 1]\) into \(N = \frac{1 - 0}{1/3} = 3\) subintervals:</p>
+            <ul>
+                <li><strong>Spatial grid nodes along \(x\) (\(x_i = i\Delta x\), \(i = 0, 1, 2, 3\)):</strong>
+                    \[
+                    x_0 = 0, \qquad x_1 = \frac{1}{3}, \qquad x_2 = \frac{2}{3}, \qquad x_3 = 1
+                    \]
+                </li>
+                <li><strong>Spatial grid nodes along \(y\) (\(y_j = j\Delta y\), \(j = 0, 1, 2, 3\)):</strong>
+                    \[
+                    y_0 = 0, \qquad y_1 = \frac{1}{3}, \qquad y_2 = \frac{2}{3}, \qquad y_3 = 1
+                    \]
+                </li>
+            </ul>
+
+            <p>Let \(U_{i,j} \approx u(x_i, y_j)\) denote the numerical approximation at grid node \((x_i, y_j)\). Nodes with \(i \in \{0, 3\}\) or \(j \in \{0, 3\}\) lie on the boundary of the unit square, leaving <strong>4 interior unknowns</strong>:</p>
+            \[
+            U_{1,1} \approx u\!\left(\frac{1}{3}, \frac{1}{3}\right), \quad U_{2,1} \approx u\!\left(\frac{2}{3}, \frac{1}{3}\right), \quad U_{1,2} \approx u\!\left(\frac{1}{3}, \frac{2}{3}\right), \quad U_{2,2} \approx u\!\left(\frac{2}{3}, \frac{2}{3}\right)
+            \]
+
+            <p><strong>Evaluation of Dirichlet Boundary Conditions \(u(x, y) = x^2 - y^2\):</strong></p>
+            <ul>
+                <li><strong>Bottom boundary (\(y = 0\), \(j = 0\)):</strong> \(u(x, 0) = x^2 - 0 = x^2 \implies\)
+                    \[
+                    U_{1,0} = u\!\left(\frac{1}{3}, 0\right) = \left(\frac{1}{3}\right)^2 = \frac{1}{9}, \qquad U_{2,0} = u\!\left(\frac{2}{3}, 0\right) = \left(\frac{2}{3}\right)^2 = \frac{4}{9}
+                    \]
+                </li>
+                <li><strong>Top boundary (\(y = 1\), \(j = 3\)):</strong> \(u(x, 1) = x^2 - 1 \implies\)
+                    \[
+                    U_{1,3} = u\!\left(\frac{1}{3}, 1\right) = \frac{1}{9} - 1 = -\frac{8}{9}, \qquad U_{2,3} = u\!\left(\frac{2}{3}, 1\right) = \frac{4}{9} - 1 = -\frac{5}{9}
+                    \]
+                </li>
+                <li><strong>Left boundary (\(x = 0\), \(i = 0\)):</strong> \(u(0, y) = 0 - y^2 = -y^2 \implies\)
+                    \[
+                    U_{0,1} = u\!\left(0, \frac{1}{3}\right) = -\left(\frac{1}{3}\right)^2 = -\frac{1}{9}, \qquad U_{0,2} = u\!\left(0, \frac{2}{3}\right) = -\left(\frac{2}{3}\right)^2 = -\frac{4}{9}
+                    \]
+                </li>
+                <li><strong>Right boundary (\(x = 1\), \(i = 3\)):</strong> \(u(1, y) = 1 - y^2 \implies\)
+                    \[
+                    U_{3,1} = u\!\left(1, \frac{1}{3}\right) = 1 - \frac{1}{9} = \frac{8}{9}, \qquad U_{3,2} = u\!\left(1, \frac{2}{3}\right) = 1 - \frac{4}{9} = \frac{5}{9}
+                    \]
+                </li>
+            </ul>
+
+            <h3>2. Five-Point Central Difference Discretization</h3>
+            <p>At any interior grid node \((x_i, y_j)\), we approximate the second-order partial derivatives using second-order central differences:</p>
+            \[
+            \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i, y_j)} \approx \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}, \qquad \left.\frac{\partial^2 u}{\partial y^2}\right|_{(x_i, y_j)} \approx \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta y)^2}
+            \]
+            <p>Substituting these into the 2D Laplace equation \(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0\) yields:</p>
+            \[
+            \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2} + \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta y)^2} = 0
+            \]
+            <p>Since \(\Delta x = \Delta y = h = \frac{1}{3}\), multiplying through by \(h^2 = \frac{1}{9}\) gives the standard <strong>5-point finite difference formula</strong>:</p>
+            \[
+            U_{i+1,j} + U_{i-1,j} + U_{i,j+1} + U_{i,j-1} - 4U_{i,j} = 0, \quad i, j \in \{1, 2\}
+            \]
+
+            <h3>3. Setting Up Equations at Each Interior Node</h3>
+            <p>Applying the 5-point difference stencil at each of the four interior nodes and moving known boundary values to the right-hand side:</p>
+
+            <p><strong>1. At node \((i = 1, j = 1)\):</strong></p>
+            \[
+            U_{2,1} + U_{0,1} + U_{1,2} + U_{1,0} - 4U_{1,1} = 0
+            \]
+            \[
+            -4U_{1,1} + U_{2,1} + U_{1,2} = -U_{0,1} - U_{1,0} = -\left(-\frac{1}{9}\right) - \frac{1}{9} = 0 \tag{1}
+            \]
+
+            <p><strong>2. At node \((i = 2, j = 1)\):</strong></p>
+            \[
+            U_{3,1} + U_{1,1} + U_{2,2} + U_{2,0} - 4U_{2,1} = 0
+            \]
+            \[
+            U_{1,1} - 4U_{2,1} + U_{2,2} = -U_{3,1} - U_{2,0} = -\frac{8}{9} - \frac{4}{9} = -\frac{12}{9} = -\frac{4}{3} \tag{2}
+            \]
+
+            <p><strong>3. At node \((i = 1, j = 2)\):</strong></p>
+            \[
+            U_{2,2} + U_{0,2} + U_{1,3} + U_{1,1} - 4U_{1,2} = 0
+            \]
+            \[
+            U_{1,1} - 4U_{1,2} + U_{2,2} = -U_{0,2} - U_{1,3} = -\left(-\frac{4}{9}\right) - \left(-\frac{8}{9}\right) = \frac{12}{9} = \frac{4}{3} \tag{3}
+            \]
+
+            <p><strong>4. At node \((i = 2, j = 2)\):</strong></p>
+            \[
+            U_{3,2} + U_{1,2} + U_{2,3} + U_{2,1} - 4U_{2,2} = 0
+            \]
+            \[
+            U_{2,1} + U_{1,2} - 4U_{2,2} = -U_{3,2} - U_{2,3} = -\frac{5}{9} - \left(-\frac{5}{9}\right) = 0 \tag{4}
+            \]
+
+            <h3>4. System of Linear Equations in Matrix Form (\(AU = b\))</h3>
+            <p>Ordering the unknown vector as \(U = \begin{bmatrix} U_{1,1} & U_{2,1} & U_{1,2} & U_{2,2} \end{bmatrix}^T\), equations (1)–(4) take the matrix form \(AU = b\):</p>
+            \[
+            \begin{bmatrix}
+            -4 & 1 & 1 & 0 \\[6pt]
+            1 & -4 & 0 & 1 \\[6pt]
+            1 & 0 & -4 & 1 \\[6pt]
+            0 & 1 & 1 & -4
+            \end{bmatrix}
+            \begin{bmatrix}
+            U_{1,1} \\[6pt]
+            U_{2,1} \\[6pt]
+            U_{1,2} \\[6pt]
+            U_{2,2}
+            \end{bmatrix}
+            =
+            \begin{bmatrix}
+            0 \\[6pt]
+            -\dfrac{4}{3} \\[10pt]
+            \dfrac{4}{3} \\[8pt]
+            0
+            \end{bmatrix}
+            \]
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 3</p>
+    <p>Find the system of equations \(AU = b\) to perform two iterations for solving the following 1D heat equation using Crank–Nicolson scheme, with \(r = 0.4, \Delta x = \frac{1}{4}\)</p>
+    \[
+    \frac{\partial u}{\partial t} = 4 \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0.
+    \]
+    \[
+    u(0,t) = u(1,t) = 0, \quad t \ge 0 \text{ and } u(x,0) = x(1-x), \quad 0 < x < 1.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Crank–Nicolson Scheme Formulation</h3>
+            <p>Consider the 1D heat equation \(\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}\) with thermal diffusivity \(\alpha = 4\). Let \(U_{i,j} \approx u(x_i, t_j)\) denote the numerical approximation at spatial grid node \(x_i = i\Delta x\) and time level \(t_j = j\Delta t\).</p>
+
+            <p>In the <strong>Crank–Nicolson scheme</strong>, we evaluate the PDE at the half-time level \((x_i, t_{j+1/2})\) using a central difference in time and the average of second-order central differences in space at time levels \(j\) and \(j+1\):</p>
+            \[
+            \frac{U_{i,j+1} - U_{i,j}}{\Delta t} = \frac{\alpha}{2} \left[ \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2} + \frac{U_{i+1,j+1} - 2U_{i,j+1} + U_{i-1,j+1}}{(\Delta x)^2} \right]
+            \]
+
+            <p>Defining the dimensionless mesh ratio \(r = \frac{\alpha \Delta t}{(\Delta x)^2}\) and multiplying both sides by \(\Delta t\):</p>
+            \[
+            U_{i,j+1} - U_{i,j} = \frac{r}{2} \left( U_{i+1,j} - 2U_{i,j} + U_{i-1,j} + U_{i+1,j+1} - 2U_{i,j+1} + U_{i-1,j+1} \right)
+            \]
+            <p>Grouping unknown values at time level \(j+1\) on the left-hand side and known values at time level \(j\) on the right-hand side gives the general Crank–Nicolson recurrence:</p>
+            \[
+            -\frac{r}{2} U_{i-1,j+1} + (1 + r) U_{i,j+1} - \frac{r}{2} U_{i+1,j+1} = \frac{r}{2} U_{i-1,j} + (1 - r) U_{i,j} + \frac{r}{2} U_{i+1,j}
+            \]
+
+            <p>Substituting the given mesh ratio \(r = 0.4\) (so \(\frac{r}{2} = 0.2\), \(1 + r = 1.4\), and \(1 - r = 0.6\)):</p>
+            \[
+            -0.2\, U_{i-1,j+1} + 1.4\, U_{i,j+1} - 0.2\, U_{i+1,j+1} = 0.2\, U_{i-1,j} + 0.6\, U_{i,j} + 0.2\, U_{i+1,j} \tag{1}
+            \]
+
+            <h3>2. Grid Discretization, Initial &amp; Boundary Conditions</h3>
+            <p>For the spatial domain \([0, 1]\) with step size \(\Delta x = \frac{1}{4} = 0.25\), there are \(N = \frac{1 - 0}{1/4} = 4\) subintervals with grid nodes:</p>
+            \[
+            x_0 = 0, \qquad x_1 = \frac{1}{4} = 0.25, \qquad x_2 = \frac{1}{2} = 0.50, \qquad x_3 = \frac{3}{4} = 0.75, \qquad x_4 = 1
+            \]
+
+            <p>From \(r = \frac{\alpha \Delta t}{(\Delta x)^2} = 0.4\) with \(\alpha = 4\) and \(\Delta x = \frac{1}{4}\), the time step size is:</p>
+            \[
+            \Delta t = \frac{r (\Delta x)^2}{\alpha} = \frac{0.4 \times (1/4)^2}{4} = \frac{0.1}{16} = \frac{1}{160} = 0.00625
+            \]
+            <p>Thus, the time levels for the first two iterations are \(t_0 = 0\) (\(j = 0\)), \(t_1 = 0.00625\) (\(j = 1\), Iteration 1), and \(t_2 = 0.0125\) (\(j = 2\), Iteration 2).</p>
+
+            <ul>
+                <li><strong>Dirichlet Boundary Conditions (\(u(0,t) = u(1,t) = 0\) for \(t \ge 0\)):</strong>
+                    \[
+                    U_{0,0} = U_{0,1} = U_{0,2} = 0, \qquad U_{4,0} = U_{4,1} = U_{4,2} = 0
+                    \]
+                </li>
+                <li><strong>Initial Condition Values at \(t_0 = 0\) (\(u(x,0) = x(1-x)\) for \(0 < x < 1\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,0} &= u\!\left(\frac{1}{4}, 0\right) = \frac{1}{4}\left(1 - \frac{1}{4}\right) = \frac{3}{16} = 0.1875 \\[4pt]
+                    U_{2,0} &= u\!\left(\frac{1}{2}, 0\right) = \frac{1}{2}\left(1 - \frac{1}{2}\right) = \frac{1}{4} = 0.2500 \\[4pt]
+                    U_{3,0} &= u\!\left(\frac{3}{4}, 0\right) = \frac{3}{4}\left(1 - \frac{3}{4}\right) = \frac{3}{16} = 0.1875
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>3. Iteration 1 (\(j = 0\), Advancing to \(t_1 = 0.00625\))</h3>
+            <p>Setting \(j = 0\) in equation (1) for the interior nodes \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\):</strong>
+                    \[
+                    -0.2\, U_{0,1} + 1.4\, U_{1,1} - 0.2\, U_{2,1} = 0.2\, U_{0,0} + 0.6\, U_{1,0} + 0.2\, U_{2,0}
+                    \]
+                    Substituting \(U_{0,1} = 0\), \(U_{0,0} = 0\), \(U_{1,0} = 0.1875\), and \(U_{2,0} = 0.25\):
+                    \[
+                    1.4\, U_{1,1} - 0.2\, U_{2,1} = 0.6(0.1875) + 0.2(0.25) = 0.1125 + 0.05 = 0.1625
+                    \]
+                </li>
+                <li><strong>For \(i = 2\):</strong>
+                    \[
+                    -0.2\, U_{1,1} + 1.4\, U_{2,1} - 0.2\, U_{3,1} = 0.2\, U_{1,0} + 0.6\, U_{2,0} + 0.2\, U_{3,0}
+                    \]
+                    Substituting \(U_{1,0} = 0.1875\), \(U_{2,0} = 0.25\), and \(U_{3,0} = 0.1875\):
+                    \[
+                    -0.2\, U_{1,1} + 1.4\, U_{2,1} - 0.2\, U_{3,1} = 0.2(0.1875) + 0.6(0.25) + 0.2(0.1875) = 0.0375 + 0.15 + 0.0375 = 0.2250
+                    \]
+                </li>
+                <li><strong>For \(i = 3\):</strong>
+                    \[
+                    -0.2\, U_{2,1} + 1.4\, U_{3,1} - 0.2\, U_{4,1} = 0.2\, U_{2,0} + 0.6\, U_{3,0} + 0.2\, U_{4,0}
+                    \]
+                    Substituting \(U_{4,1} = 0\), \(U_{2,0} = 0.25\), \(U_{3,0} = 0.1875\), and \(U_{4,0} = 0\):
+                    \[
+                    -0.2\, U_{2,1} + 1.4\, U_{3,1} = 0.2(0.25) + 0.6(0.1875) = 0.05 + 0.1125 = 0.1625
+                    \]
+                </li>
+            </ul>
+
+            <p><strong>System of Equations \(AU^{(1)} = b^{(0)}\) for Iteration 1:</strong></p>
+            \[
+            \begin{bmatrix}
+            1.4 & -0.2 & 0 \\[4pt]
+            -0.2 & 1.4 & -0.2 \\[4pt]
+            0 & -0.2 & 1.4
+            \end{bmatrix}
+            \begin{bmatrix}
+            U_{1,1} \\[4pt]
+            U_{2,1} \\[4pt]
+            U_{3,1}
+            \end{bmatrix}
+            =
+            \begin{bmatrix}
+            0.1625 \\[4pt]
+            0.2250 \\[4pt]
+            0.1625
+            \end{bmatrix}
+            \]
+
+            <p><strong>Solving for \(U^{(1)}\) (to set up Iteration 2):</strong><br>
+            From the first and third equations, \(U_{1,1} = U_{3,1} = \frac{0.1625 + 0.2\, U_{2,1}}{1.4} = \frac{13}{112} + \frac{1}{7}U_{2,1}\). Substituting into the second equation:</p>
+            \[
+            -0.4\left(\frac{13}{112} + \frac{1}{7}U_{2,1}\right) + 1.4\, U_{2,1} = \frac{9}{40} \implies \frac{47}{35}U_{2,1} = \frac{19}{70} \implies U_{2,1} = \frac{19}{94} \approx 0.202128
+            \]
+            <p>Back-substituting gives:</p>
+            \[
+            U_{1,1} = U_{3,1} = \frac{13}{112} + \frac{1}{7}\left(\frac{19}{94}\right) = \frac{109}{752} \approx 0.144947
+            \]
+
+            <h3>4. Iteration 2 (\(j = 1\), Advancing to \(t_2 = 0.0125\))</h3>
+            <p>Setting \(j = 1\) in equation (1) for the interior nodes \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\):</strong>
+                    \[
+                    -0.2\, U_{0,2} + 1.4\, U_{1,2} - 0.2\, U_{2,2} = 0.2\, U_{0,1} + 0.6\, U_{1,1} + 0.2\, U_{2,1}
+                    \]
+                    Since \(U_{0,2} = 0\) and \(U_{0,1} = 0\):
+                    \[
+                    1.4\, U_{1,2} - 0.2\, U_{2,2} = 0.6\left(\frac{109}{752}\right) + 0.2\left(\frac{19}{94}\right) = \frac{479}{3760} \approx 0.127394
+                    \]
+                </li>
+                <li><strong>For \(i = 2\):</strong>
+                    \[
+                    -0.2\, U_{1,2} + 1.4\, U_{2,2} - 0.2\, U_{3,2} = 0.2\, U_{1,1} + 0.6\, U_{2,1} + 0.2\, U_{3,1}
+                    \]
+                    Substituting \(U_{1,1} = U_{3,1} = \frac{109}{752}\) and \(U_{2,1} = \frac{19}{94}\):
+                    \[
+                    -0.2\, U_{1,2} + 1.4\, U_{2,2} - 0.2\, U_{3,2} = 0.2\left(\frac{109}{752}\right) + 0.6\left(\frac{19}{94}\right) + 0.2\left(\frac{109}{752}\right) = \frac{337}{1880} \approx 0.179255
+                    \]
+                </li>
+                <li><strong>For \(i = 3\):</strong>
+                    \[
+                    -0.2\, U_{2,2} + 1.4\, U_{3,2} - 0.2\, U_{4,2} = 0.2\, U_{2,1} + 0.6\, U_{3,1} + 0.2\, U_{4,1}
+                    \]
+                    Since \(U_{4,2} = 0\) and \(U_{4,1} = 0\):
+                    \[
+                    -0.2\, U_{2,2} + 1.4\, U_{3,2} = 0.2\left(\frac{19}{94}\right) + 0.6\left(\frac{109}{752}\right) = \frac{479}{3760} \approx 0.127394
+                    \]
+                </li>
+            </ul>
+
+            <p><strong>System of Equations \(AU^{(2)} = b^{(1)}\) for Iteration 2:</strong></p>
+            \[
+            \begin{bmatrix}
+            1.4 & -0.2 & 0 \\[4pt]
+            -0.2 & 1.4 & -0.2 \\[4pt]
+            0 & -0.2 & 1.4
+            \end{bmatrix}
+            \begin{bmatrix}
+            U_{1,2} \\[4pt]
+            U_{2,2} \\[4pt]
+            U_{3,2}
+            \end{bmatrix}
+            =
+            \begin{bmatrix}
+            0.127394 \\[4pt]
+            0.179255 \\[4pt]
+            0.127394
+            \end{bmatrix}
+            \quad \left(\text{exact: } \begin{bmatrix} \frac{479}{3760} \\[4pt] \frac{337}{1880} \\[4pt] \frac{479}{3760} \end{bmatrix}\right)
+            \]
+            <p><em>(Solving this system yields the numerical solution after two iterations: \(U_{1,2} = U_{3,2} = \frac{28189}{247408} \approx 0.113937\) and \(U_{2,2} = \frac{1419}{8836} \approx 0.160593\).)</em></p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 4</p>
+    <p>The PDE</p>
+    \[
+    \alpha \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = f(x,t), \quad \alpha \in \mathbb{R}
+    \]
+    <p>is discretized using following Finite Difference scheme,</p>
+    \[
+    \frac{\alpha\big(U_{i,j+1} - 0.5(U_{i+1,j} + U_{i-1,j})\big)}{\Delta t} + \frac{U_{i+1,j} - U_{i-1,j}}{2\Delta x} = f_{i,j}, \quad \Delta t = r(\Delta x)^\alpha, \quad r > 0.
+    \]
+    <p>Then find the domain for \(\alpha\) such that the scheme is consistent.</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Definition of Local Truncation Error (LTE) &amp; Consistency</h3>
+            <p>Let \(u(x,t)\) be a sufficiently smooth exact solution of the given PDE at the grid point \((x_i, t_j)\), where \(x_i = i\Delta x\), \(t_j = j\Delta t\), and \(f_{i,j} = f(x_i, t_j)\).</p>
+            <p>Replacing the discrete grid approximations \(U_{i,j}\) in the Lax–Friedrichs scheme with the exact solution values \(u(x_i, t_j)\), we define the <strong>Local Truncation Error</strong> \(\tau_{i,j}\) as:</p>
+            \[
+            \tau_{i,j} = \frac{\alpha\Big[u(x_i, t_j + \Delta t) - 0.5\big(u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j)\big)\Big]}{\Delta t} + \frac{u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j)}{2\Delta x} - f(x_i, t_j)
+            \]
+            <p><strong>Condition for Consistency:</strong><br>
+            A finite difference scheme is <em>consistent</em> with the PDE if the grid spacings refine simultaneously (\(\Delta t \to 0\) as \(\Delta x \to 0^+\)) and the local truncation error vanishes in the limit:</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = 0
+            \]
+
+            <h3>2. Taylor Series Expansions</h3>
+            <p>Expanding each term about the grid point \((x_i, t_j)\) using Taylor's theorem (with all partial derivatives below evaluated at \((x_i, t_j)\)):</p>
+
+            <p><strong>1. Forward expansion in time \(t\):</strong></p>
+            \[
+            u(x_i, t_j + \Delta t) = u(x_i, t_j) + \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!} \frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^3}{3!} \frac{\partial^3 u}{\partial t^3} + \cdots
+            \]
+
+            <p><strong>2. Forward and backward expansions in space \(x\):</strong></p>
+            \[
+            u(x_i + \Delta x, t_j) = u(x_i, t_j) + \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+            \[
+            u(x_i - \Delta x, t_j) = u(x_i, t_j) - \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} - \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} - \cdots
+            \]
+
+            <p><strong>Combining the spatial terms:</strong></p>
+            <ul>
+                <li>Adding the two spatial expansions and multiplying by \(0.5 = \frac{1}{2}\):
+                    \[
+                    0.5\big(u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j)\big) = u(x_i, t_j) + \frac{(\Delta x)^2}{2} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^4}{24} \frac{\partial^4 u}{\partial x^4} + \cdots
+                    \]
+                </li>
+                <li>Subtracting the two spatial expansions and dividing by \(2\Delta x\):
+                    \[
+                    \frac{u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j)}{2\Delta x} = \frac{1}{2\Delta x}\left[2\Delta x \frac{\partial u}{\partial x} + \frac{2(\Delta x)^3}{6} \frac{\partial^3 u}{\partial x^3} + \cdots\right] = \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} + \cdots
+                    \]
+                </li>
+            </ul>
+
+            <h3>3. Simplifying the Local Truncation Error \(\tau_{i,j}\)</h3>
+            <p>Substitute the Taylor expansions into the expression for \(\tau_{i,j}\):</p>
+            \[
+            \begin{aligned}
+            \tau_{i,j} &= \frac{\alpha}{\Delta t}\left[\left(u(x_i, t_j) + \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2} \frac{\partial^2 u}{\partial t^2} + \cdots\right) - \left(u(x_i, t_j) + \frac{(\Delta x)^2}{2} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^4}{24} \frac{\partial^4 u}{\partial x^4} + \cdots\right)\right] \\
+            &\quad + \left(\frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} + \cdots\right) - f(x_i, t_j)
+            \end{aligned}
+            \]
+            <p>Canceling \(u(x_i, t_j)\) and grouping the PDE terms together:</p>
+            \[
+            \tau_{i,j} = \underbrace{\left(\alpha \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} - f(x_i, t_j)\right)}_{=\, 0 \text{ (since } u \text{ satisfies the PDE)}} + \frac{\alpha \Delta t}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 \Delta t} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 \Delta t} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+            <p>Hence, the leading terms of the local truncation error are:</p>
+            \[
+            \tau_{i,j} = \frac{\alpha \Delta t}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 \Delta t} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 \Delta t} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+
+            <h3>4. Determining the Domain of \(\alpha\)</h3>
+            <p>We are given the step-size relation \(\Delta t = r(\Delta x)^\alpha\) with \(r > 0\). Substituting \(\Delta t = r(\Delta x)^\alpha\) into \(\tau_{i,j}\):</p>
+            \[
+            \tau_{i,j} = \frac{\alpha r}{2} (\Delta x)^\alpha \frac{\partial^2 u}{\partial t^2} - \frac{\alpha}{2r} (\Delta x)^{2 - \alpha} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha}{24r} (\Delta x)^{4 - \alpha} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+
+            <p>To determine the values of \(\alpha \in \mathbb{R}\) for which the scheme is consistent as \(\Delta x \to 0^+\), we examine all cases of \(\alpha\):</p>
+            <ol>
+                <li><strong>Case 1 (\(\alpha \le 0\)):</strong>
+                    <ul>
+                        <li>If \(\alpha < 0\), then \(\Delta t = r(\Delta x)^\alpha \to \infty\) as \(\Delta x \to 0^+\), so the time step does not refine to zero and \(\tau_{i,j}\) diverges.</li>
+                        <li>If \(\alpha = 0\), then \(\Delta t = r(\Delta x)^0 = r > 0\) remains fixed rather than approaching \(0\) as \(\Delta x \to 0^+\) (and the PDE degenerates to \(u_x = f(x,t)\)).</li>
+                    </ul>
+                    Thus, the scheme is <strong>not consistent</strong> for \(\alpha \le 0\).
+                </li>
+                <li><strong>Case 2 (\(0 < \alpha < 2\)):</strong>
+                    <ul>
+                        <li>Since \(\alpha > 0\), we have \(\Delta t = r(\Delta x)^\alpha \to 0\) and \((\Delta x)^\alpha \to 0\) as \(\Delta x \to 0^+\).</li>
+                        <li>Since \(\alpha < 2\), we have \(2 - \alpha > 0\) (and \(4 - \alpha > 2 > 0\)), so \((\Delta x)^{2 - \alpha} \to 0\) and \((\Delta x)^{4 - \alpha} \to 0\) as \(\Delta x \to 0^+\).</li>
+                    </ul>
+                    Every term in \(\tau_{i,j}\) vanishes, giving \(\lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = 0\). Thus, the scheme is <strong>consistent</strong> for all \(\alpha \in (0, 2)\).
+                </li>
+                <li><strong>Case 3 (\(\alpha = 2\)):</strong><br>
+                    Here \(\Delta t = r(\Delta x)^2 \to 0\), but the second term becomes \(-\frac{2}{2r}(\Delta x)^0 \frac{\partial^2 u}{\partial x^2} = -\frac{1}{r}\frac{\partial^2 u}{\partial x^2}\). Therefore,
+                    \[
+                    \lim_{\Delta x \to 0^+} \tau_{i,j} = -\frac{1}{r}\frac{\partial^2 u}{\partial x^2} \neq 0 \quad (\text{in general})
+                    \]
+                    The scheme approximates the modified equation \(2u_t + u_x - \frac{1}{r}u_{xx} = f(x,t)\) rather than the original PDE, so it is <strong>not consistent</strong> at \(\alpha = 2\).
+                </li>
+                <li><strong>Case 4 (\(\alpha > 2\)):</strong><br>
+                    Here \(2 - \alpha < 0\), so \((\Delta x)^{2 - \alpha} \to \infty\) as \(\Delta x \to 0^+\), and \(|\tau_{i,j}| \to \infty\). Thus, the scheme is <strong>not consistent</strong> for \(\alpha > 2\).
+                </li>
+            </ol>
+
+            <p>Combining these conditions, the domain of \(\alpha\) for which the scheme is consistent is:</p>
+            \[
+            0 < \alpha < 2 \quad \text{or} \quad \alpha \in (0, 2)
+            \]
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 5</p>
+    <p>Find CFL (stability) condition for the following numerical scheme to solve 1D wave equation</p>
+    \[
+    \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta t)^2} = c^2 \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Identification &amp; Reformulation of the Scheme</h3>
+            <p>The given discretization is the explicit <strong>Central-Time Central-Space (CTCS)</strong> scheme (also known as the leapfrog scheme) for the 1D wave equation \(\frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}\), where \(U_{i,j} \approx u(x_i, t_j)\) at spatial node \(x_i = i\Delta x\) and time level \(t_j = j\Delta t\).</p>
+
+            <p>Multiplying both sides by \((\Delta t)^2\) and defining the dimensionless <strong>Courant number</strong> \(r\) as:</p>
+            \[
+            r = \frac{c \Delta t}{\Delta x} \implies r^2 = \frac{c^2 (\Delta t)^2}{(\Delta x)^2}
+            \]
+            <p>we obtain:</p>
+            \[
+            U_{i,j+1} - 2U_{i,j} + U_{i,j-1} = r^2\left(U_{i+1,j} - 2U_{i,j} + U_{i-1,j}\right)
+            \]
+            <p>Solving explicitly for the solution at the new time level \(j + 1\) gives the three-level recurrence relation:</p>
+            \[
+            U_{i,j+1} = r^2 U_{i+1,j} + 2(1 - r^2)U_{i,j} + r^2 U_{i-1,j} - U_{i,j-1}
+            \]
+
+            <h3>2. Von Neumann Stability Analysis</h3>
+            <p>To avoid notational conflict with the imaginary unit \(i = \sqrt{-1}\), we re-index the grid coordinates as \((p, q)\) where \(x_p = p\Delta x\) and \(t_q = q\Delta t\). Since the difference scheme is linear with constant coefficients, the round-off error \(e_{p,q} = U_{p,q} - \overline{U}_{p,q}\) satisfies the same homogeneous difference equation:</p>
+            \[
+            e_{p,q+1} = r^2 e_{p+1,q} + 2(1 - r^2)e_{p,q} + r^2 e_{p-1,q} - e_{p,q-1}
+            \]
+
+            <p><strong>Fourier Mode Substitution:</strong><br>
+            Substitute a single Fourier harmonic mode \(e_{p,q} = \lambda^q e^{i \beta p h}\), where \(h = \Delta x\) is the spatial grid spacing, \(\beta \in \mathbb{R}\) is the spatial wavenumber, and \(\lambda\) is the amplification factor:</p>
+            \[
+            \lambda^{q+1} e^{i \beta p h} = r^2 \lambda^q e^{i \beta (p+1) h} + 2(1 - r^2) \lambda^q e^{i \beta p h} + r^2 \lambda^q e^{i \beta (p-1) h} - \lambda^{q-1} e^{i \beta p h}
+            \]
+            <p>Dividing both sides by \(\lambda^q e^{i \beta p h}\) (with \(\lambda \neq 0\)):</p>
+            \[
+            \lambda = r^2\left(e^{i \beta h} + e^{-i \beta h}\right) + 2(1 - r^2) - \lambda^{-1}
+            \]
+            <p>Using Euler's identity \(e^{i \beta h} + e^{-i \beta h} = 2\cos(\beta h)\) and multiplying through by \(\lambda\) yields a quadratic characteristic equation in \(\lambda\):</p>
+            \[
+            \lambda^2 - \left[2(1 - r^2) + 2r^2\cos(\beta h)\right]\lambda + 1 = 0
+            \]
+
+            <p><strong>Simplifying the Coefficient \(z\):</strong><br>
+            Let \(z\) denote the middle coefficient:</p>
+            \[
+            z = 2 - 2r^2 + 2r^2\cos(\beta h) = 2 - 2r^2\big(1 - \cos(\beta h)\big)
+            \]
+            <p>Applying the trigonometric half-angle identity \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\):</p>
+            \[
+            z = 2 - 4r^2\sin^2\left(\frac{\beta h}{2}\right)
+            \]
+            <p>The characteristic equation becomes:</p>
+            \[
+            \lambda^2 - z\lambda + 1 = 0
+            \]
+            <p>Solving via the quadratic formula gives the two amplification roots:</p>
+            \[
+            \lambda_{1,2} = \frac{z \pm \sqrt{z^2 - 4}}{2}
+            \]
+            <p>Notice that by Vieta's formulas, the product of the two roots is always \(\lambda_1 \lambda_2 = 1\).</p>
+
+            <h3>3. Case Analysis &amp; Derivation of the CFL Condition</h3>
+            <p>For Von Neumann stability, both roots must satisfy \(|\lambda_{1,2}| \le 1\) (with no repeated root on the unit circle \(|\lambda| = 1\), which would cause linear growth \(\propto q\lambda^q\) in a three-level scheme). We examine the discriminant \(\Delta = z^2 - 4\):</p>
+
+            <ul>
+                <li><strong>Case 1: Real Roots (\(z^2 - 4 \ge 0 \iff |z| \ge 2\))</strong>
+                    <ul>
+                        <li>If \(|z| > 2\), then \(\sqrt{z^2 - 4} > 0\), so the two roots \(\lambda_1 \neq \lambda_2\) are distinct real numbers satisfying \(|\lambda_1||\lambda_2| = 1\). Consequently, one root strictly satisfies \(|\lambda| > 1\), causing exponential error blow-up (<strong>unstable</strong>).</li>
+                        <li>If \(|z| = 2\) (\(z = \pm 2\)), there is a repeated root \(\lambda_1 = \lambda_2 = \pm 1\), which produces secular algebraic growth \(e_{p,q} = (A + Bq)(\pm 1)^q\) as \(q \to \infty\) (weakly unstable).</li>
+                    </ul>
+                </li>
+                <li><strong>Case 2: Complex Conjugate Roots (\(z^2 - 4 < 0 \iff |z| < 2\))</strong><br>
+                    When \(-2 < z < 2\), the roots form a distinct complex conjugate pair:
+                    \[
+                    \lambda_{1,2} = \frac{z \pm i\sqrt{4 - z^2}}{2}
+                    \]
+                    Their modulus squared is identically unity for all phase angles:
+                    \[
+                    |\lambda_{1,2}|^2 = \left(\frac{z}{2}\right)^2 + \left(\frac{\sqrt{4 - z^2}}{2}\right)^2 = \frac{z^2 + 4 - z^2}{4} = 1 \implies |\lambda_{1,2}| = 1
+                    \]
+                    Hence, the scheme is neutrally (non-dissipatively) stable whenever \(-2 < z < 2\) for all non-trivial wavenumbers \(\beta h \in (0, 2\pi)\).
+                </li>
+            </ul>
+
+            <p><strong>Applying the Inequality \(-2 < z < 2\):</strong><br>
+            Substituting \(z = 2 - 4r^2\sin^2\left(\frac{\beta h}{2}\right)\) into \(-2 < z < 2\):</p>
+            \[
+            -2 < 2 - 4r^2\sin^2\left(\frac{\beta h}{2}\right) < 2
+            \]
+            <p>Subtracting \(2\) across the inequality gives:</p>
+            \[
+            -4 < -4r^2\sin^2\left(\frac{\beta h}{2}\right) < 0 \iff 0 < r^2\sin^2\left(\frac{\beta h}{2}\right) < 1
+            \]
+            <p>Since \(0 \le \sin^2\left(\frac{\beta h}{2}\right) \le 1\) for all \(\beta \in \mathbb{R}\) (attaining its maximum of \(1\) when \(\beta h = \pi\)), this condition holds for all Fourier modes if and only if:</p>
+            \[
+            0 < r^2 < 1 \implies |r| < 1 \implies \left|\frac{c \Delta t}{\Delta x}\right| < 1
+            \]
+            <p><em>(Note: In standard textbook notation allowing the limiting case \(\lambda_1 = \lambda_2 = -1\) at \(\beta h = \pi\) for exact discrete wave propagation, the Courant–Friedrichs–Lewy (CFL) condition is also written as \(|r| = \left|\frac{c\Delta t}{\Delta x}\right| \le 1\).)</em></p>
+
+            <p><strong>Conclusion:</strong> The explicit CTCS scheme for the 1D wave equation is <strong>conditionally stable</strong>, subject to the <strong>CFL stability condition</strong>:</p>
+            \[
+            |r| = \left|\frac{c\Delta t}{\Delta x}\right| < 1 \quad \left(\text{or } \Delta t < \frac{\Delta x}{|c|}\right)
+            \]
+
+        </div>
+    </details>
+</div>
+
+
+        <hr>  
+    </div>
+</body>
+</html>

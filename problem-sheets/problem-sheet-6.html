@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Problem Sheet 6</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn home" href="../index.html">Contents</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Problem Sheet 6</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <div class="problem">
+    <p class="problem-tag">Problem 1</p>
+    <p>Find the Fourier series representation of the function, \(f(x) = x^2, \; -\pi < x \le \pi\) and \(f(x) = f(x + 2\pi), \; x \in \mathbb{R}\). Use the obtained series to find the value of \(\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2}\).</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Fourier Series Formulation &amp; Symmetry</h3>
+            <p>The given function \(f(x) = x^2\) is defined on the interval \((-\pi, \pi]\) and extended periodically to all \(x \in \mathbb{R}\) with period \(2L = 2\pi\) (so the half-period is \(L = \pi\)).</p>
+
+            <p>The general Fourier series representation of \(f(x)\) on \((-L, L)\) with \(L = \pi\) is:</p>
+            \[
+            f(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} \left[ A_n \cos\left(\frac{n\pi x}{L}\right) + B_n \sin\left(\frac{n\pi x}{L}\right) \right] = \frac{A_0}{2} + \sum_{n=1}^{\infty} \big[ A_n \cos(nx) + B_n \sin(nx) \big]
+            \]
+
+            <p><strong>Parity Check:</strong><br>
+            For every \(x \in (-\pi, \pi)\), \(f(-x) = (-x)^2 = x^2 = f(x)\), so \(f(x)\) is an <strong>even function</strong> on \((-\pi, \pi)\) (the single endpoint \(x = \pi\) does not alter the value of definite integrals).</p>
+            <ul>
+                <li>Since \(f(x)\) is even and \(\sin(nx)\) is odd, their product \(f(x)\sin(nx)\) is odd on \((-\pi, \pi)\). Hence, all sine coefficients vanish:
+                    \[
+                    B_n = \frac{1}{\pi}\int_{-\pi}^{\pi} x^2 \sin(nx)\,dx = 0 \quad \text{for all } n = 1, 2, 3, \dots
+                    \]
+                </li>
+            </ul>
+
+            <h3>2. Evaluation of the Fourier Cosine Coefficients</h3>
+
+            <p><strong>Step 1: Compute \(A_0\)</strong><br>
+            Using the even symmetry of \(f(x) = x^2\) on \((-\pi, \pi)\):</p>
+            \[
+            A_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} x^2\,dx = \frac{2}{\pi}\int_{0}^{\pi} x^2\,dx = \frac{2}{\pi}\left[\frac{x^3}{3}\right]_0^{\pi} = \frac{2}{\pi}\left(\frac{\pi^3}{3} - 0\right) = \frac{2\pi^2}{3}
+            \]
+            <p>Thus, the constant term is \(\frac{A_0}{2} = \frac{\pi^2}{3}\).</p>
+
+            <p><strong>Step 2: Compute \(A_n\) (\(n \ge 1\))</strong><br>
+            Since \(x^2\cos(nx)\) is an even function:</p>
+            \[
+            A_n = \frac{1}{\pi}\int_{-\pi}^{\pi} x^2\cos(nx)\,dx = \frac{2}{\pi}\int_{0}^{\pi} x^2\cos(nx)\,dx
+            \]
+            <p>Applying integration by parts (\(\int u\,dv = uv - \int v\,du\)) first with \(u = x^2 \implies du = 2x\,dx\) and \(dv = \cos(nx)\,dx \implies v = \frac{\sin(nx)}{n}\):</p>
+            \[
+            \begin{aligned}
+            A_n &= \frac{2}{\pi}\left[ \left. \frac{x^2\sin(nx)}{n} \right|_0^{\pi} - \int_{0}^{\pi} \frac{2x\sin(nx)}{n}\,dx \right] \\
+            &= \frac{2}{\pi}\left[ (0 - 0) - \frac{2}{n}\int_{0}^{\pi} x\sin(nx)\,dx \right] = -\frac{4}{n\pi}\int_{0}^{\pi} x\sin(nx)\,dx
+            \end{aligned}
+            \]
+            <p>Applying integration by parts a second time with \(u_2 = x \implies du_2 = dx\) and \(dv_2 = \sin(nx)\,dx \implies v_2 = -\frac{\cos(nx)}{n}\):</p>
+            \[
+            \begin{aligned}
+            A_n &= -\frac{4}{n\pi}\left[ \left. -\frac{x\cos(nx)}{n} \right|_0^{\pi} - \int_{0}^{\pi} \left(-\frac{\cos(nx)}{n}\right)dx \right] \\
+            &= -\frac{4}{n\pi}\left[ -\frac{\pi\cos(n\pi)}{n} + 0 + \left. \frac{\sin(nx)}{n^2} \right|_0^{\pi} \right]
+            \end{aligned}
+            \]
+            <p>Recalling that \(\cos(n\pi) = (-1)^n\) and \(\sin(n\pi) = \sin(0) = 0\):</p>
+            \[
+            A_n = -\frac{4}{n\pi}\left[ -\frac{\pi(-1)^n}{n} + 0 \right] = \frac{4(-1)^n}{n^2}, \quad n = 1, 2, 3, \dots
+            \]
+
+            <h3>3. Fourier Series Representation</h3>
+            <p>Substituting \(A_0 = \frac{2\pi^2}{3}\), \(A_n = \frac{4(-1)^n}{n^2}\), and \(B_n = 0\) into the Fourier series expansion gives:</p>
+            \[
+            f(x) = \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2}\cos(nx), \quad x \in \mathbb{R}
+            \]
+            <p>Expanding the first few terms explicitly:</p>
+            \[
+            f(x) = \frac{\pi^2}{3} - 4\left(\cos x - \frac{\cos 2x}{2^2} + \frac{\cos 3x}{3^2} - \frac{\cos 4x}{4^2} + \cdots\right)
+            \]
+
+            <h3>4. Evaluating the Infinite Series \(\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2}\)</h3>
+            <p>Notice that the \(2\pi\)-periodic extension of \(f(x) = x^2\) is continuous at the endpoints \(x = \pm\pi\) (since \(\lim_{x \to -\pi^+} f(x) = (-\pi)^2 = \pi^2 = f(\pi)\)) and is piecewise smooth on \(\mathbb{R}\). By Dirichlet's convergence theorem, the Fourier series converges to \(f(x)\) everywhere on \(\mathbb{R}\), including at \(x = \pi\).</p>
+
+            <p>Evaluating the Fourier series at \(x = \pi\):</p>
+            \[
+            f(\pi) = \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2}\cos(n\pi)
+            \]
+            <p>Using \(f(\pi) = \pi^2\) and \(\cos(n\pi) = (-1)^n\), so that \((-1)^n \cos(n\pi) = (-1)^{2n} = 1\):</p>
+            \[
+            \pi^2 = \frac{\pi^2}{3} + 4\sum_{n=1}^{\infty} \frac{1}{n^2}
+            \]
+            <p>Subtracting \(\frac{\pi^2}{3}\) from both sides:</p>
+            \[
+            4\sum_{n=1}^{\infty} \frac{1}{n^2} = \pi^2 - \frac{\pi^2}{3} = \frac{2\pi^2}{3}
+            \]
+            <p>Dividing both sides by \(4\) yields the exact sum:</p>
+            \[
+            \sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{2\pi^2}{12} = \frac{\pi^2}{6}
+            \]
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 2</p>
+    <p>Solve the following initial value problem (IVP) for the one dimensional wave equation using Duhamel's principle,</p>
+    \[
+    \frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2} = x e^t, \quad c > 0, \quad x \in \mathbb{R} \text{ and } u(x,0) = \sin(x), \quad u_t(x,0) = 0, \quad x \in \mathbb{R}.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Decomposition by Superposition Principle</h3>
+            <p>Since the 1D wave operator \(L[u] = u_{tt} - c^2 u_{xx}\) is linear, we decompose the solution \(u(x,t)\) into two parts:</p>
+            \[
+            u(x,t) = v(x,t) + w(x,t)
+            \]
+            <ul>
+                <li><strong>Homogeneous Problem (\(v(x,t)\)):</strong> Satisfies the homogeneous PDE with the given initial conditions:
+                    \[
+                    \begin{cases}
+                    v_{tt} - c^2 v_{xx} = 0, & x \in \mathbb{R}, \quad t > 0 \\
+                    v(x,0) = \sin(x), \quad v_t(x,0) = 0, & x \in \mathbb{R}
+                    \end{cases}
+                    \]
+                </li>
+                <li><strong>Inhomogeneous Problem (\(w(x,t)\)):</strong> Satisfies the forced PDE with homogeneous (zero) initial conditions:
+                    \[
+                    \begin{cases}
+                    w_{tt} - c^2 w_{xx} = x e^t, & x \in \mathbb{R}, \quad t > 0 \\
+                    w(x,0) = 0, \quad w_t(x,0) = 0, & x \in \mathbb{R}
+                    \end{cases}
+                    \]
+                </li>
+            </ul>
+
+            <h3>2. Solving for \(v(x,t)\) via d'Alembert's Formula</h3>
+            <p>For the homogeneous Cauchy problem with initial displacement \(\phi(x) = \sin(x)\) and initial velocity \(\psi(x) = 0\), d'Alembert's formula gives:</p>
+            \[
+            v(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(\xi)\,d\xi
+            \]
+            <p>Substituting \(\phi(x) = \sin(x)\) and \(\psi(\xi) = 0\):</p>
+            \[
+            v(x,t) = \frac{1}{2}\big[\sin(x + ct) + \sin(x - ct)\big] + 0
+            \]
+            <p>Applying the trigonometric sum-to-product identity \(\sin A + \sin B = 2\sin\left(\frac{A+B}{2}\right)\cos\left(\frac{A-B}{2}\right)\):</p>
+            \[
+            v(x,t) = \frac{1}{2}\big[2\sin(x)\cos(ct)\big] = \sin(x)\cos(ct) \tag{1}
+            \]
+
+            <h3>3. Solving for \(w(x,t)\) via Duhamel's Principle</h3>
+            <p>By <strong>Duhamel's principle</strong>, the solution \(w(x,t)\) to the inhomogeneous wave equation with zero initial data and source term \(f(x,t) = x e^t\) is given by:</p>
+            \[
+            w(x,t) = \int_{0}^{t} W(x, t; s)\,ds
+            \]
+            <p>where, for each fixed parameter \(s \in [0, t]\), \(W(x, t; s)\) solves the associated homogeneous initial value problem starting at time \(t = s\):</p>
+            \[
+            \begin{cases}
+            W_{tt} - c^2 W_{xx} = 0, & x \in \mathbb{R}, \quad t > s \\
+            W(x, s; s) = 0, \quad W_t(x, s; s) = f(x, s) = x e^s, & x \in \mathbb{R}
+            \end{cases}
+            \]
+
+            <p><strong>Step 1: Find \(W(x, t; s)\) using time-shifted d'Alembert's formula</strong><br>
+            Replacing \(t\) by \(t - s\) in d'Alembert's formula with zero initial displacement and initial velocity \(f(\xi, s) = \xi e^s\):</p>
+            \[
+            W(x, t; s) = \frac{1}{2c}\int_{x - c(t - s)}^{x + c(t - s)} \xi e^s\,d\xi = \frac{e^s}{2c}\int_{x - c(t - s)}^{x + c(t - s)} \xi\,d\xi
+            \]
+            <p>Evaluating the definite integral with respect to \(\xi\):</p>
+            \[
+            \begin{aligned}
+            \int_{x - c(t - s)}^{x + c(t - s)} \xi\,d\xi &= \left[\frac{\xi^2}{2}\right]_{x - c(t - s)}^{x + c(t - s)} \\
+            &= \frac{1}{2}\Big(\big[x + c(t - s)\big]^2 - \big[x - c(t - s)\big]^2\Big)
+            \end{aligned}
+            \]
+            <p>Using the algebraic identity \(A^2 - B^2 = (A - B)(A + B)\) with \(A = x + c(t - s)\) and \(B = x - c(t - s)\):</p>
+            \[
+            \big[x + c(t - s)\big]^2 - \big[x - c(t - s)\big]^2 = \big[2c(t - s)\big]\big[2x\big] = 4cx(t - s)
+            \]
+            <p>Substituting this back into \(W(x, t; s)\):</p>
+            \[
+            W(x, t; s) = \frac{e^s}{2c} \cdot \frac{1}{2}\big[4cx(t - s)\big] = x(t - s)e^s
+            \]
+
+            <p><strong>Step 2: Integrate \(W(x, t; s)\) with respect to \(s\) from \(0\) to \(t\)</strong></p>
+            \[
+            w(x,t) = \int_{0}^{t} x(t - s)e^s\,ds = x\int_{0}^{t} (t - s)e^s\,ds
+            \]
+            <p>Applying integration by parts (\(\int u\,dv = uv - \int v\,du\)) with \(u = t - s \implies du = -ds\) and \(dv = e^s\,ds \implies v = e^s\):</p>
+            \[
+            \begin{aligned}
+            \int_{0}^{t} (t - s)e^s\,ds &= \Big[(t - s)e^s\Big]_{s=0}^{s=t} - \int_{0}^{t} e^s(-ds) \\
+            &= \big(0 - t e^0\big) + \Big[e^s\Big]_{s=0}^{s=t} \\
+            &= -t + (e^t - 1) = e^t - t - 1
+            \end{aligned}
+            \]
+            <p>Therefore, the particular forced solution is:</p>
+            \[
+            w(x,t) = x(e^t - t - 1) \tag{2}
+            \]
+
+            <h3>4. Final Solution &amp; Verification</h3>
+            <p>Combining equations (1) and (2) gives the complete solution to the initial value problem:</p>
+            \[
+            u(x,t) = v(x,t) + w(x,t) = \sin(x)\cos(ct) + x(e^t - t - 1)
+            \]
+
+            <p><strong>Quick Verification:</strong></p>
+            <ul>
+                <li><strong>PDE check:</strong> \(u_{tt} = -c^2\sin(x)\cos(ct) + x e^t\) and \(u_{xx} = -\sin(x)\cos(ct)\), so \(u_{tt} - c^2 u_{xx} = x e^t\).</li>
+                <li><strong>Initial conditions check:</strong> \(u(x,0) = \sin(x)(1) + x(1 - 0 - 1) = \sin(x)\) and \(u_t(x,0) = -c\sin(x)\sin(0) + x(1 - 1) = 0\).</li>
+            </ul>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 3</p>
+    <p>Perform the consistency analysis for following CTCS scheme to solve one dimensional wave equation</p>
+    \[
+    \frac{U_{i,j-1} - 2U_{i,j} + U_{i,j+1}}{(\Delta t)^2} = c^2 \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}, \quad c > 0.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Local Truncation Error (LTE) &amp; Consistency Definition</h3>
+            <p>Consider the 1D homogeneous wave equation:</p>
+            \[
+            \frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2} = 0, \quad c > 0
+            \]
+            <p>Let \(u(x,t)\) be a sufficiently smooth exact solution of the PDE at the discrete grid node \((x_i, t_j) = (i\Delta x, j\Delta t)\). Replacing the discrete numerical approximations \(U_{i,j}\) in the <strong>Central-Time Central-Space (CTCS)</strong> scheme with the exact solution values \(u(x_i, t_j)\), we define the <strong>Local Truncation Error</strong> \(\tau_{i,j}\) at \((x_i, t_j)\) as:</p>
+            \[
+            \tau_{i,j} = \frac{u(x_i, t_j - \Delta t) - 2u(x_i, t_j) + u(x_i, t_j + \Delta t)}{(\Delta t)^2} - c^2 \frac{u(x_i + \Delta x, t_j) - 2u(x_i, t_j) + u(x_i - \Delta x, t_j)}{(\Delta x)^2}
+            \]
+
+            <p><strong>Condition for Consistency:</strong><br>
+            A finite difference scheme is <em>consistent</em> with the PDE if the local truncation error vanishes as the spatial and temporal step sizes refine toward zero:</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = 0
+            \]
+
+            <h3>2. Taylor Series Expansions</h3>
+            <p>Expanding each grid evaluation about \((x_i, t_j)\) via Taylor's theorem (with all partial derivatives below evaluated at \((x_i, t_j)\)):</p>
+
+            <p><strong>1. Forward and backward expansions in time \(t\):</strong></p>
+            \[
+            u(x_i, t_j + \Delta t) = u(x_i, t_j) + \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!} \frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^3}{3!} \frac{\partial^3 u}{\partial t^3} + \frac{(\Delta t)^4}{4!} \frac{\partial^4 u}{\partial t^4} + \frac{(\Delta t)^5}{5!} \frac{\partial^5 u}{\partial t^5} + \cdots
+            \]
+            \[
+            u(x_i, t_j - \Delta t) = u(x_i, t_j) - \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!} \frac{\partial^2 u}{\partial t^2} - \frac{(\Delta t)^3}{3!} \frac{\partial^3 u}{\partial t^3} + \frac{(\Delta t)^4}{4!} \frac{\partial^4 u}{\partial t^4} - \frac{(\Delta t)^5}{5!} \frac{\partial^5 u}{\partial t^5} + \cdots
+            \]
+            <p>Adding these two equations cancels all odd-order time derivatives:</p>
+            \[
+            u(x_i, t_j - \Delta t) + u(x_i, t_j + \Delta t) = 2u(x_i, t_j) + (\Delta t)^2 \frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^4}{12} \frac{\partial^4 u}{\partial t^4} + O\big((\Delta t)^6\big)
+            \]
+            <p>Subtracting \(2u(x_i, t_j)\) and dividing by \((\Delta t)^2\) gives the temporal central difference expansion:</p>
+            \[
+            \frac{u(x_i, t_j - \Delta t) - 2u(x_i, t_j) + u(x_i, t_j + \Delta t)}{(\Delta t)^2} = \frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^2}{12} \frac{\partial^4 u}{\partial t^4} + O\big((\Delta t)^4\big) \tag{1}
+            \]
+
+            <p><strong>2. Forward and backward expansions in space \(x\):</strong></p>
+            \[
+            u(x_i + \Delta x, t_j) = u(x_i, t_j) + \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} + \frac{(\Delta x)^5}{5!} \frac{\partial^5 u}{\partial x^5} + \cdots
+            \]
+            \[
+            u(x_i - \Delta x, t_j) = u(x_i, t_j) - \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} - \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} - \frac{(\Delta x)^5}{5!} \frac{\partial^5 u}{\partial x^5} + \cdots
+            \]
+            <p>Adding these two equations cancels all odd-order spatial derivatives:</p>
+            \[
+            u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j) = 2u(x_i, t_j) + (\Delta x)^2 \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^4}{12} \frac{\partial^4 u}{\partial x^4} + O\big((\Delta x)^6\big)
+            \]
+            <p>Subtracting \(2u(x_i, t_j)\) and dividing by \((\Delta x)^2\) gives the spatial central difference expansion:</p>
+            \[
+            \frac{u(x_i + \Delta x, t_j) - 2u(x_i, t_j) + u(x_i - \Delta x, t_j)}{(\Delta x)^2} = \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{12} \frac{\partial^4 u}{\partial x^4} + O\big((\Delta x)^4\big) \tag{2}
+            \]
+
+            <h3>3. Simplification of \(\tau_{i,j}\) &amp; Conclusion</h3>
+            <p>Substituting equations (1) and (2) into the expression for the local truncation error \(\tau_{i,j}\):</p>
+            \[
+            \begin{aligned}
+            \tau_{i,j} &= \left(\frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^2}{12} \frac{\partial^4 u}{\partial t^4} + O\big((\Delta t)^4\big)\right) - c^2\left(\frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{12} \frac{\partial^4 u}{\partial x^4} + O\big((\Delta x)^4\big)\right) \\
+            &= \underbrace{\left(\frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2}\right)}_{=\, 0 \text{ (since } u \text{ satisfies the PDE)}} + \frac{(\Delta t)^2}{12} \frac{\partial^4 u}{\partial t^4} - \frac{c^2 (\Delta x)^2}{12} \frac{\partial^4 u}{\partial x^4} + O\big((\Delta t)^4, (\Delta x)^4\big)
+            \end{aligned}
+            \]
+            <p>Hence, the leading terms of the local truncation error are:</p>
+            \[
+            \tau_{i,j} = \frac{(\Delta t)^2}{12} \frac{\partial^4 u}{\partial t^4} - \frac{c^2 (\Delta x)^2}{12} \frac{\partial^4 u}{\partial x^4} + O\big((\Delta t)^4, (\Delta x)^4\big)
+            \]
+            <p><em>(Note: Using \(u_{tt} = c^2 u_{xx} \implies u_{tttt} = c^4 u_{xxxx}\) and the Courant number \(r = \frac{c\Delta t}{\Delta x}\), this can also be written as \(\tau_{i,j} = \frac{c^2 (\Delta x)^2}{12}(r^2 - 1)\frac{\partial^4 u}{\partial x^4} + O\big((\Delta t)^4, (\Delta x)^4\big)\).)</em></p>
+
+            <p>Taking the limit as \(\Delta x \to 0\) and \(\Delta t \to 0\) independently (without any mesh-ratio restriction):</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = 0
+            \]
+
+            <p><strong>Conclusion:</strong> The CTCS finite difference scheme is <strong>unconditionally consistent</strong> with the 1D wave equation, and its truncation error is of second-order accuracy in both time and space: \(\tau_{i,j} = O\big((\Delta t)^2, (\Delta x)^2\big)\).</p>
+
+        </div>
+    </details>
+</div>
+            
+        <hr>  
+    </div>
+</body>
+</html>

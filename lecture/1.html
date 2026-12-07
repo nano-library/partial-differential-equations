@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Advection Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+        	<a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="2.html" rel="next">First-Order Linear PDE \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Advection Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+
+        <h3>ONE-DIMENSIONAL TRANSPORT (ADVECTION) EQUATION</h3>
+
+        <p>The advection equation with its initial condition:</p>
+        \[
+        \frac{\partial u}{\partial t} + c\,\frac{\partial u}{\partial x} = 0, \qquad u(x,0) = f(x), \qquad x \in \mathbb{R},\; c \in \mathbb{R}
+        \]
+        <p>It describes a profile that moves with constant speed \(c\) without changing its shape.</p>
+
+        <h4>DIRECTIONAL DERIVATIVE FORM</h4>
+        \[
+        (\hat{i} + c\,\hat{j}) \cdot \left( \hat{i}\,\frac{\partial u}{\partial t} + \hat{j}\,\frac{\partial u}{\partial x} \right) = 0
+        \]
+        <ul>
+        <li>Here \(\hat{i}\) is the \(t\)-direction and \(\hat{j}\) is the \(x\)-direction.</li>
+        <li>The second bracket is the gradient of \(u\) in the \((t,x)\) plane. The equation says the derivative of \(u\) along the direction \((1,c)\) is zero.</li>
+        <li>So \(u\) is <strong>constant along curves with direction \((1,c)\)</strong>. These curves are called <strong>characteristics</strong>.</li>
+        </ul>
+
+        <h4>STEP 1 &amp; 2: CHARACTERISTIC CURVES</h4>
+        <p>The slope of the characteristic is</p>
+        \[
+        \frac{dx}{dt} = c \;\Rightarrow\; dx = c\,dt \;\Rightarrow\; x = ct + c_1 \;\Rightarrow\; x - ct = c_1
+        \]
+        <p>Choose the first new variable as the constant that labels each characteristic:</p>
+        \[
+        \eta = x - ct
+        \]
+
+        <h4>STEP 3: SECOND VARIABLE</h4>
+        <p>Choose any second variable that is independent of \(\eta\):</p>
+        \[
+        \xi = x + ct
+        \]
+
+        <h4>STEP 4: JACOBIAN</h4>
+        \[
+        J = \begin{vmatrix} \dfrac{\partial \xi}{\partial x} & \dfrac{\partial \xi}{\partial t} \\[2mm] \dfrac{\partial \eta}{\partial x} & \dfrac{\partial \eta}{\partial t} \end{vmatrix}
+            = \begin{vmatrix} 1 & c \\ 1 & -c \end{vmatrix} = -2c \neq 0
+        \]
+        <p>Since \(J \neq 0\), the map \((x,t) \to (\xi,\eta)\) is invertible, so the change of variables is valid (for \(c \neq 0\)).</p>
+
+        <h4>STEP 5 &amp; 6: CHAIN RULE</h4>
+        \[
+        \frac{\partial u}{\partial t} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial t} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial t} = c\,\frac{\partial u}{\partial \xi} - c\,\frac{\partial u}{\partial \eta}
+        \]
+        \[
+        \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+        \]
+
+        <h4>SUBSTITUTING INTO THE PDE</h4>
+        \[
+        \begin{aligned}
+            \frac{\partial u}{\partial t} + c\,\frac{\partial u}{\partial x}
+            &= c\,\frac{\partial u}{\partial \xi} - c\,\frac{\partial u}{\partial \eta} + c\left( \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta} \right) \\
+            &= 2c\,\frac{\partial u}{\partial \xi} = 0
+        \end{aligned}
+        \]
+        <p>The \(\partial u/\partial \eta\) terms cancel, so the PDE reduces to a simple condition on \(\xi\) alone.</p>
+
+        <h4>SOLUTION</h4>
+        \[
+        \frac{\partial u}{\partial \xi} = 0 \;\Rightarrow\; u = f(\eta)
+        \]
+        <p>\(u\) does not depend on \(\xi\), so it is a function of \(\eta\) only. The initial condition \(u(x,0) = f(x)\) fixes this function to be \(f\), so</p>
+        \[
+        u(x,t) = f(x - ct)
+        \]
+
+        <ul>
+        <li>The initial profile \(f(x)\) is simply <strong>translated</strong> with speed \(|c|\), keeping its shape.</li>
+        <li>For \(c > 0\) it moves to the right, and for \(c < 0\) it moves to the left.</li>
+        <li>For \(c = 0\) the Jacobian vanishes, but the equation reduces to \(u_t = 0\), so \(u = f(x)\) trivially.</li>
+        </ul>
+
+        <h3>1D TRANSPORT EQUATION (METHOD OF CHARACTERISTICS)</h3>
+
+        <p><strong>Problem Statement:</strong> Find \(u(x,t)\) for the first-order linear advection (transport) equation with unit wave speed \(c = 1\):</p>
+        \[
+        \frac{\partial u}{\partial t} + 1\frac{\partial u}{\partial x} = 0, \quad x \in \mathbb{R}
+        \]
+        <p>subject to the initial condition at \(t = 0\):</p>
+        \[
+        u(x,0) = \begin{cases}
+            x, & 0 < x < 1 \\
+            0, & \text{else}
+        \end{cases}
+        \]
+
+        <h4>CHARACTERISTIC COORDINATES</h4>
+        <p>Along characteristic curves where \(u(x,t)\) remains constant, the path satisfies:</p>
+        \[
+        \frac{dx}{dt} = 1 \implies dx = dt \implies x = t + c_1
+        \]
+        <p>This gives the constant family of lines \(\eta = x - t = c_1\). To transform the PDE into simpler coordinates, we introduce two independent variables \((\xi, \eta)\):</p>
+        <ul>
+        <li><strong>New coordinates:</strong> \(\xi = x + t\) and \(\eta = x - t\).</li>
+        <li><strong>Invertibility check (Jacobian):</strong> Since \(J \neq 0\), the coordinate transformation is valid and one-to-one:</li>
+        </ul>
+        \[
+        J = \begin{vmatrix}
+            \frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial t} \\
+            \frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial t}
+        \end{vmatrix}
+        = \begin{vmatrix}
+            1 & 1 \\
+            1 & -1
+        \end{vmatrix} = -1 - 1 = -2 \neq 0
+        \]
+
+        <h4>CHAIN RULE &amp; GENERAL SOLUTION</h4>
+        <p>Applying the multivariable chain rule expresses the original partial derivatives in terms of \(\xi\) and \(\eta\):</p>
+        \[
+        \frac{\partial u}{\partial t} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial t} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial t} = \frac{\partial u}{\partial \xi} - \frac{\partial u}{\partial \eta}
+        \]
+        \[
+        \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+        \]
+        <p>Adding these two expressions together substitutes them back into \(\frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0\), eliminating the \(\eta\)-derivatives:</p>
+        \[
+        2\frac{\partial u}{\partial \xi} = 0 \implies \frac{\partial u}{\partial \xi} = 0
+        \]
+        <p>Because \(u\) does not vary with \(\xi\), it depends solely on \(\eta\). Substituting \(\eta = x - t\) yields the <strong>general solution</strong>:</p>
+        \[
+        u = f(\eta) \implies u(x,t) = f(x - t)
+        \]
+
+        <h4>APPLYING THE INITIAL CONDITION</h4>
+        <p>Setting \(t = 0\) determines the shape of the arbitrary function \(f\):</p>
+        \[
+        u(x,0) = f(x) = \begin{cases}
+            x, & 0 < x < 1 \\
+            0, & \text{else}
+        \end{cases}
+        \]
+        <p>Replacing \(x\) with \(x - t\) shifts the entire initial profile to the right at speed \(c = 1\) without changing its shape:</p>
+        \[
+        u(x,t) = f(x - t) = \begin{cases}
+            x - t, & 0 < x - t < 1 \\
+            0, & \text{else}
+        \end{cases}
+        = \begin{cases}
+            x - t, & t < x < 1 + t \\
+            0, & \text{else}
+        \end{cases}
+        \]
+
+        <h4>WAVE PROPAGATION PLOTS</h4>
+        <p>As time increases, the triangular pulse translates rigidly to the right by a distance \(t\):</p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 16px 0;">
+        <!-- Plot 1: t = 0 -->
+        <svg width="260" height="190" viewBox="0 0 260 190" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="135" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">t = 0</text>
+            <!-- Axes -->
+            <line x1="25" y1="145" x2="240" y2="145" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="240,145 233,141 233,149" fill="#334155"/>
+            <text x="245" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+            <line x1="40" y1="165" x2="40" y2="25" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="40,25 36,32 44,32" fill="#334155"/>
+            <text x="30" y="22" font-size="12" font-style="italic" fill="#1e293b">u</text>
+            <!-- Y-axis ticks -->
+            <line x1="36" y1="95" x2="44" y2="95" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="99" text-anchor="end" font-size="11" fill="#334155">1</text>
+            <line x1="36" y1="45" x2="44" y2="45" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="49" text-anchor="end" font-size="11" fill="#334155">2</text>
+            <!-- X-axis ticks -->
+            <line x1="100" y1="141" x2="100" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="100" y="163" text-anchor="middle" font-size="11" fill="#334155">1</text>
+            <line x1="160" y1="141" x2="160" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="160" y="163" text-anchor="middle" font-size="11" fill="#334155">2</text>
+            <line x1="220" y1="141" x2="220" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="220" y="163" text-anchor="middle" font-size="11" fill="#334155">3</text>
+            <!-- Solution curve -->
+            <line x1="25" y1="145" x2="40" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="40" y1="145" x2="100" y2="95" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="100" y1="95" x2="100" y2="145" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+            <circle cx="100" cy="95" r="3.5" fill="#2563eb"/>
+            <line x1="100" y1="145" x2="230" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+        </svg>
+
+        <!-- Plot 2: t = 1/2 -->
+        <svg width="260" height="190" viewBox="0 0 260 190" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="135" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">t = 1/2</text>
+            <!-- Axes -->
+            <line x1="25" y1="145" x2="240" y2="145" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="240,145 233,141 233,149" fill="#334155"/>
+            <text x="245" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+            <line x1="40" y1="165" x2="40" y2="25" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="40,25 36,32 44,32" fill="#334155"/>
+            <text x="30" y="22" font-size="12" font-style="italic" fill="#1e293b">u</text>
+            <!-- Y-axis ticks -->
+            <line x1="36" y1="95" x2="44" y2="95" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="99" text-anchor="end" font-size="11" fill="#334155">1</text>
+            <line x1="36" y1="45" x2="44" y2="45" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="49" text-anchor="end" font-size="11" fill="#334155">2</text>
+            <!-- X-axis ticks -->
+            <line x1="70" y1="141" x2="70" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="70" y="164" text-anchor="middle" font-size="10.5" fill="#334155">1/2</text>
+            <line x1="100" y1="141" x2="100" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="100" y="164" text-anchor="middle" font-size="11" fill="#334155">1</text>
+            <line x1="130" y1="141" x2="130" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="130" y="164" text-anchor="middle" font-size="10.5" fill="#334155">3/2</text>
+            <line x1="160" y1="141" x2="160" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="160" y="164" text-anchor="middle" font-size="11" fill="#334155">2</text>
+            <!-- Solution curve -->
+            <line x1="25" y1="145" x2="70" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="70" y1="145" x2="130" y2="95" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="130" y1="95" x2="130" y2="145" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+            <circle cx="130" cy="95" r="3.5" fill="#2563eb"/>
+            <line x1="130" y1="145" x2="230" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+        </svg>
+
+        <!-- Plot 3: t = 1 -->
+        <svg width="260" height="190" viewBox="0 0 260 190" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="135" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">t = 1</text>
+            <!-- Axes -->
+            <line x1="25" y1="145" x2="240" y2="145" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="240,145 233,141 233,149" fill="#334155"/>
+            <text x="245" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+            <line x1="40" y1="165" x2="40" y2="25" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="40,25 36,32 44,32" fill="#334155"/>
+            <text x="30" y="22" font-size="12" font-style="italic" fill="#1e293b">u</text>
+            <!-- Y-axis ticks -->
+            <line x1="36" y1="95" x2="44" y2="95" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="99" text-anchor="end" font-size="11" fill="#334155">1</text>
+            <line x1="36" y1="45" x2="44" y2="45" stroke="#334155" stroke-width="1.2"/>
+            <text x="31" y="49" text-anchor="end" font-size="11" fill="#334155">2</text>
+            <!-- X-axis ticks -->
+            <line x1="100" y1="141" x2="100" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="100" y="163" text-anchor="middle" font-size="11" fill="#334155">1</text>
+            <line x1="160" y1="141" x2="160" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="160" y="163" text-anchor="middle" font-size="11" fill="#334155">2</text>
+            <line x1="220" y1="141" x2="220" y2="149" stroke="#334155" stroke-width="1.2"/>
+            <text x="220" y="163" text-anchor="middle" font-size="11" fill="#334155">3</text>
+            <!-- Solution curve -->
+            <line x1="25" y1="145" x2="100" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="100" y1="145" x2="160" y2="95" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="160" y1="95" x2="160" y2="145" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+            <circle cx="160" cy="95" r="3.5" fill="#2563eb"/>
+            <line x1="160" y1="145" x2="230" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+        </svg>
+        </div>
+
+        <h3>INITIAL-BOUNDARY VALUE PROBLEM (TRANSPORT EQUATION)</h3>
+
+        <p><strong>Problem Statement:</strong> Solve the 1D linear advection equation on the quarter-plane \(x \ge 0, \, t \ge 0\):</p>
+        \[
+        \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0
+        \]
+        <p>subject to the piecewise <strong>initial condition</strong> at \(t = 0\) and <strong>boundary condition</strong> at \(x = 0\):</p>
+        \[
+        u(x,0) = \begin{cases}
+            x(x - 1), & 0 \le x \le 1 \\
+            1 - x, & x \ge 1
+        \end{cases}
+        \qquad \text{and} \qquad
+        u(0,t) = t, \quad t \ge 0
+        \]
+
+        <h4>CHARACTERISTIC COORDINATES &amp; REGIONS</h4>
+        <p>The characteristic curves satisfy \(\frac{dx}{dt} = 1 \implies x - t = c_1\). Using characteristic coordinates \(\eta = x - t\) and \(\xi = x + t\), the PDE reduces to \(\frac{\partial u}{\partial \xi} = 0\), yielding the general solution:</p>
+        \[
+        u = f(\eta) \implies u(x,t) = f(x - t)
+        \]
+        <p>Because information travels along lines of slope \(\frac{dt}{dx} = 1\), the two characteristics starting at \((0,0)\) and \((1,0)\)—namely \(x = t\) and \(x = t + 1\)—divide the \(x\)-\(t\) domain into <strong>three distinct regions</strong>:</p>
+        <ul>
+        <li><strong>Region I (\(0 \le x < t\), i.e., \(x - t < 0\)):</strong> Characteristics originate from the \(t\)-axis (\(x = 0\)), so the solution is determined by the <em>boundary condition</em> \(u(0,t) = t\).</li>
+        <li><strong>Region II (\(t \le x \le t + 1\), i.e., \(0 \le x - t \le 1\)):</strong> Characteristics originate from the initial segment \(0 \le x \le 1\).</li>
+        <li><strong>Region III (\(x \ge t + 1\), i.e., \(x - t \ge 1\)):</strong> Characteristics originate from the initial ray \(x \ge 1\).</li>
+        </ul>
+
+        <h4>PIECEWISE SOLUTION BY REGION</h4>
+
+        <p><strong>Case 1 — Region I (\(0 \le x < t\)):</strong> Evaluating the general solution along the boundary \(x = 0\) gives:</p>
+        \[
+        u(0,t) = f(-t) = t, \quad t \ge 0
+        \]
+        <p>Letting \(z = -t\) (so \(z \le 0\)), we obtain \(f(z) = -z\). Substituting \(z = x - t\) for \(x - t < 0\) yields:</p>
+        \[
+        u(x,t) = -(x - t) = t - x, \quad 0 \le x < t
+        \]
+
+        <p><strong>Case 2 — Region II (\(t \le x \le t + 1\)):</strong> At \(t = 0\), \(f(x) = x(x - 1)\) for \(0 \le x \le 1\). Replacing \(x\) with \(x - t\) gives:</p>
+        \[
+        u(x,t) = (x - t)\big[(x - t) - 1\big] = (x - t)(x - t - 1), \quad t \le x \le t + 1
+        \]
+
+        <p><strong>Case 3 — Region III (\(x \ge t + 1\)):</strong> At \(t = 0\), \(f(x) = 1 - x\) for \(x \ge 1\). Replacing \(x\) with \(x - t\) gives:</p>
+        \[
+        u(x,t) = 1 - (x - t) = 1 - x + t, \quad x \ge t + 1
+        \]
+
+        <p><strong>Complete Solution:</strong> Combining all three cases gives a continuous solution across both characteristic boundaries \(x = t\) and \(x = t + 1\):</p>
+        \[
+        u(x,t) = \begin{cases}
+            t - x, & 0 \le x < t \\
+            (x - t)(x - t - 1), & t \le x \le t + 1 \\
+            1 - x + t, & x \ge t + 1
+        \end{cases}
+        \]
+
+        <h4>CHARACTERISTIC DIAGRAM &amp; WAVE EVOLUTION PLOTS</h4>
+        <p>The top plot illustrates how characteristics carry boundary and initial data into Regions I, II, and III. The bottom plot shows the resulting profile \(u(x,t)\) at \(t = 0\) and \(t = 1\):</p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 16px 0;">
+        <!-- Plot 1: Characteristic Plane -->
+        <svg width="360" height="255" viewBox="0 0 360 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="185" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">Characteristic Regions (x–t Plane)</text>
+
+            <!-- Region shading -->
+            <polygon points="55,200 55,35 245,35" fill="#eff6ff" opacity="0.75"/>
+            <polygon points="55,200 245,35 320,35 130,200" fill="#f0fdf4" opacity="0.75"/>
+            <polygon points="130,200 320,35 330,35 330,200" fill="#fefce8" opacity="0.75"/>
+
+            <!-- Axes -->
+            <line x1="40" y1="200" x2="338" y2="200" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="338,200 331,196 331,204" fill="#334155"/>
+            <text x="344" y="204" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+            <line x1="55" y1="215" x2="55" y2="26" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="55,26 51,33 59,33" fill="#334155"/>
+            <text x="45" y="24" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+            <!-- Characteristic lines -->
+            <line x1="55" y1="200" x2="245" y2="35" stroke="#2563eb" stroke-width="2"/>
+            <line x1="130" y1="200" x2="320" y2="35" stroke="#16a34a" stroke-width="2"/>
+
+            <!-- Characteristic labels -->
+            <text x="218" y="48" font-size="10.5" font-weight="bold" fill="#2563eb" transform="rotate(-41 218,48)">x = t</text>
+            <text x="282" y="57" font-size="10.5" font-weight="bold" fill="#16a34a" transform="rotate(-41 282,57)">x = t + 1</text>
+
+            <!-- X-axis ticks & initial data brackets -->
+            <line x1="130" y1="196" x2="130" y2="204" stroke="#334155" stroke-width="1.3"/>
+            <text x="130" y="216" text-anchor="middle" font-size="11" fill="#334155">1</text>
+            <line x1="205" y1="196" x2="205" y2="204" stroke="#334155" stroke-width="1.3"/>
+            <text x="205" y="216" text-anchor="middle" font-size="11" fill="#334155">2</text>
+            <line x1="280" y1="196" x2="280" y2="204" stroke="#334155" stroke-width="1.3"/>
+            <text x="280" y="216" text-anchor="middle" font-size="11" fill="#334155">3</text>
+
+            <!-- Initial condition labels -->
+            <path d="M 57,221 L 57,226 L 128,226 L 128,221" fill="none" stroke="#64748b" stroke-width="1.1"/>
+            <text x="92.5" y="240" text-anchor="middle" font-size="11" fill="#1e293b">x(x − 1)</text>
+
+            <path d="M 132,221 L 132,226 L 325,226 L 325,221" fill="none" stroke="#64748b" stroke-width="1.1"/>
+            <text x="228" y="240" text-anchor="middle" font-size="11" fill="#1e293b">1 − x</text>
+
+            <!-- Boundary condition label -->
+            <text x="22" y="120" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb" transform="rotate(-90 22,120)">u(0, t) = t</text>
+
+            <!-- Region Labels -->
+            <text x="96" y="88" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e3a8a">I</text>
+            <text x="96" y="103" text-anchor="middle" font-size="10.5" fill="#1e3a8a">u = t − x</text>
+
+            <text x="184" y="114" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">II</text>
+            <text x="184" y="128" text-anchor="middle" font-size="9.5" fill="#14532d">(x−t)(x−t−1)</text>
+
+            <text x="268" y="152" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#713f12">III</text>
+            <text x="268" y="166" text-anchor="middle" font-size="10.5" fill="#713f12">u = 1 − x + t</text>
+        </svg>
+
+        <!-- Plot 2: Solution Profiles at t = 0 and t = 1 -->
+        <svg width="360" height="255" viewBox="0 0 360 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="185" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">Solution Profile u(x, t) at t = 0 and t = 1</text>
+
+            <!-- Axes -->
+            <line x1="35" y1="130" x2="338" y2="130" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="338,130 331,126 331,134" fill="#334155"/>
+            <text x="344" y="134" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+            <line x1="55" y1="238" x2="55" y2="28" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="55,28 51,35 59,35" fill="#334155"/>
+            <text x="44" y="26" font-size="12" font-style="italic" fill="#1e293b">u</text>
+
+            <!-- Y-axis ticks -->
+            <line x1="51" y1="55" x2="59" y2="55" stroke="#334155" stroke-width="1.2"/>
+            <text x="45" y="59" text-anchor="end" font-size="11" fill="#334155">1</text>
+            <line x1="51" y1="205" x2="59" y2="205" stroke="#334155" stroke-width="1.2"/>
+            <text x="45" y="209" text-anchor="end" font-size="11" fill="#334155">−1</text>
+
+            <!-- X-axis ticks -->
+            <line x1="130" y1="126" x2="130" y2="134" stroke="#334155" stroke-width="1.2"/>
+            <text x="130" y="121" text-anchor="middle" font-size="11" fill="#334155">1</text>
+            <line x1="205" y1="126" x2="205" y2="134" stroke="#334155" stroke-width="1.2"/>
+            <text x="205" y="121" text-anchor="middle" font-size="11" fill="#334155">2</text>
+            <line x1="280" y1="126" x2="280" y2="134" stroke="#334155" stroke-width="1.2"/>
+            <text x="280" y="121" text-anchor="middle" font-size="11" fill="#334155">3</text>
+
+            <!-- t = 0 curve (dashed slate) -->
+            <path d="M 55,130 Q 92.5,167.5 130,130 L 232,232" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <!-- t = 1 curve (solid blue) -->
+            <path d="M 55,55 L 130,130 Q 167.5,167.5 205,130 L 307,232" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <circle cx="55" cy="55" r="3.5" fill="#2563eb"/>
+            <circle cx="130" cy="130" r="3" fill="#2563eb"/>
+            <circle cx="205" cy="130" r="3" fill="#2563eb"/>
+
+            <!-- Legend -->
+            <rect x="205" y="34" width="132" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="214" y1="48" x2="238" y2="48" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="244" y="52" font-size="11" fill="#334155">t = 0 (initial)</text>
+            <line x1="214" y1="66" x2="238" y2="66" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="244" y="70" font-size="11" fill="#1e293b">t = 1</text>
+        </svg>
+        </div>
+
+        
+        <hr>
+    </div>
+</body>

@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Finite Difference Schemes for the One-Dimensional Heat Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="10.html" rel="prev">\(\leftarrow\) Separation of Variables: Heat Equation</a>
+
+        	<a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="12.html" rel="next">Laplace and Poisson Boundary-Value Problems \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Finite Difference Schemes for the One-Dimensional Heat Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+		
+        <h3>FINITE DIFFERENCE METHOD FOR THE 1D HEAT EQUATION</h3>
+
+        <p>Consider the one-dimensional heat equation governing temperature diffusion along a rod of unit length with thermal diffusivity \(k > 0\):</p>
+        \[
+        \frac{\partial u}{\partial t} = k \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to Dirichlet boundary conditions at the endpoints and an initial temperature profile at \(t = 0\):</p>
+        <ul>
+        <li><strong>Boundary Conditions (B.C.):</strong> \(u(0, t) = A\) and \(u(1, t) = B\) for \(t > 0\).</li>
+        <li><strong>Initial Condition (I.C.):</strong> \(u(x, 0) = \phi(x)\) for \(0 \le x \le 1\).</li>
+        </ul>
+
+        <h4>FTCS Discretization (Forward-Time Central-Space)</h4>
+
+        <p>Partition the spatial domain \([0, 1]\) into \(N\) equal subintervals of width \(\Delta x = \frac{1}{N}\) (\(x_i = i\,\Delta x\)) and advance in time with step \(\Delta t\) (\(t_j = j\,\Delta t\)). Approximating \(\frac{\partial u}{\partial t}\) by a forward difference and \(\frac{\partial^2 u}{\partial x^2}\) by a central difference at \((x_i, t_j)\) gives:</p>
+        \[
+        \frac{u_{i, j+1} - u_{i, j}}{\Delta t} = \frac{k\left(u_{i+1, j} - 2u_{i, j} + u_{i-1, j}\right)}{(\Delta x)^2}
+        \]
+
+        <p>Define the dimensionless <strong>diffusion number</strong> (mesh ratio) \(r = \dfrac{k\,\Delta t}{(\Delta x)^2}\), which fixes the time step \(\Delta t = \dfrac{r(\Delta x)^2}{k}\). Solving for \(u_{i, j+1}\) yields the explicit two-level FTCS update formula:</p>
+        \[
+        u_{i, j+1} = r u_{i-1, j} + (1 - 2r)u_{i, j} + r u_{i+1, j}
+        \]
+        <p>for interior spatial nodes \(i = 1, 2, \dots, N-1\) and time levels \(j = 0, 1, 2, \dots\)</p>
+
+        <svg viewBox="0 0 520 245" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="520" height="245" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid lines -->
+        <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="90" y1="45" x2="90" y2="195" stroke="#475569" stroke-width="2"/>
+            <line x1="175" y1="45" x2="175" y2="195"/>
+            <line x1="260" y1="45" x2="260" y2="195"/>
+            <line x1="345" y1="45" x2="345" y2="195"/>
+            <line x1="430" y1="45" x2="430" y2="195" stroke="#475569" stroke-width="2"/>
+            <line x1="90" y1="75" x2="430" y2="75"/>
+            <line x1="90" y1="135" x2="430" y2="135"/>
+            <line x1="90" y1="195" x2="430" y2="195" stroke="#475569" stroke-width="2"/>
+        </g>
+        <!-- Stencil connectors -->
+        <line x1="175" y1="135" x2="345" y2="135" stroke="#2563eb" stroke-width="2.5"/>
+        <line x1="175" y1="135" x2="260" y2="75" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="260" y1="135" x2="260" y2="75" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <line x1="345" y1="135" x2="260" y2="75" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <!-- Known nodes at level j -->
+        <circle cx="175" cy="135" r="6" fill="#2563eb"/>
+        <circle cx="260" cy="135" r="6" fill="#2563eb"/>
+        <circle cx="345" cy="135" r="6" fill="#2563eb"/>
+        <!-- Target node at level j+1 -->
+        <circle cx="260" cy="75" r="7" fill="#dc2626"/>
+        <!-- Labels -->
+        <text x="260" y="59" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626">(i, j+1) target</text>
+        <text x="175" y="154" text-anchor="middle" font-size="11.5" fill="#1e40af">(i−1, j)</text>
+        <text x="260" y="154" text-anchor="middle" font-size="11.5" fill="#1e40af">(i, j)</text>
+        <text x="345" y="154" text-anchor="middle" font-size="11.5" fill="#1e40af">(i+1, j)</text>
+        <text x="205" y="102" text-anchor="end" font-size="11" font-weight="600" fill="#dc2626">r</text>
+        <text x="270" y="108" text-anchor="start" font-size="11" font-weight="600" fill="#dc2626">1−2r</text>
+        <text x="315" y="102" text-anchor="start" font-size="11" font-weight="600" fill="#dc2626">r</text>
+        <text x="90" y="212" text-anchor="middle" font-size="11.5" fill="#334155">x = 0</text>
+        <text x="260" y="212" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">I.C. (t = 0)</text>
+        <text x="430" y="212" text-anchor="middle" font-size="11.5" fill="#334155">x = 1</text>
+        <text x="260" y="232" text-anchor="middle" font-size="12" fill="#475569">FTCS Explicit 4-Point Computational Stencil</text>
+        </svg>
+
+        <hr>
+
+        <h3>VON NEUMANN STABILITY ANALYSIS</h3>
+
+        <p>To check whether numerical round-off errors stay bounded as time advances, let \(e_{p, q}\) denote the error at node \((x_p, t_q)\). By linearity, \(e_{p, q}\) satisfies the homogeneous difference equation:</p>
+        \[
+        e_{p, q+1} = r e_{p+1, q} + (1 - 2r)e_{p, q} + r e_{p-1, q}
+        \]
+
+        <p>Substitute a single Fourier error mode \(e_{p, q} = \lambda^q e^{i\beta p h}\), where \(h = \Delta x\), \(\beta\) is the spatial wavenumber, \(i = \sqrt{-1}\), and \(\lambda\) is the amplification factor:</p>
+        \[
+        \lambda^{q+1} e^{i\beta p h} = r \lambda^q e^{i\beta(p+1)h} + (1 - 2r)\lambda^q e^{i\beta p h} + r \lambda^q e^{i\beta(p-1)h}
+        \]
+
+        <p>Dividing both sides by \(\lambda^q e^{i\beta p h}\) and applying \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) along with the half-angle identity \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\):</p>
+        \[
+        \begin{aligned}
+        \lambda &= r\left(e^{i\beta h} + e^{-i\beta h}\right) + (1 - 2r) \\
+        &= 2r\cos(\beta h) + 1 - 2r \\
+        &= 1 - 2r\big(1 - \cos(\beta h)\big) = 1 - 4r\sin^2\left(\frac{\beta h}{2}\right)
+        \end{aligned}
+        \]
+
+        <p>For stability, the amplification factor must satisfy \(|\lambda| \le 1\) for all wavenumbers \(\beta\):</p>
+        \[
+        -1 \le 1 - 4r\sin^2\left(\frac{\beta h}{2}\right) \le 1
+        \]
+
+        <p>Since \(r > 0\) and \(0 \le \sin^2\left(\frac{\beta h}{2}\right) \le 1\), the upper bound \(1 - 4r\sin^2\left(\frac{\beta h}{2}\right) \le 1\) holds automatically. The lower bound is tightest at the highest frequency mode \(\sin^2\left(\frac{\beta h}{2}\right) = 1\):</p>
+        \[
+        -1 \le 1 - 4r \implies 4r \le 2 \implies r \le \frac{1}{2}
+        \]
+
+        <p>Therefore, the FTCS scheme is <strong>conditionally stable</strong>, requiring the CFL diffusion stability constraint:</p>
+        \[
+        0 < r \le \frac{1}{2} \iff 0 < \frac{k\,\Delta t}{(\Delta x)^2} \le \frac{1}{2}
+        \]
+
+        <svg viewBox="0 0 500 235" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="235" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Stability band [-1, 1] -->
+        <rect x="85" y="45" width="330" height="110" fill="#dcfce7" fill-opacity="0.45"/>
+        <!-- Bounds y = 1 and y = -1 -->
+        <line x1="85" y1="45" x2="415" y2="45" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="85" y1="155" x2="415" y2="155" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- Axes -->
+        <line x1="85" y1="100" x2="425" y2="100" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="425,96 433,100 425,104" fill="#475569"/>
+        <line x1="85" y1="185" x2="85" y2="28" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="81,28 85,20 89,28" fill="#475569"/>
+        <!-- Stable curve r = 0.4: lambda(pi) = 1 - 1.6 = -0.6 -> y = 100 + 0.6*55 = 133 -->
+        <path d="M 85 45 C 195 45, 305 133, 415 133" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <!-- Unstable curve r = 0.65: lambda(pi) = 1 - 2.6 = -1.6 -> y = 100 + 1.6*55 = 188 -->
+        <path d="M 85 45 C 195 45, 305 182, 415 182" fill="none" stroke="#dc2626" stroke-width="2.3"/>
+        <!-- Labels -->
+        <text x="74" y="49" text-anchor="end" font-size="11.5" font-weight="600" fill="#15803d">+1</text>
+        <text x="74" y="104" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="74" y="159" text-anchor="end" font-size="11.5" font-weight="600" fill="#15803d">−1</text>
+        <text x="85" y="116" text-anchor="middle" font-size="11" fill="#334155">0</text>
+        <text x="415" y="116" text-anchor="middle" font-size="11.5" fill="#334155">π</text>
+        <text x="442" y="104" text-anchor="start" font-size="12" font-weight="600" fill="#334155">βh</text>
+        <text x="74" y="26" text-anchor="end" font-size="12" font-weight="600" fill="#334155">λ</text>
+        <text x="355" y="124" text-anchor="end" font-size="11" font-weight="600" fill="#1e40af">r = 0.4 (stable: |λ| ≤ 1)</text>
+        <text x="348" y="177" text-anchor="end" font-size="11" font-weight="600" fill="#dc2626">r = 0.65 (unstable: λ &lt; −1)</text>
+        <text x="255" y="218" text-anchor="middle" font-size="12" fill="#475569">Amplification Factor λ = 1 − 4r sin²(βh/2) Across Wavenumbers</text>
+        </svg>
+
+        <hr>
+
+        <h3>CONSISTENCY</h3>
+
+        <p>The <strong>local truncation error</strong> \(\tau_{i, j}\) at \((x_i, t_j)\) measures how closely the exact smooth solution \(u(x, t)\) satisfies the discrete FTCS equation:</p>
+        \[
+        \tau_{i, j} = \frac{u(x_i, t_j + \Delta t) - u(x_i, t_j)}{\Delta t} - k \frac{u(x_i + \Delta x, t_j) - 2u(x_i, t_j) + u(x_i - \Delta x, t_j)}{(\Delta x)^2}
+        \]
+
+        <p>Expanding each term in a Taylor series about \((x_i, t_j)\):</p>
+        \[
+        u(x_i, t_j + \Delta t) = u + \Delta t\,\frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial t^2} + \cdots
+        \]
+        \[
+        u(x_i \pm \Delta x, t_j) = u \pm \Delta x\,\frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!}\frac{\partial^2 u}{\partial x^2} \pm \frac{(\Delta x)^3}{3!}\frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!}\frac{\partial^4 u}{\partial x^4} + \cdots
+        \]
+
+        <p>Substituting these expansions into \(\tau_{i, j}\) cancels \(u\) and all odd-order spatial derivatives:</p>
+        \[
+        \begin{aligned}
+        \tau_{i, j} &= \left(\frac{\partial u}{\partial t} + \frac{\Delta t}{2}\frac{\partial^2 u}{\partial t^2} + \cdots\right) - k\left(\frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots\right) \\
+        &= \left.\left(\frac{\partial u}{\partial t} - k\frac{\partial^2 u}{\partial x^2}\right)\right|_{(x_i, t_j)} + \frac{\Delta t}{2}\frac{\partial^2 u}{\partial t^2} - \frac{k(\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots
+        \end{aligned}
+        \]
+
+        <p>Because \(u\) solves the heat equation \(\frac{\partial u}{\partial t} - k\frac{\partial^2 u}{\partial x^2} = 0\), the bracketed PDE term vanishes, leaving \(\tau_{i, j} = \mathcal{O}\left(\Delta t + (\Delta x)^2\right)\). Since \(\tau_{i, j} \to 0\) as \((\Delta x, \Delta t) \to (0, 0)\), the <strong>FTCS scheme is consistent</strong> (and therefore convergent for \(0 < r \le \frac{1}{2}\) by the Lax Equivalence Theorem).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Use the explicit FTCS finite difference method to approximate the solution of the 1D heat equation:</p>
+        \[
+        \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad \alpha = 1, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to the boundary conditions \(u(0, t) = 0\), \(u(1, t) = 0\) and initial condition:</p>
+        \[
+        u(x, 0) = \begin{cases} 2x, & 0 \le x \le \frac{1}{2} \\ 2(1 - x), & \frac{1}{2} \le x \le 1 \end{cases}
+        \]
+        <p>Take \(\Delta x = \frac{1}{4}\) and \(r = 0.4\). Verify the stability condition, compute the first two time iterations (\(t = 0.025\) and \(t = 0.050\)), and express the scheme in matrix–vector form.</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Stability check and grid setup:</strong> Given \(\alpha = 1\), \(\Delta x = 0.25\), and \(r = 0.4\):</p>
+        <ul>
+        <li><strong>CFL Stability:</strong> \(0 < r = 0.4 \le 0.5\), so the FTCS scheme is stable.</li>
+        <li><strong>Time step:</strong> \(\Delta t = \dfrac{r(\Delta x)^2}{\alpha} = \dfrac{0.4 \times (0.25)^2}{1} = 0.4 \times 0.0625 = 0.025\).</li>
+        <li><strong>Scheme weights:</strong> With \(r = 0.4\) and \(1 - 2r = 0.2\), the update formula is:
+            \[
+            u_{i, j+1} = 0.4\,u_{i+1, j} + 0.2\,u_{i, j} + 0.4\,u_{i-1, j}
+            \]
+        </li>
+        </ul>
+
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="220" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid -->
+        <g stroke="#cbd5e1" stroke-width="1.2">
+            <line x1="95" y1="35" x2="95" y2="175" stroke="#475569" stroke-width="2"/>
+            <line x1="175" y1="35" x2="175" y2="175"/>
+            <line x1="255" y1="35" x2="255" y2="175"/>
+            <line x1="335" y1="35" x2="335" y2="175"/>
+            <line x1="415" y1="35" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+            <line x1="95" y1="65" x2="415" y2="65"/>
+            <line x1="95" y1="120" x2="415" y2="120"/>
+            <line x1="95" y1="175" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+        </g>
+        <!-- Boundary nodes -->
+        <circle cx="95" cy="175" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="120" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="65" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="175" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="120" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="65" r="4.5" fill="#475569"/>
+        <!-- Initial interior nodes j=0 -->
+        <circle cx="175" cy="175" r="5" fill="#2563eb"/>
+        <circle cx="255" cy="175" r="5" fill="#2563eb"/>
+        <circle cx="335" cy="175" r="5" fill="#2563eb"/>
+        <!-- Iter 1 nodes j=1 -->
+        <circle cx="175" cy="120" r="5.5" fill="#0d9488"/>
+        <circle cx="255" cy="120" r="5.5" fill="#0d9488"/>
+        <circle cx="335" cy="120" r="5.5" fill="#0d9488"/>
+        <!-- Iter 2 nodes j=2 -->
+        <circle cx="175" cy="65" r="5.5" fill="#dc2626"/>
+        <circle cx="255" cy="65" r="5.5" fill="#dc2626"/>
+        <circle cx="335" cy="65" r="5.5" fill="#dc2626"/>
+        <!-- Labels -->
+        <text x="85" y="179" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="85" y="124" text-anchor="end" font-size="11.5" fill="#334155">0.025</text>
+        <text x="85" y="69" text-anchor="end" font-size="11.5" fill="#334155">0.050</text>
+        <text x="95" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+        <text x="175" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.25</text>
+        <text x="255" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.50</text>
+        <text x="335" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.75</text>
+        <text x="415" y="195" text-anchor="middle" font-size="11.5" fill="#334155">1.00</text>
+        <text x="175" y="110" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">0.50</text>
+        <text x="255" y="110" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">0.60</text>
+        <text x="335" y="110" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">0.50</text>
+        <text x="175" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">0.34</text>
+        <text x="255" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">0.52</text>
+        <text x="335" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">0.34</text>
+        </svg>
+
+        <p><strong>Step 2 — Boundary and initial values (\(j = 0\)):</strong></p>
+        \[
+        u_{0, j} = 0, \quad u_{4, j} = 0 \quad (j = 0, 1, 2, \dots)
+        \]
+        \[
+        u_{1, 0} = 2(0.25) = 0.5, \quad u_{2, 0} = 2(0.50) = 1.0, \quad u_{3, 0} = 2(1 - 0.75) = 0.5
+        \]
+
+        <p><strong>Step 3 — Iteration 1 (\(j = 1\), \(t = 0.025\)):</strong></p>
+        \[
+        \begin{aligned}
+        u_{1, 1} &= 0.4\,u_{2, 0} + 0.2\,u_{1, 0} + 0.4\,u_{0, 0} = (0.4)(1) + (0.2)(0.5) + (0.4)(0) = 0.5 \\
+        u_{2, 1} &= 0.4\,u_{3, 0} + 0.2\,u_{2, 0} + 0.4\,u_{1, 0} = (0.4)(0.5) + (0.2)(1) + (0.4)(0.5) = 0.6 \\
+        u_{3, 1} &= 0.4\,u_{4, 0} + 0.2\,u_{3, 0} + 0.4\,u_{2, 0} = (0.4)(0) + (0.2)(0.5) + (0.4)(1) = 0.5
+        \end{aligned}
+        \]
+
+        <p><strong>Step 4 — Matrix–vector formulation:</strong> Grouping the interior nodes into \(\mathbf{U}^j = [u_{1, j},\, u_{2, j},\, u_{3, j}]^T\), each step takes the form \(\mathbf{U}^{j+1} = A\mathbf{U}^j + \mathbf{f}^j\):</p>
+        \[
+        \begin{bmatrix} u_{1, 1} \\ u_{2, 1} \\ u_{3, 1} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            1 - 2r & r & 0 \\
+            r & 1 - 2r & r \\
+            0 & r & 1 - 2r
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 0} \\ u_{2, 0} \\ u_{3, 0} \end{bmatrix}
+        +
+        \begin{bmatrix} r u_{0, 0} \\ 0 \\ r u_{4, 0} \end{bmatrix}
+        \]
+
+        <p><strong>Step 5 — Iteration 2 (\(j = 2\), \(t = 0.050\)):</strong> Applying the same tridiagonal update to \(\mathbf{U}^1 = [0.5,\, 0.6,\, 0.5]^T\):</p>
+        \[
+        \begin{aligned}
+        u_{1, 2} &= (0.4)(0.6) + (0.2)(0.5) + (0.4)(0) = 0.34 \\
+        u_{2, 2} &= (0.4)(0.5) + (0.2)(0.6) + (0.4)(0.5) = 0.52 \\
+        u_{3, 2} &= (0.4)(0) + (0.2)(0.5) + (0.4)(0.6) = 0.34
+        \end{aligned}
+        \]
+
+        <p class="answer"><strong>Answer:</strong> With \(\Delta t = 0.025\), the interior temperature profile evolves from \([0.50, 1.00, 0.50]^T\) at \(t = 0\) to \([0.50, 0.60, 0.50]^T\) at \(t = 0.025\), and \([0.34, 0.52, 0.34]^T\) at \(t = 0.050\).</p>
+        </div>
+        </details>
+        </div>
+
+
+        <h3>BTCS METHOD FOR THE 1D HEAT EQUATION</h3>
+
+        <p>Consider the one-dimensional heat equation on the unit interval with thermal diffusivity \(\alpha > 0\):</p>
+        \[
+        \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to an initial temperature distribution and Dirichlet boundary conditions:</p>
+        <ul>
+        <li><strong>Initial Condition (I.C.):</strong> \(u(x, 0) = \phi(x), \quad 0 \le x \le 1\)</li>
+        <li><strong>Boundary Conditions (B.C.):</strong> \(u(0, t) = A, \quad u(1, t) = B, \quad t > 0\)</li>
+        </ul>
+
+        <h4>Implicit BTCS Discretization (Backward-Time Central-Space)</h4>
+
+        <p>Instead of evaluating the spatial derivative at the current time level \(t_j\) (as in explicit FTCS), the <strong>BTCS scheme</strong> evaluates the second-order central difference at the unknown next time level \(t_{j+1}\), while using a backward time difference relative to \((x_i, t_{j+1})\):</p>
+        \[
+        \frac{u_{i, j+1} - u_{i, j}}{\Delta t} = \alpha \frac{u_{i+1, j+1} - 2u_{i, j+1} + u_{i-1, j+1}}{(\Delta x)^2}
+        \]
+
+        <p>Introducing the dimensionless diffusion ratio \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\) and grouping all unknown terms at time level \(j + 1\) on the left-hand side gives the implicit three-point recurrence:</p>
+        \[
+        -r u_{i-1, j+1} + (1 + 2r)u_{i, j+1} - r u_{i+1, j+1} = u_{i, j} \tag{1}
+        \]
+        <p>for interior nodes \(i = 1, 2, \dots, N-1\). Unlike FTCS, each time step couples all interior unknowns simultaneously through a tridiagonal linear system.</p>
+
+        <svg viewBox="0 0 540 225" xmlns="http://www.w3.org/2000/svg" style="max-width: 540px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="540" height="225" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Divider -->
+        <line x1="270" y1="20" x2="270" y2="205" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+        
+        <!-- LEFT: FTCS -->
+        <text x="135" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">FTCS (Explicit)</text>
+        <line x1="55" y1="145" x2="215" y2="145" stroke="#2563eb" stroke-width="2.2"/>
+        <line x1="65" y1="145" x2="135" y2="80" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <line x1="135" y1="145" x2="135" y2="80" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="205" y1="145" x2="135" y2="80" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <!-- FTCS Nodes -->
+        <circle cx="65" cy="145" r="5" fill="#2563eb"/>
+        <circle cx="135" cy="145" r="8" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="135" cy="145" r="4.5" fill="#2563eb"/>
+        <circle cx="205" cy="145" r="5" fill="#2563eb"/>
+        <circle cx="135" cy="80" r="6" fill="#dc2626"/>
+        <!-- FTCS Labels -->
+        <text x="135" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">(i, j+1)</text>
+        <text x="135" y="131" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">ref</text>
+        <text x="65" y="164" text-anchor="middle" font-size="11" fill="#1e40af">(i−1, j)</text>
+        <text x="135" y="164" text-anchor="middle" font-size="11" fill="#1e40af">(i, j)</text>
+        <text x="205" y="164" text-anchor="middle" font-size="11" fill="#1e40af">(i+1, j)</text>
+        <text x="135" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">0 &lt; r ≤ 1/2</text>
+
+        <!-- RIGHT: BTCS -->
+        <text x="405" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">BTCS (Implicit)</text>
+        <line x1="325" y1="80" x2="485" y2="80" stroke="#dc2626" stroke-width="2.2"/>
+        <line x1="405" y1="145" x2="405" y2="80" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- BTCS Nodes -->
+        <circle cx="335" cy="80" r="5.5" fill="#dc2626"/>
+        <circle cx="405" cy="80" r="8.5" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="405" cy="80" r="5" fill="#dc2626"/>
+        <circle cx="475" cy="80" r="5.5" fill="#dc2626"/>
+        <circle cx="405" cy="145" r="5.5" fill="#2563eb"/>
+        <!-- BTCS Labels -->
+        <text x="405" y="64" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">ref</text>
+        <text x="335" y="99" text-anchor="middle" font-size="11" fill="#b91c1c">(i−1, j+1)</text>
+        <text x="405" y="99" text-anchor="middle" font-size="11" fill="#b91c1c">(i, j+1)</text>
+        <text x="475" y="99" text-anchor="middle" font-size="11" fill="#b91c1c">(i+1, j+1)</text>
+        <text x="405" y="164" text-anchor="middle" font-size="11" fill="#1e40af">(i, j) known</text>
+        <text x="405" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15803d">Unconditionally stable (∀ r &gt; 0)</text>
+        </svg>
+
+        <hr>
+
+        <h3>VON NEUMANN STABILITY ANALYSIS</h3>
+
+        <p>Rewriting equation (1) in spatial index \(p\) and temporal index \(q\):</p>
+        \[
+        -r u_{p+1, q+1} + (1 + 2r)u_{p, q+1} - r u_{p-1, q+1} = u_{p, q}
+        \]
+
+        <p>Substitute a single Fourier mode \(u_{p, q} = \lambda^q e^{i\beta p h}\) (where \(h = \Delta x\), \(\beta\) is the wavenumber, \(i = \sqrt{-1}\), and \(\lambda\) is the amplification factor):</p>
+        \[
+        -r \lambda^{q+1} e^{i\beta(p+1)h} + (1 + 2r)\lambda^{q+1} e^{i\beta p h} - r \lambda^{q+1} e^{i\beta(p-1)h} = \lambda^q e^{i\beta p h}
+        \]
+
+        <p>Dividing both sides by \(\lambda^q e^{i\beta p h}\) gives:</p>
+        \[
+        \lambda \left[ (1 + 2r) - r\left(e^{i\beta h} + e^{-i\beta h}\right) \right] = 1
+        \]
+
+        <p>Using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) and the trigonometric identity \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\), we solve explicitly for \(\lambda\):</p>
+        \[
+        \begin{aligned}
+        \lambda &= \frac{1}{(1 + 2r) - 2r\cos(\beta h)} \\
+        &= \frac{1}{1 + 2r\big(1 - \cos(\beta h)\big)} = \frac{1}{1 + 4r\sin^2\left(\frac{\beta h}{2}\right)}
+        \end{aligned}
+        \]
+
+        <p>Since \(r > 0\) and \(0 \le \sin^2\left(\frac{\beta h}{2}\right) \le 1\), the denominator always satisfies \(1 + 4r\sin^2\left(\frac{\beta h}{2}\right) \ge 1\). Consequently:</p>
+        \[
+        0 < \lambda = \frac{1}{1 + 4r\sin^2\left(\frac{\beta h}{2}\right)} \le 1 \quad \forall \beta \in \mathbb{R}, \quad \forall r > 0
+        \]
+        <p>Because \(|\lambda| \le 1\) holds without any upper bound on \(r\) (and hence no restriction on \(\Delta t\)), the <strong>BTCS scheme is unconditionally stable</strong>.</p>
+
+        <svg viewBox="0 0 500 225" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="225" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Stable band [0, 1] -->
+        <rect x="85" y="45" width="330" height="120" fill="#dcfce7" fill-opacity="0.45"/>
+        <line x1="85" y1="45" x2="415" y2="45" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- Axes -->
+        <line x1="85" y1="165" x2="425" y2="165" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="425,161 433,165 425,169" fill="#475569"/>
+        <line x1="85" y1="180" x2="85" y2="28" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="81,28 85,20 89,28" fill="#475569"/>
+        <!-- Curves for r = 0.4, 1.0, 2.5 -->
+        <path d="M 85 45 C 185 45, 295 119, 415 119" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+        <path d="M 85 45 C 175 45, 285 141, 415 141" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+        <path d="M 85 45 C 165 45, 275 154, 415 154" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+        <!-- Labels -->
+        <text x="74" y="49" text-anchor="end" font-size="11.5" font-weight="600" fill="#15803d">+1</text>
+        <text x="74" y="169" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="85" y="182" text-anchor="middle" font-size="11" fill="#334155">0</text>
+        <text x="415" y="182" text-anchor="middle" font-size="11.5" fill="#334155">π</text>
+        <text x="442" y="169" text-anchor="start" font-size="12" font-weight="600" fill="#334155">βh</text>
+        <text x="74" y="26" text-anchor="end" font-size="12" font-weight="600" fill="#334155">λ</text>
+        <text x="405" y="112" text-anchor="end" font-size="11" font-weight="600" fill="#1e40af">r = 0.4</text>
+        <text x="405" y="135" text-anchor="end" font-size="11" font-weight="600" fill="#0f766e">r = 1.0</text>
+        <text x="405" y="150" text-anchor="end" font-size="11" font-weight="600" fill="#6d28d9">r = 2.5</text>
+        <text x="255" y="208" text-anchor="middle" font-size="12" fill="#475569">BTCS Amplification Factor λ = 1 / [1 + 4r sin²(βh/2)] ∈ (0, 1] for All r &gt; 0</text>
+        </svg>
+
+        <hr>
+
+        <h3>CONSISTENCY AND MATRIX STRUCTURE</h3>
+
+        <p>Expanding the exact smooth solution \(u(x, t)\) in a Taylor series about the upper grid point \((x_i, t_{j+1})\) gives the local truncation error \(\tau_{i, j+1}\):</p>
+        \[
+        \begin{aligned}
+        \tau_{i, j+1} &= \frac{u(x_i, t_{j+1}) - u(x_i, t_{j+1} - \Delta t)}{\Delta t} - \alpha \frac{u(x_i + \Delta x, t_{j+1}) - 2u(x_i, t_{j+1}) + u(x_i - \Delta x, t_{j+1})}{(\Delta x)^2} \\[6pt]
+        &= \left.\left(\frac{\partial u}{\partial t} - \alpha \frac{\partial^2 u}{\partial x^2}\right)\right|_{(x_i, t_{j+1})} - \frac{\Delta t}{2}\frac{\partial^2 u}{\partial t^2} - \frac{\alpha(\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots = \mathcal{O}\left(\Delta t + (\Delta x)^2\right)
+        \end{aligned}
+        \]
+        <p>Since \(\tau_{i, j+1} \to 0\) as \((\Delta x, \Delta t) \to (0, 0)\), the <strong>BTCS scheme is consistent</strong> (and unconditionally convergent by the Lax Equivalence Theorem).</p>
+
+        <h4>General Tridiagonal System</h4>
+
+        <p>Collecting equation (1) across all interior nodes \(i = 1, \dots, N-1\) yields the linear system at every time step \(j = 0, 1, 2, \dots\):</p>
+        \[
+        A \mathbf{U}^{j+1} = \mathbf{U}_I^j + \mathbf{U}_B^{j+1} \implies \mathbf{U}^{j+1} = A^{-1}\left(\mathbf{U}_I^j + \mathbf{U}_B^{j+1}\right)
+        \]
+        <p>where \(A\) is the symmetric tridiagonal matrix with \(1 + 2r\) on the main diagonal and \(-r\) on the first sub- and super-diagonals, \(\mathbf{U}_I^j\) is the interior solution vector at step \(j\), and \(\mathbf{U}_B^{j+1} = [r u_{0, j+1},\, 0,\, \dots,\, 0,\, r u_{N, j+1}]^T\) holds the boundary contributions. Because \(r > 0\), \(|1 + 2r| > |-r| + |-r| = 2r\), so \(A\) is <strong>strictly diagonally dominant</strong> and therefore always nonsingular (invertible).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Apply the implicit BTCS finite difference method to solve the 1D heat equation:</p>
+        \[
+        \frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>with homogeneous Dirichlet boundary conditions \(u(0, t) = 0\), \(u(1, t) = 0\) and initial condition:</p>
+        \[
+        u(x, 0) = \begin{cases} 2x, & 0 < x < \frac{1}{2} \\ 2(1 - x), & \frac{1}{2} < x < 1 \end{cases}
+        \]
+        <p>Fix \(\Delta x = \frac{1}{4}\) and \(r = 0.4\), and compute the solution at the first two time levels (\(t = 0.025\) and \(t = 0.050\)).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Grid parameters and initial/boundary values:</strong> Here \(\alpha = 1\), \(\Delta x = \frac{1}{4} = 0.25\), and \(r = 0.4\), giving:</p>
+        \[
+        \Delta t = \frac{r(\Delta x)^2}{\alpha} = 0.4 \times \frac{1}{16} = 0.025
+        \]
+        <p>The boundary nodes are zero at all time levels (\(u_{0, j} = u_{4, j} = 0\)), and the initial interior values at \(t = 0\) are:</p>
+        \[
+        u_{1, 0} = 2\left(\frac{1}{4}\right) = 0.5, \quad u_{2, 0} = 2\left(\frac{1}{2}\right) = 1.0, \quad u_{3, 0} = 2\left(1 - \frac{3}{4}\right) = 0.5
+        \]
+
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="220" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid -->
+        <g stroke="#cbd5e1" stroke-width="1.2">
+            <line x1="95" y1="35" x2="95" y2="175" stroke="#475569" stroke-width="2"/>
+            <line x1="175" y1="35" x2="175" y2="175"/>
+            <line x1="255" y1="35" x2="255" y2="175"/>
+            <line x1="335" y1="35" x2="335" y2="175"/>
+            <line x1="415" y1="35" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+            <line x1="95" y1="65" x2="415" y2="65"/>
+            <line x1="95" y1="120" x2="415" y2="120"/>
+            <line x1="95" y1="175" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+        </g>
+        <!-- Boundary nodes -->
+        <circle cx="95" cy="175" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="120" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="65" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="175" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="120" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="65" r="4.5" fill="#475569"/>
+        <!-- Initial nodes j=0 -->
+        <circle cx="175" cy="175" r="5" fill="#2563eb"/>
+        <circle cx="255" cy="175" r="5" fill="#2563eb"/>
+        <circle cx="335" cy="175" r="5" fill="#2563eb"/>
+        <!-- Iter 1 nodes j=1 -->
+        <circle cx="175" cy="120" r="5.5" fill="#0d9488"/>
+        <circle cx="255" cy="120" r="5.5" fill="#0d9488"/>
+        <circle cx="335" cy="120" r="5.5" fill="#0d9488"/>
+        <!-- Iter 2 nodes j=2 -->
+        <circle cx="175" cy="65" r="5.5" fill="#dc2626"/>
+        <circle cx="255" cy="65" r="5.5" fill="#dc2626"/>
+        <circle cx="335" cy="65" r="5.5" fill="#dc2626"/>
+        <!-- Labels -->
+        <text x="85" y="179" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="85" y="124" text-anchor="end" font-size="11.5" fill="#334155">0.025</text>
+        <text x="85" y="69" text-anchor="end" font-size="11.5" fill="#334155">0.050</text>
+        <text x="95" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+        <text x="175" y="195" text-anchor="middle" font-size="11.5" fill="#334155">1/4</text>
+        <text x="255" y="195" text-anchor="middle" font-size="11.5" fill="#334155">1/2</text>
+        <text x="335" y="195" text-anchor="middle" font-size="11.5" fill="#334155">3/4</text>
+        <text x="415" y="195" text-anchor="middle" font-size="11.5" fill="#334155">1</text>
+        <text x="175" y="110" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.4452</text>
+        <text x="255" y="110" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.7534</text>
+        <text x="335" y="110" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.4452</text>
+        <text x="175" y="55" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.3777</text>
+        <text x="255" y="55" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.5864</text>
+        <text x="335" y="55" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.3777</text>
+        </svg>
+
+        <p><strong>Step 2 — Iteration 1 (\(j = 0 \to t_1 = 0.025\)):</strong> Writing \(-r u_{i+1, 1} + (1 + 2r)u_{i, 1} - r u_{i-1, 1} = u_{i, 0}\) for \(i = 1, 2, 3\):</p>
+        \[
+        \begin{aligned}
+        i = 1:\quad &-r u_{2, 1} + (1 + 2r)u_{1, 1} - r u_{0, 1} = u_{1, 0} \\
+        i = 2:\quad &-r u_{3, 1} + (1 + 2r)u_{2, 1} - r u_{1, 1} = u_{2, 0} \\
+        i = 3:\quad &-r u_{4, 1} + (1 + 2r)u_{3, 1} - r u_{2, 1} = u_{3, 0}
+        \end{aligned}
+        \]
+
+        <p>In matrix form with \(r = 0.4\) and \(1 + 2r = 1.8\):</p>
+        \[
+        \begin{bmatrix}
+            1 + 2r & -r & 0 \\
+            -r & 1 + 2r & -r \\
+            0 & -r & 1 + 2r
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 1} \\ u_{2, 1} \\ u_{3, 1} \end{bmatrix}
+        =
+        \begin{bmatrix} u_{1, 0} \\ u_{2, 0} \\ u_{3, 0} \end{bmatrix}
+        +
+        \begin{bmatrix} r u_{0, 1} \\ 0 \\ r u_{4, 1} \end{bmatrix}
+        \implies
+        \begin{bmatrix}
+            1.8 & -0.4 & 0 \\
+            -0.4 & 1.8 & -0.4 \\
+            0 & -0.4 & 1.8
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 1} \\ u_{2, 1} \\ u_{3, 1} \end{bmatrix}
+        =
+        \begin{bmatrix} 0.5 \\ 1.0 \\ 0.5 \end{bmatrix}
+        \]
+
+        <p>By spatial symmetry, \(u_{1, 1} = u_{3, 1}\). From the first row, \(u_{2, 1} = 4.5 u_{1, 1} - 1.25\). Substituting into the second row gives:</p>
+        \[
+        -0.8 u_{1, 1} + 1.8(4.5 u_{1, 1} - 1.25) = 1.0 \implies 7.3 u_{1, 1} = 3.25 \implies u_{1, 1} = u_{3, 1} = \frac{65}{146} \approx 0.4452
+        \]
+        \[
+        u_{2, 1} = 4.5\left(\frac{65}{146}\right) - 1.25 = \frac{55}{73} \approx 0.7534
+        \]
+
+        <p><strong>Step 3 — Iteration 2 (\(j = 1 \to t_2 = 0.050\)):</strong> Using the same coefficient matrix \(A\) with the right-hand side \(\mathbf{U}^1 = \left[\frac{65}{146},\, \frac{55}{73},\, \frac{65}{146}\right]^T\):</p>
+        \[
+        \begin{bmatrix}
+            1.8 & -0.4 & 0 \\
+            -0.4 & 1.8 & -0.4 \\
+            0 & -0.4 & 1.8
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 2} \\ u_{2, 2} \\ u_{3, 2} \end{bmatrix}
+        =
+        \begin{bmatrix} 0.445205 \\ 0.753425 \\ 0.445205 \end{bmatrix}
+        \]
+        <p>Using symmetry (\(u_{1, 2} = u_{3, 2}\)), \(u_{2, 2} = 4.5 u_{1, 2} - \frac{325}{292}\), and substituting into the middle equation yields:</p>
+        \[
+        7.3 u_{1, 2} = \frac{55}{73} + 1.8\left(\frac{325}{292}\right) = \frac{805}{292} \implies u_{1, 2} = u_{3, 2} = \frac{4025}{10658} \approx 0.3777
+        \]
+        \[
+        u_{2, 2} = \frac{3125}{5329} \approx 0.5864
+        \]
+
+        <p class="answer"><strong>Answer:</strong> At \(t = 0.025\), \((u_{1,1}, u_{2,1}, u_{3,1}) \approx (0.4452, 0.7534, 0.4452)\); at \(t = 0.050\), \((u_{1,2}, u_{2,2}, u_{3,2}) \approx (0.3777, 0.5864, 0.3777)\).</p>
+        </div>
+        </details>
+        </div>
+
+        <h3>CRANK–NICOLSON METHOD FOR THE 1D HEAT EQUATION</h3>
+
+        <p>The <strong>Crank–Nicolson method</strong> is a second-order, unconditionally stable finite difference scheme obtained by averaging the explicit FTCS and implicit BTCS spatial discretizations. Consider the 1D heat equation on the unit interval with thermal diffusivity \(\alpha > 0\):</p>
+        \[
+        \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to Dirichlet boundary conditions \(u(0, t) = A\), \(u(1, t) = B\) and an initial condition \(u(x, 0) = \phi(x)\).</p>
+
+        <h4>Discretization at the Half-Time Step \((x_i, t_{j+1/2})\)</h4>
+
+        <p>Evaluating the PDE at the fictitious midpoint \((x_i, t_{j+1/2})\)—located halfway between time levels \(t_j\) and \(t_{j+1}\) with half-step \(\frac{\Delta t}{2}\)—allows central differencing in both time and space:</p>
+        \[
+        \left.\frac{\partial u}{\partial t}\right|_{i, j+1/2} = \alpha \left.\frac{\partial^2 u}{\partial x^2}\right|_{i, j+1/2}
+        \]
+
+        <p>Approximating the time derivative by a central difference across \([t_j, t_{j+1}]\) and the spatial second derivative by the arithmetic average of the central differences at levels \(j\) and \(j + 1\) gives:</p>
+        \[
+        \begin{aligned}
+        \frac{u_{i, j+1} - u_{i, j}}{2 \times \frac{\Delta t}{2}} &= \frac{\alpha}{2} \left[ \left.\frac{\partial^2 u}{\partial x^2}\right|_{i, j} + \left.\frac{\partial^2 u}{\partial x^2}\right|_{i, j+1} \right] \\[6pt]
+        \frac{u_{i, j+1} - u_{i, j}}{\Delta t} &= \frac{\alpha}{2} \left[ \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2} + \frac{u_{i+1, j+1} - 2u_{i, j+1} + u_{i-1, j+1}}{(\Delta x)^2} \right]
+        \end{aligned}
+        \]
+
+        <p>Introducing the dimensionless diffusion number \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\):</p>
+        \[
+        u_{i, j+1} - u_{i, j} = \frac{r}{2} \left[ u_{i+1, j} - 2u_{i, j} + u_{i-1, j} + u_{i+1, j+1} - 2u_{i, j+1} + u_{i-1, j+1} \right]
+        \]
+
+        <p>Grouping unknown values at \(t_{j+1}\) on the left-hand side and known values at \(t_j\) on the right-hand side yields the symmetric <strong>Crank–Nicolson scheme</strong>:</p>
+        \[
+        -\frac{r}{2} u_{i-1, j+1} + (1 + r) u_{i, j+1} - \frac{r}{2} u_{i+1, j+1} = \frac{r}{2} u_{i-1, j} + (1 - r) u_{i, j} + \frac{r}{2} u_{i+1, j} \tag{1}
+        \]
+
+        <svg viewBox="0 0 520 245" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="520" height="245" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid lines -->
+        <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="130" y1="40" x2="130" y2="195"/>
+            <line x1="260" y1="40" x2="260" y2="195"/>
+            <line x1="390" y1="40" x2="390" y2="195"/>
+            <line x1="90" y1="65" x2="430" y2="65"/>
+            <line x1="90" y1="165" x2="430" y2="165"/>
+        </g>
+        <!-- Half-step dashed line -->
+        <line x1="90" y1="115" x2="430" y2="115" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <!-- Stencil connectors -->
+        <line x1="130" y1="65" x2="390" y2="65" stroke="#dc2626" stroke-width="2.5"/>
+        <line x1="130" y1="165" x2="390" y2="165" stroke="#2563eb" stroke-width="2.5"/>
+        <line x1="260" y1="65" x2="260" y2="165" stroke="#475569" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Top unknowns (j+1) -->
+        <circle cx="130" cy="65" r="6" fill="#dc2626"/>
+        <circle cx="260" cy="65" r="6" fill="#dc2626"/>
+        <circle cx="390" cy="65" r="6" fill="#dc2626"/>
+        <!-- Center evaluation point (i, j+1/2) -->
+        <circle cx="260" cy="115" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+        <!-- Bottom knowns (j) -->
+        <circle cx="130" cy="165" r="6" fill="#2563eb"/>
+        <circle cx="260" cy="165" r="6" fill="#2563eb"/>
+        <circle cx="390" cy="165" r="6" fill="#2563eb"/>
+        <!-- Labels -->
+        <text x="80" y="69" text-anchor="end" font-size="11.5" font-weight="600" fill="#dc2626">tⱼ₊₁</text>
+        <text x="80" y="119" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">tⱼ₊₁/₂</text>
+        <text x="80" y="169" text-anchor="end" font-size="11.5" font-weight="600" fill="#2563eb">tⱼ</text>
+        <text x="130" y="50" text-anchor="middle" font-size="11" fill="#b91c1c">(i−1, j+1)</text>
+        <text x="260" y="50" text-anchor="middle" font-size="11" fill="#b91c1c">(i, j+1)</text>
+        <text x="390" y="50" text-anchor="middle" font-size="11" fill="#b91c1c">(i+1, j+1)</text>
+        <text x="272" y="111" text-anchor="start" font-size="11.5" font-weight="600" fill="#0f172a">(i, j+1/2) center</text>
+        <text x="130" y="185" text-anchor="middle" font-size="11" fill="#1e40af">(i−1, j)</text>
+        <text x="260" y="185" text-anchor="middle" font-size="11" fill="#1e40af">(i, j)</text>
+        <text x="390" y="185" text-anchor="middle" font-size="11" fill="#1e40af">(i+1, j)</text>
+        <text x="260" y="226" text-anchor="middle" font-size="12" fill="#475569">Crank–Nicolson 6-Point Computational Stencil Centered at (i, j + 1/2)</text>
+        </svg>
+
+        <hr>
+
+        <h3>VON NEUMANN STABILITY ANALYSIS</h3>
+
+        <p>Substituting a single Fourier mode \(u_{p, q} = \lambda^q e^{i\beta p h}\) (with \(h = \Delta x\) and wavenumber \(\beta\)) into equation (1) and dividing by \(\lambda^q e^{i\beta p h}\) gives:</p>
+        \[
+        \lambda \left[ (1 + r) - \frac{r}{2}\left(e^{i\beta h} + e^{-i\beta h}\right) \right] = (1 - r) + \frac{r}{2}\left(e^{i\beta h} + e^{-i\beta h}\right)
+        \]
+
+        <p>Using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) and the half-angle identity \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\), we solve for the amplification factor \(\lambda\):</p>
+        \[
+        \begin{aligned}
+        \lambda &= \frac{1 + r\big(\cos(\beta h) - 1\big)}{1 - r\big(\cos(\beta h) - 1\big)} \\[6pt]
+        &= \frac{1 - 2r\sin^2\left(\frac{\beta h}{2}\right)}{1 + 2r\sin^2\left(\frac{\beta h}{2}\right)}
+        \end{aligned}
+        \]
+
+        <p>Let \(y = 2r\sin^2\left(\frac{\beta h}{2}\right) \ge 0\). Since \(1 - y \le 1 + y\) and \(-(1 + y) < 1 - y\) for every \(y \ge 0\), we always have:</p>
+        \[
+        -1 < \frac{1 - 2r}{1 + 2r} \le \lambda \le 1 \implies |\lambda| \le 1 \quad \forall \beta \in \mathbb{R}, \quad \forall r > 0
+        \]
+        <p>Thus, the Crank–Nicolson method is <strong>unconditionally stable</strong> for all \(r > 0\) and achieves <strong>second-order accuracy</strong> \(\mathcal{O}\left((\Delta t)^2 + (\Delta x)^2\right)\) in both time and space.</p>
+
+        <svg viewBox="0 0 500 235" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="235" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Stability band [-1, 1] -->
+        <rect x="85" y="42" width="330" height="116" fill="#dcfce7" fill-opacity="0.45"/>
+        <line x1="85" y1="42" x2="415" y2="42" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="85" y1="158" x2="415" y2="158" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- Axes -->
+        <line x1="85" y1="100" x2="425" y2="100" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="425,96 433,100 425,104" fill="#475569"/>
+        <line x1="85" y1="180" x2="85" y2="26" stroke="#475569" stroke-width="1.6"/>
+        <polygon points="81,26 85,18 89,26" fill="#475569"/>
+        <!-- Curves -->
+        <!-- r = 0.4: lambda(pi) = 0.2/1.8 = 0.111 -> y = 100 - 0.111*58 = 93.6 -->
+        <path d="M 85 42 C 185 42, 295 94, 415 94" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+        <!-- r = 1.0: lambda(pi) = -1/3 = -0.333 -> y = 100 + 0.333*58 = 119.3 -->
+        <path d="M 85 42 C 185 42, 295 119, 415 119" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+        <!-- r = 3.0: lambda(pi) = -5/7 = -0.714 -> y = 100 + 0.714*58 = 141.4 -->
+        <path d="M 85 42 C 175 42, 285 141, 415 141" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+        <!-- Labels -->
+        <text x="74" y="46" text-anchor="end" font-size="11.5" font-weight="600" fill="#15803d">+1</text>
+        <text x="74" y="104" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="74" y="162" text-anchor="end" font-size="11.5" font-weight="600" fill="#15803d">−1</text>
+        <text x="85" y="116" text-anchor="middle" font-size="11" fill="#334155">0</text>
+        <text x="415" y="116" text-anchor="middle" font-size="11.5" fill="#334155">π</text>
+        <text x="442" y="104" text-anchor="start" font-size="12" font-weight="600" fill="#334155">βh</text>
+        <text x="74" y="24" text-anchor="end" font-size="12" font-weight="600" fill="#334155">λ</text>
+        <text x="405" y="86" text-anchor="end" font-size="11" font-weight="600" fill="#1e40af">r = 0.4</text>
+        <text x="405" y="114" text-anchor="end" font-size="11" font-weight="600" fill="#0f766e">r = 1.0</text>
+        <text x="405" y="136" text-anchor="end" font-size="11" font-weight="600" fill="#6d28d9">r = 3.0</text>
+        <text x="255" y="218" text-anchor="middle" font-size="12" fill="#475569">Crank–Nicolson Amplification Factor λ ∈ (−1, 1] for All r &gt; 0</text>
+        </svg>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Use the Crank–Nicolson method to solve the 1D heat equation:</p>
+        \[
+        \frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to homogeneous Dirichlet boundary conditions \(u(0, t) = 0\), \(u(1, t) = 0\) and initial condition:</p>
+        \[
+        u(x, 0) = \begin{cases} 2x, & 0 \le x \le \frac{1}{2} \\ 2(1 - x), & \frac{1}{2} \le x \le 1 \end{cases}
+        \]
+        <p>Take \(\Delta x = \frac{1}{4}\) and \(r = 0.4\). Formulate the tridiagonal matrix system and solve for the interior temperatures at the first time level (\(t = 0.025\)).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Grid parameters and initial/boundary values:</strong> Here \(\alpha = 1\), \(\Delta x = \frac{1}{4} = 0.25\), and \(r = 0.4\), giving:</p>
+        \[
+        \Delta t = \frac{r(\Delta x)^2}{\alpha} = 0.4 \times \frac{1}{16} = 0.025
+        \]
+        <p>The boundary nodes satisfy \(u_{0, j} = u_{4, j} = 0\) for all \(j \ge 0\), and the initial interior values at \(t = 0\) are:</p>
+        \[
+        u_{1, 0} = 2\left(\frac{1}{4}\right) = 0.5, \quad u_{2, 0} = 2\left(\frac{1}{2}\right) = 1.0, \quad u_{3, 0} = 2\left(1 - \frac{3}{4}\right) = 0.5
+        \]
+
+        <svg viewBox="0 0 500 215" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="215" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid -->
+        <g stroke="#cbd5e1" stroke-width="1.2">
+            <line x1="95" y1="35" x2="95" y2="170" stroke="#475569" stroke-width="2"/>
+            <line x1="175" y1="35" x2="175" y2="170"/>
+            <line x1="255" y1="35" x2="255" y2="170"/>
+            <line x1="335" y1="35" x2="335" y2="170"/>
+            <line x1="415" y1="35" x2="415" y2="170" stroke="#475569" stroke-width="2"/>
+            <line x1="95" y1="65" x2="415" y2="65"/>
+            <line x1="95" y1="118" x2="415" y2="118"/>
+            <line x1="95" y1="170" x2="415" y2="170" stroke="#475569" stroke-width="2"/>
+        </g>
+        <!-- Boundary nodes -->
+        <circle cx="95" cy="170" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="118" r="4.5" fill="#475569"/>
+        <circle cx="95" cy="65" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="170" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="118" r="4.5" fill="#475569"/>
+        <circle cx="415" cy="65" r="4.5" fill="#475569"/>
+        <!-- Initial nodes j=0 -->
+        <circle cx="175" cy="170" r="5" fill="#2563eb"/>
+        <circle cx="255" cy="170" r="5" fill="#2563eb"/>
+        <circle cx="335" cy="170" r="5" fill="#2563eb"/>
+        <!-- Level 1 nodes j=1 -->
+        <circle cx="175" cy="118" r="5.5" fill="#dc2626"/>
+        <circle cx="255" cy="118" r="5.5" fill="#dc2626"/>
+        <circle cx="335" cy="118" r="5.5" fill="#dc2626"/>
+        <!-- Labels -->
+        <text x="85" y="174" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="85" y="122" text-anchor="end" font-size="11.5" fill="#334155">0.025</text>
+        <text x="85" y="69" text-anchor="end" font-size="11.5" fill="#334155">0.050</text>
+        <text x="95" y="190" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+        <text x="175" y="190" text-anchor="middle" font-size="11.5" fill="#334155">1/4</text>
+        <text x="255" y="190" text-anchor="middle" font-size="11.5" fill="#334155">1/2</text>
+        <text x="335" y="190" text-anchor="middle" font-size="11.5" fill="#334155">3/4</text>
+        <text x="415" y="190" text-anchor="middle" font-size="11.5" fill="#334155">1</text>
+        <text x="175" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e40af">0.50</text>
+        <text x="255" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e40af">1.00</text>
+        <text x="335" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e40af">0.50</text>
+        <text x="175" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.4574</text>
+        <text x="255" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.7021</text>
+        <text x="335" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">0.4574</text>
+        </svg>
+
+        <p><strong>Step 2 — Write the nodal equations at \(j = 0\):</strong> Evaluating equation (1) for \(i = 1, 2, 3\) gives:</p>
+        \[
+        \begin{aligned}
+        i = 1:\quad &-\frac{r}{2} u_{2, 1} + (1 + r) u_{1, 1} - \frac{r}{2} u_{0, 1} = \frac{r}{2} u_{2, 0} + (1 - r) u_{1, 0} + \frac{r}{2} u_{0, 0} \\[4pt]
+        i = 2:\quad &-\frac{r}{2} u_{3, 1} + (1 + r) u_{2, 1} - \frac{r}{2} u_{1, 1} = \frac{r}{2} u_{3, 0} + (1 - r) u_{2, 0} + \frac{r}{2} u_{1, 0} \\[4pt]
+        i = 3:\quad &-\frac{r}{2} u_{4, 1} + (1 + r) u_{3, 1} - \frac{r}{2} u_{2, 1} = \frac{r}{2} u_{4, 0} + (1 - r) u_{3, 0} + \frac{r}{2} u_{2, 0}
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Tridiagonal matrix formulation:</strong> In general form \(A \mathbf{U}^{j+1} = B \mathbf{U}^j + \mathbf{f}^j \implies \mathbf{U}^{j+1} = A^{-1}\left(B \mathbf{U}^j + \mathbf{f}^j\right)\) for \(j = 0, 1, 2, \dots\):</p>
+        \[
+        \begin{bmatrix}
+            1 + r & -r/2 & 0 \\
+            -r/2 & 1 + r & -r/2 \\
+            0 & -r/2 & 1 + r
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 1} \\ u_{2, 1} \\ u_{3, 1} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            1 - r & r/2 & 0 \\
+            r/2 & 1 - r & r/2 \\
+            0 & r/2 & 1 - r
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 0} \\ u_{2, 0} \\ u_{3, 0} \end{bmatrix}
+        +
+        \begin{bmatrix}
+            \frac{r}{2} u_{0, 0} + \frac{r}{2} u_{0, 1} \\
+            0 \\
+            \frac{r}{2} u_{4, 0} + \frac{r}{2} u_{4, 1}
+        \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Substitute \(r = 0.4\) (\(1 + r = 1.4\), \(1 - r = 0.6\), \(r/2 = 0.2\)) and solve:</strong> Since \(\mathbf{f}^0 = \mathbf{0}\):</p>
+        \[
+        \begin{bmatrix}
+            1.4 & -0.2 & 0 \\
+            -0.2 & 1.4 & -0.2 \\
+            0 & -0.2 & 1.4
+        \end{bmatrix}
+        \begin{bmatrix} u_{1, 1} \\ u_{2, 1} \\ u_{3, 1} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            0.6 & 0.2 & 0 \\
+            0.2 & 0.6 & 0.2 \\
+            0 & 0.2 & 0.6
+        \end{bmatrix}
+        \begin{bmatrix} 0.5 \\ 1.0 \\ 0.5 \end{bmatrix}
+        =
+        \begin{bmatrix} 0.5 \\ 0.8 \\ 0.5 \end{bmatrix}
+        \]
+
+        <p>By symmetry, \(u_{1, 1} = u_{3, 1}\). From the first equation, \(u_{2, 1} = 7 u_{1, 1} - 2.5\). Substituting into the second equation \(-0.4 u_{1, 1} + 1.4 u_{2, 1} = 0.8\) gives:</p>
+        \[
+        -0.4 u_{1, 1} + 1.4(7 u_{1, 1} - 2.5) = 0.8 \implies 9.4 u_{1, 1} = 4.3 \implies u_{1, 1} = u_{3, 1} = \frac{43}{94} \approx 0.4574
+        \]
+        \[
+        u_{2, 1} = 7\left(\frac{43}{94}\right) - 2.5 = \frac{33}{47} \approx 0.7021
+        \]
+
+        <p class="answer"><strong>Answer:</strong> At \(t = 0.025\), the interior temperatures are \(u_{1,1} = u_{3,1} = \frac{43}{94} \approx 0.4574\) and \(u_{2,1} = \frac{33}{47} \approx 0.7021\).</p>
+        </div>
+        </details>
+        </div>
+
+        <h3>THE \(\theta\)-SCHEME (WEIGHTED FINITE DIFFERENCE METHOD)</h3>
+
+        <p>The <strong>\(\theta\)-scheme</strong> generalizes the FTCS, Crank–Nicolson, and BTCS discretizations for the 1D heat equation \(\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}\) by taking a weighted average of the spatial second derivatives at the new time level \(t_{j+1}\) (with weight \(\theta\)) and the current time level \(t_j\) (with weight \(1 - \theta\)):</p>
+        \[
+        \frac{u_{i, j+1} - u_{i, j}}{\Delta t} = \alpha \left[ \theta \left.\frac{\partial^2 u}{\partial x^2}\right|_{i, j+1} + (1 - \theta) \left.\frac{\partial^2 u}{\partial x^2}\right|_{i, j} \right], \quad 0 \le \theta \le 1
+        \]
+
+        <p>Replacing both spatial derivatives with second-order central differences and setting \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\) yields the general tridiagonal recurrence:</p>
+        \[
+        -r\theta\, u_{i-1, j+1} + (1 + 2r\theta)\, u_{i, j+1} - r\theta\, u_{i+1, j+1} = r(1 - \theta)\, u_{i-1, j} + \big(1 - 2r(1 - \theta)\big)\, u_{i, j} + r(1 - \theta)\, u_{i+1, j}
+        \]
+
+        <svg viewBox="0 0 540 275" xmlns="http://www.w3.org/2000/svg" style="max-width: 540px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="540" height="275" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        
+        <!-- Stencil Grid -->
+        <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="140" y1="35" x2="140" y2="165"/>
+            <line x1="270" y1="35" x2="270" y2="165"/>
+            <line x1="400" y1="35" x2="400" y2="165"/>
+            <line x1="100" y1="58" x2="435" y2="58"/>
+            <line x1="100" y1="142" x2="435" y2="142"/>
+        </g>
+        <!-- Stencil Connectors -->
+        <line x1="140" y1="58" x2="400" y2="58" stroke="#dc2626" stroke-width="2.5"/>
+        <line x1="140" y1="142" x2="400" y2="142" stroke="#2563eb" stroke-width="2.5"/>
+        <line x1="270" y1="58" x2="270" y2="142" stroke="#475569" stroke-width="2" stroke-dasharray="4,3"/>
+        
+        <!-- Top Nodes (j+1) -->
+        <circle cx="140" cy="58" r="5.5" fill="#dc2626"/>
+        <circle cx="270" cy="58" r="5.5" fill="#dc2626"/>
+        <circle cx="400" cy="58" r="5.5" fill="#dc2626"/>
+        <!-- Bottom Nodes (j) -->
+        <circle cx="140" cy="142" r="5.5" fill="#2563eb"/>
+        <circle cx="270" cy="142" r="5.5" fill="#2563eb"/>
+        <circle cx="400" cy="142" r="5.5" fill="#2563eb"/>
+        
+        <!-- Stencil Labels -->
+        <text x="90" y="62" text-anchor="end" font-size="11.5" font-weight="600" fill="#dc2626">tⱼ₊₁</text>
+        <text x="90" y="146" text-anchor="end" font-size="11.5" font-weight="600" fill="#2563eb">tⱼ</text>
+        <text x="444" y="62" text-anchor="start" font-size="11.5" font-weight="600" fill="#b91c1c">weight: θ</text>
+        <text x="444" y="146" text-anchor="start" font-size="11.5" font-weight="600" fill="#1e40af">weight: 1 − θ</text>
+        <text x="140" y="44" text-anchor="middle" font-size="10.5" fill="#b91c1c">(i−1, j+1)</text>
+        <text x="270" y="44" text-anchor="middle" font-size="10.5" fill="#b91c1c">(i, j+1)</text>
+        <text x="400" y="44" text-anchor="middle" font-size="10.5" fill="#b91c1c">(i+1, j+1)</text>
+        <text x="140" y="160" text-anchor="middle" font-size="10.5" fill="#1e40af">(i−1, j)</text>
+        <text x="270" y="160" text-anchor="middle" font-size="10.5" fill="#1e40af">(i, j)</text>
+        <text x="400" y="160" text-anchor="middle" font-size="10.5" fill="#1e40af">(i+1, j)</text>
+
+        <!-- Parameter Spectrum Bar -->
+        <rect x="110" y="198" width="160" height="14" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+        <rect x="270" y="198" width="160" height="14" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+        <circle cx="110" cy="205" r="4.5" fill="#d97706"/>
+        <circle cx="270" cy="205" r="4.5" fill="#0d9488"/>
+        <circle cx="430" cy="205" r="4.5" fill="#15803d"/>
+        
+        <text x="110" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">θ = 0 (FTCS)</text>
+        <text x="270" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">θ = 1/2 (C–N)</text>
+        <text x="430" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">θ = 1 (BTCS)</text>
+        <text x="190" y="228" text-anchor="middle" font-size="10.5" fill="#92400e">Conditionally stable</text>
+        <text x="350" y="228" text-anchor="middle" font-size="10.5" fill="#166534">Unconditionally stable</text>
+        <text x="270" y="256" text-anchor="middle" font-size="12" fill="#475569">Weighted Stencil and Special Cases Across θ ∈ [0, 1]</text>
+        </svg>
+
+        <h4>Special Cases and Stability Properties</h4>
+        <ul>
+        <li><strong>\(\theta = 0\) (Explicit FTCS):</strong> Reduces to a purely explicit update; conditionally stable for \(0 < r \le \frac{1}{2}\) with truncation error \(\mathcal{O}\left(\Delta t + (\Delta x)^2\right)\).</li>
+        <li><strong>\(\theta = \frac{1}{2}\) (Crank–Nicolson):</strong> Centers the discretization at \(t_{j+1/2}\); unconditionally stable for all \(r > 0\) and second-order accurate \(\mathcal{O}\left((\Delta t)^2 + (\Delta x)^2\right)\).</li>
+        <li><strong>\(\theta = 1\) (Implicit BTCS):</strong> Reduces to the fully implicit backward scheme; unconditionally stable for all \(r > 0\) with truncation error \(\mathcal{O}\left(\Delta t + (\Delta x)^2\right)\).</li>
+        <li><strong>General Von Neumann Stability:</strong> The scheme is unconditionally stable for \(\frac{1}{2} \le \theta \le 1\), and conditionally stable for \(0 \le \theta < \frac{1}{2}\) under the constraint \(r \le \dfrac{1}{2(1 - 2\theta)}\).</li>
+        </ul>
+
+        <h3>DUFORT–FRANKEL SCHEME FOR THE 1D HEAT EQUATION</h3>
+
+        <p>Consider the one-dimensional heat equation with thermal diffusivity \(\alpha > 0\):</p>
+        \[
+        \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>The <strong>DuFort–Frankel scheme</strong> is a three-level <em>explicit</em> finite difference method designed to overcome the unconditional instability of the central-time central-space (CTCS / Richardson) discretization while avoiding the tridiagonal matrix inversions of implicit methods.</p>
+
+        <h4>Why CTCS (Richardson's Scheme) Is Unstable for Heat Diffusion</h4>
+
+        <p>Replacing both derivatives in the heat equation by second-order central differences gives the CTCS scheme:</p>
+        \[
+        \frac{u_{i, j+1} - u_{i, j-1}}{2\,\Delta t} = \alpha \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2}
+        \]
+
+        <p>Let \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\) and substitute a single Fourier mode \(u_{p, q} = \lambda^q e^{i\beta p h}\) (with \(h = \Delta x\) and wavenumber \(\beta\)):</p>
+        \[
+        \lambda^{q+1} e^{i\beta p h} - \lambda^{q-1} e^{i\beta p h} = 2r\left(\lambda^q e^{i\beta(p+1)h} - 2\lambda^q e^{i\beta p h} + \lambda^q e^{i\beta(p-1)h}\right)
+        \]
+
+        <p>Dividing by \(\lambda^q e^{i\beta p h}\) and using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) along with \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\) gives:</p>
+        \[
+        \lambda - \lambda^{-1} = 2r\big(2\cos(\beta h) - 2\big) = -8r\sin^2\left(\frac{\beta h}{2}\right)
+        \]
+
+        <p>Multiplying through by \(\lambda\) yields the quadratic characteristic equation \(\lambda^2 + 8r\lambda\sin^2\left(\frac{\beta h}{2}\right) - 1 = 0\), whose roots are:</p>
+        \[
+        \lambda = -4r\sin^2\left(\frac{\beta h}{2}\right) \pm \sqrt{16r^2\sin^4\left(\frac{\beta h}{2}\right) + 1}
+        \]
+
+        <p>Because the product of the two roots satisfies \(\lambda_1 \lambda_2 = \frac{c}{a} = -1\), whenever \(\sin^2\left(\frac{\beta h}{2}\right) > 0\) the negative-sign root has magnitude strictly greater than \(1\):</p>
+        \[
+        |\lambda_-| = 4r\sin^2\left(\frac{\beta h}{2}\right) + \sqrt{16r^2\sin^4\left(\frac{\beta h}{2}\right) + 1} > 1 \quad \forall r > 0
+        \]
+        <p>Hence, the <strong>CTCS scheme is unconditionally unstable</strong> for the 1D heat equation.</p>
+
+        <h4>Derivation of the DuFort–Frankel Modification</h4>
+
+        <p>To stabilize the leapfrog time step, the central value \(u_{i, j}\) in the spatial second difference is replaced by the arithmetic time average of the adjacent time levels \(j + 1\) and \(j - 1\):</p>
+        \[
+        u_{i, j} \approx \frac{1}{2}\left(u_{i, j+1} + u_{i, j-1}\right) \iff 2u_{i, j} \approx u_{i, j+1} + u_{i, j-1}
+        \]
+
+        <p>Substituting this average into the CTCS equation yields the <strong>DuFort–Frankel scheme</strong>:</p>
+        \[
+        \frac{u_{i, j+1} - u_{i, j-1}}{2\,\Delta t} = \frac{\alpha}{(\Delta x)^2}\Big(u_{i+1, j} - \left(u_{i, j+1} + u_{i, j-1}\right) + u_{i-1, j}\Big)
+        \]
+
+        <p>Although \(u_{i, j+1}\) appears on both sides, it involves only the single spatial index \(i\), allowing an explicit update formula in terms of \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\):</p>
+        \[
+        u_{i, j+1} = \frac{2r}{1 + 2r}\left(u_{i+1, j} + u_{i-1, j}\right) + \frac{1 - 2r}{1 + 2r}\, u_{i, j-1}
+        \]
+
+        <svg viewBox="0 0 540 245" xmlns="http://www.w3.org/2000/svg" style="max-width: 540px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="540" height="245" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Divider -->
+        <line x1="270" y1="20" x2="270" y2="225" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+        <!-- LEFT: CTCS (Richardson) -->
+        <text x="135" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">CTCS (Richardson)</text>
+        <line x1="65" y1="118" x2="205" y2="118" stroke="#2563eb" stroke-width="2.2"/>
+        <line x1="135" y1="172" x2="135" y2="118" stroke="#2563eb" stroke-width="2.2"/>
+        <line x1="135" y1="118" x2="135" y2="64" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <!-- CTCS Nodes -->
+        <circle cx="65" cy="118" r="5" fill="#2563eb"/>
+        <circle cx="135" cy="118" r="5.5" fill="#2563eb"/>
+        <circle cx="205" cy="118" r="5" fill="#2563eb"/>
+        <circle cx="135" cy="172" r="5" fill="#2563eb"/>
+        <circle cx="135" cy="64" r="6" fill="#dc2626"/>
+        <!-- CTCS Labels -->
+        <text x="135" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">(i, j+1)</text>
+        <text x="58" y="106" text-anchor="middle" font-size="10.5" fill="#1e40af">(i−1, j)</text>
+        <text x="157" y="108" text-anchor="start" font-size="10.5" fill="#1e40af">(i, j)</text>
+        <text x="212" y="106" text-anchor="middle" font-size="10.5" fill="#1e40af">(i+1, j)</text>
+        <text x="135" y="189" text-anchor="middle" font-size="10.5" fill="#1e40af">(i, j−1)</text>
+        <text x="135" y="213" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">Unconditionally unstable</text>
+
+        <!-- RIGHT: DuFort-Frankel -->
+        <text x="405" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">DuFort–Frankel</text>
+        <!-- Rhombus outline -->
+        <polygon points="405,64 475,118 405,172 335,118" fill="#dbeafe" fill-opacity="0.4" stroke="#2563eb" stroke-width="1.8"/>
+        <line x1="405" y1="64" x2="405" y2="172" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <!-- Eliminated center node (i, j) -->
+        <circle cx="405" cy="118" r="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="2,2"/>
+        <!-- Active DuFort-Frankel Nodes -->
+        <circle cx="335" cy="118" r="5.5" fill="#2563eb"/>
+        <circle cx="475" cy="118" r="5.5" fill="#2563eb"/>
+        <circle cx="405" cy="172" r="5.5" fill="#2563eb"/>
+        <circle cx="405" cy="64" r="6" fill="#dc2626"/>
+        <!-- DuFort-Frankel Labels -->
+        <text x="405" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">(i, j+1)</text>
+        <text x="325" y="106" text-anchor="middle" font-size="10.5" fill="#1e40af">(i−1, j)</text>
+        <text x="415" y="122" text-anchor="start" font-size="10" fill="#64748b">replaced</text>
+        <text x="485" y="106" text-anchor="middle" font-size="10.5" fill="#1e40af">(i+1, j)</text>
+        <text x="405" y="189" text-anchor="middle" font-size="10.5" fill="#1e40af">(i, j−1)</text>
+        <text x="405" y="213" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15803d">Unconditionally stable (explicit)</text>
+        </svg>
+
+        <hr>
+
+        <h3>VON NEUMANN STABILITY ANALYSIS</h3>
+
+        <p>Substitute a Fourier mode \(u_{p, q} = \lambda^q e^{i\beta p h}\) (\(h = \Delta x\)) into the DuFort–Frankel difference equation:</p>
+        \[
+        \lambda^{q+1} e^{i\beta p h} - \lambda^{q-1} e^{i\beta p h} = 2r\left[\lambda^q e^{i\beta(p+1)h} - \left(\lambda^{q+1} e^{i\beta p h} + \lambda^{q-1} e^{i\beta p h}\right) + \lambda^q e^{i\beta(p-1)h}\right]
+        \]
+
+        <p>Dividing through by \(\lambda^q e^{i\beta p h}\) and using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\):</p>
+        \[
+        \lambda - \lambda^{-1} = 2r\left[2\cos(\beta h) - (\lambda + \lambda^{-1})\right] \implies (1 + 2r)\left(\lambda - \lambda^{-1}\right) + 4r\lambda^{-1} = 4r\cos(\beta h)
+        \]
+
+        <p>Multiplying by \(\lambda\) produces a quadratic characteristic equation in \(\lambda\):</p>
+        \[
+        (1 + 2r)\lambda^2 - 4r\lambda\cos(\beta h) + (2r - 1) = 0
+        \]
+
+        <p>Applying the quadratic formula and simplifying via \(1 - \cos^2(\beta h) = \sin^2(\beta h)\):</p>
+        \[
+        \begin{aligned}
+        \lambda &= \frac{4r\cos(\beta h) \pm \sqrt{16r^2\cos^2(\beta h) - 4(1 + 2r)(2r - 1)}}{2(1 + 2r)} \\[6pt]
+        &= \frac{4r\cos(\beta h) \pm \sqrt{16r^2\cos^2(\beta h) - 4(4r^2 - 1)}}{2(1 + 2r)} \\[6pt]
+        &= \frac{4r\cos(\beta h) \pm \sqrt{4 - 16r^2\sin^2(\beta h)}}{2(1 + 2r)} = \frac{2r\cos(\beta h) \pm \sqrt{1 - 4r^2\sin^2(\beta h)}}{1 + 2r}
+        \end{aligned}
+        \]
+
+        <p>We verify \(|\lambda| \le 1\) across both discriminant regimes:</p>
+        <ul>
+        <li><strong>Case 1 (\(\lambda \in \mathbb{R}\), \(1 - 4r^2\sin^2(\beta h) \ge 0\)):</strong> Since \(0 \le 1 - 4r^2\sin^2(\beta h) \le 1\) and \(|\cos(\beta h)| \le 1\), the triangle inequality gives:
+            \[
+            |\lambda| \le \frac{|2r\cos(\beta h)| + \sqrt{1 - 4r^2\sin^2(\beta h)}}{1 + 2r} \le \frac{2r + 1}{1 + 2r} = 1
+            \]
+        </li>
+        <li><strong>Case 2 (\(\lambda \in \mathbb{C} \setminus \mathbb{R}\), \(1 - 4r^2\sin^2(\beta h) < 0\)):</strong> The roots form a complex-conjugate pair \(\lambda = \dfrac{2r\cos(\beta h) \pm i\sqrt{4r^2\sin^2(\beta h) - 1}}{1 + 2r}\), with squared modulus:
+            \[
+            |\lambda|^2 = \frac{4r^2\cos^2(\beta h) + 4r^2\sin^2(\beta h) - 1}{(1 + 2r)^2} = \frac{4r^2 - 1}{(1 + 2r)^2} = \frac{(2r + 1)(2r - 1)}{(1 + 2r)^2} = \frac{2r - 1}{2r + 1} < 1 \quad \forall r > 0
+            \]
+        </li>
+        </ul>
+
+        <p>Since \(|\lambda| \le 1\) for every wavenumber \(\beta\) and every \(r > 0\), the <strong>DuFort–Frankel scheme is unconditionally stable</strong>.</p>
+
+        <hr>
+
+        <h3>CONSISTENCY ANALYSIS (CONDITIONAL CONSISTENCY)</h3>
+
+        <p>The <strong>local truncation error</strong> \(\tau_{i, j}\) at \((x_i, t_j)\) is defined by substituting the exact smooth solution \(u(x, t)\) into the difference operator:</p>
+        \[
+        \tau_{i, j} = \frac{u(x_i, t_j + \Delta t) - u(x_i, t_j - \Delta t)}{2\,\Delta t} - \frac{\alpha}{(\Delta x)^2}\Big[u(x_i + \Delta x, t_j) - \big(u(x_i, t_j + \Delta t) + u(x_i, t_j - \Delta t)\big) + u(x_i - \Delta x, t_j)\Big]
+        \]
+
+        <p>Expanding \(u(x_i, t_j \pm \Delta t)\) and \(u(x_i \pm \Delta x, t_j)\) in Taylor series about \((x_i, t_j)\):</p>
+        \[
+        \begin{aligned}
+        u(x_i, t_j + \Delta t) + u(x_i, t_j - \Delta t) &= 2u(x_i, t_j) + 2\frac{(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial t^2} + 2\frac{(\Delta t)^4}{4!}\frac{\partial^4 u}{\partial t^4} + \cdots \\[4pt]
+        u(x_i, t_j + \Delta t) - u(x_i, t_j - \Delta t) &= 2\,\Delta t\,\frac{\partial u}{\partial t} + 2\frac{(\Delta t)^3}{3!}\frac{\partial^3 u}{\partial t^3} + 2\frac{(\Delta t)^5}{5!}\frac{\partial^5 u}{\partial t^5} + \cdots \\[4pt]
+        u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j) &= 2u(x_i, t_j) + 2\frac{(\Delta x)^2}{2!}\frac{\partial^2 u}{\partial x^2} + 2\frac{(\Delta x)^4}{4!}\frac{\partial^4 u}{\partial x^4} + \cdots
+        \end{aligned}
+        \]
+
+        <p>Substituting these series into \(\tau_{i, j}\) yields:</p>
+        \[
+        \begin{aligned}
+        \tau_{i, j} &= \frac{1}{2\,\Delta t}\left[2\,\Delta t\,\frac{\partial u}{\partial t} + \frac{2(\Delta t)^3}{3!}\frac{\partial^3 u}{\partial t^3} + \frac{2(\Delta t)^5}{5!}\frac{\partial^5 u}{\partial t^5} + \cdots\right] \\
+        &\quad - \frac{\alpha}{(\Delta x)^2}\left[\left(2u + \frac{2(\Delta x)^2}{2!}\frac{\partial^2 u}{\partial x^2} + \frac{2(\Delta x)^4}{4!}\frac{\partial^4 u}{\partial x^4} + \cdots\right) - \left(2u + \frac{2(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial t^2} + \frac{2(\Delta t)^4}{4!}\frac{\partial^4 u}{\partial t^4} + \cdots\right)\right] \\[6pt]
+        &= \left(\frac{\partial u}{\partial t} - \alpha \frac{\partial^2 u}{\partial x^2}\right) + \frac{(\Delta t)^2}{6}\frac{\partial^3 u}{\partial t^3} + \alpha\left(\frac{\Delta t}{\Delta x}\right)^2 \frac{\partial^2 u}{\partial t^2} - \frac{\alpha(\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots
+        \end{aligned}
+        \]
+
+        <p>Because \(u\) solves \(\frac{\partial u}{\partial t} - \alpha \frac{\partial^2 u}{\partial x^2} = 0\), consistency depends on the ratio \(\dfrac{\Delta t}{\Delta x}\) as \((\Delta x, \Delta t) \to (0, 0)\):</p>
+        <ul>
+        <li><strong>Case (a) Fixed linear ratio \(c_0 = \dfrac{\alpha\,\Delta t}{\Delta x}\) (so \(\Delta t = \dfrac{c_0\,\Delta x}{\alpha}\)):</strong>
+            \[
+            \tau_{i, j} = \frac{c_0^2}{\alpha}\frac{\partial^2 u}{\partial t^2} + \mathcal{O}\left((\Delta x)^2\right) \implies \lim_{\Delta t \to 0} |\tau_{i, j}| = \left|\frac{c_0^2}{\alpha}\frac{\partial^2 u}{\partial t^2}\right| \ne 0
+            \]
+            The scheme is <strong>inconsistent</strong> with the heat equation in this limit (it instead approximates the damped hyperbolic PDE \(u_t + \frac{c_0^2}{\alpha} u_{tt} = \alpha u_{xx}\)).
+        </li>
+        <li><strong>Case (b) Fixed parabolic diffusion number \(r = \dfrac{\alpha\,\Delta t}{(\Delta x)^2}\) (so \(\Delta t = \dfrac{r(\Delta x)^2}{\alpha}\)):</strong>
+            \[
+            \tau_{i, j} = r\,\Delta t\,\frac{\partial^2 u}{\partial t^2} - \frac{\alpha(\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots = \mathcal{O}\left(\Delta t + (\Delta x)^2\right) \implies \lim_{\Delta t \to 0} |\tau_{i, j}| = 0
+            \]
+            The DuFort–Frankel scheme is <strong>conditionally consistent</strong> (and convergent by the Lax Equivalence Theorem) provided \(\dfrac{\Delta t}{\Delta x} \to 0\) as \((\Delta x, \Delta t) \to (0, 0)\).
+        </li>
+        </ul>
+
+        <svg viewBox="0 0 500 235" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="500" height="235" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Axes -->
+        <line x1="85" y1="185" x2="435" y2="185" stroke="#475569" stroke-width="1.8"/>
+        <polygon points="435,181 443,185 435,189" fill="#475569"/>
+        <line x1="85" y1="185" x2="85" y2="30" stroke="#475569" stroke-width="1.8"/>
+        <polygon points="81,30 85,22 89,30" fill="#475569"/>
+        <!-- Case (a) Inconsistent linear path: dt = c0*dx/alpha -->
+        <line x1="85" y1="185" x2="385" y2="45" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6,4"/>
+        <!-- Case (b) Consistent parabolic path: dt = r*dx^2/alpha -->
+        <path d="M 85 185 Q 250 183, 405 55" fill="none" stroke="#16a34a" stroke-width="2.6"/>
+        <!-- Origin dot -->
+        <circle cx="85" cy="185" r="4.5" fill="#0f172a"/>
+        <!-- Labels -->
+        <text x="452" y="189" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Δx</text>
+        <text x="74" y="28" text-anchor="end" font-size="12" font-weight="600" fill="#334155">Δt</text>
+        <text x="76" y="198" text-anchor="end" font-size="11" fill="#334155">0</text>
+        <text x="275" y="82" text-anchor="end" font-size="11.5" font-weight="600" fill="#dc2626">Case (a): Δt ∝ Δx</text>
+        <text x="275" y="97" text-anchor="end" font-size="10.5" fill="#b91c1c">τ → (c₀²/α) uₜₜ ≠ 0 (inconsistent)</text>
+        <text x="315" y="152" text-anchor="start" font-size="11.5" font-weight="600" fill="#15803d">Case (b): Δt ∝ (Δx)²</text>
+        <text x="315" y="167" text-anchor="start" font-size="10.5" fill="#166534">Δt/Δx → 0 ⇒ τ → 0 (consistent)</text>
+        <text x="255" y="218" text-anchor="middle" font-size="12" fill="#475569">Conditional Consistency of DuFort–Frankel Under Mesh Refinement</text>
+        </svg>
+
+        <hr>
+    </div>
+</body>

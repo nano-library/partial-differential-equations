@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Problem Sheet 5</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn home" href="../index.html">Contents</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Problem Sheet 5</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+
+            <div class="problem">
+    <p class="problem-tag">Problem 1</p>
+    <p>Perform one iteration to solve following heat equation using FTCS scheme, with \(\Delta x = 1/4\) and \(r = 0.4\),</p>
+    \[
+    \frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}, \quad x \in (0, 1), \quad 0 < t \le 2,
+    \]
+    <p>subject to the following initial and boundary conditions</p>
+    \[
+    u(x,0) = \sin(\pi x), \quad 0 \le x \le 1; \qquad u(0,t) = 0, \quad u(1,t) = 0, \quad t \in [0, 2].
+    \]
+    <p>Then compare the results with the exact solution,</p>
+    \[
+    u(x,t) = \sin(\pi x) e^{-\pi^2 t}, \quad x \in [0, 1], \quad t \in [0, 2].
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. FTCS Scheme Formulation</h3>
+            <p>Consider the 1D heat equation \(\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}\) with thermal diffusivity \(\alpha = 1\). Let \(U_{i,j} \approx u(x_i, t_j)\) denote the numerical approximation at spatial grid node \(x_i = i\Delta x\) and time level \(t_j = j\Delta t\).</p>
+
+            <p>Using the <strong>Forward-Time Central-Space (FTCS)</strong> finite difference approximations at \((x_i, t_j)\):</p>
+            \[
+            \left.\frac{\partial u}{\partial t}\right|_{(x_i, t_j)} \approx \frac{U_{i,j+1} - U_{i,j}}{\Delta t}, \qquad \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i, t_j)} \approx \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}
+            \]
+            <p>Substituting these into the PDE and defining the mesh ratio \(r = \frac{\alpha \Delta t}{(\Delta x)^2} = \frac{\Delta t}{(\Delta x)^2}\) gives the explicit FTCS recurrence relation:</p>
+            \[
+            U_{i,j+1} = r U_{i+1,j} + (1 - 2r) U_{i,j} + r U_{i-1,j}
+            \]
+
+            <p>Since \(0 < r = 0.4 \le \frac{1}{2}\), the scheme satisfies the Von Neumann stability condition. Substituting \(r = 0.4\) (so \(1 - 2r = 1 - 2(0.4) = 0.2\)) yields:</p>
+            \[
+            U_{i,j+1} = 0.4\, U_{i+1,j} + 0.2\, U_{i,j} + 0.4\, U_{i-1,j} \tag{1}
+            \]
+
+            <h3>2. Grid Setup, Time Step &amp; Initial/Boundary Conditions</h3>
+            <p>Dividing the spatial domain \([0, 1]\) with step size \(\Delta x = \frac{1}{4} = 0.25\) gives \(N = \frac{1 - 0}{1/4} = 4\) subintervals with grid nodes:</p>
+            \[
+            x_0 = 0, \qquad x_1 = \frac{1}{4} = 0.25, \qquad x_2 = \frac{1}{2} = 0.50, \qquad x_3 = \frac{3}{4} = 0.75, \qquad x_4 = 1
+            \]
+
+            <p>From \(r = \frac{\Delta t}{(\Delta x)^2} = 0.4\) with \(\Delta x = \frac{1}{4}\), the time step size is:</p>
+            \[
+            \Delta t = r(\Delta x)^2 = 0.4 \times \left(\frac{1}{4}\right)^2 = \frac{0.4}{16} = \frac{1}{40} = 0.025
+            \]
+            <p>Thus, Iteration 1 advances the solution from \(t_0 = 0\) (\(j = 0\)) to \(t_1 = 0.025\) (\(j = 1\)).</p>
+
+            <ul>
+                <li><strong>Dirichlet Boundary Conditions (\(u(0,t) = u(1,t) = 0\) for \(t \in [0, 2]\)):</strong>
+                    \[
+                    U_{0,0} = U_{0,1} = 0, \qquad U_{4,0} = U_{4,1} = 0
+                    \]
+                </li>
+                <li><strong>Initial Condition Values at \(t_0 = 0\) (\(u(x,0) = \sin(\pi x)\) for \(0 \le x \le 1\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,0} &= u\!\left(\frac{1}{4}, 0\right) = \sin\!\left(\frac{\pi}{4}\right) = \frac{\sqrt{2}}{2} \approx 0.707107 \\[4pt]
+                    U_{2,0} &= u\!\left(\frac{1}{2}, 0\right) = \sin\!\left(\frac{\pi}{2}\right) = 1 \\[4pt]
+                    U_{3,0} &= u\!\left(\frac{3}{4}, 0\right) = \sin\!\left(\frac{3\pi}{4}\right) = \frac{\sqrt{2}}{2} \approx 0.707107
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>3. Performing Iteration 1 (\(j = 0 \to j = 1\), at \(t_1 = 0.025\))</h3>
+            <p>Setting \(j = 0\) in equation (1) for the interior nodes \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = 0.25\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,1} &= 0.4\, U_{2,0} + 0.2\, U_{1,0} + 0.4\, U_{0,0} \\
+                    &= 0.4(1) + 0.2\left(\frac{\sqrt{2}}{2}\right) + 0.4(0) \\
+                    &= 0.4 + 0.1\sqrt{2} \approx 0.4 + 0.141421 = 0.541421
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = 0.50\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{2,1} &= 0.4\, U_{3,0} + 0.2\, U_{2,0} + 0.4\, U_{1,0} \\
+                    &= 0.4\left(\frac{\sqrt{2}}{2}\right) + 0.2(1) + 0.4\left(\frac{\sqrt{2}}{2}\right) \\
+                    &= 0.2 + 0.4\sqrt{2} \approx 0.2 + 0.565685 = 0.765685
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = 0.75\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{3,1} &= 0.4\, U_{4,0} + 0.2\, U_{3,0} + 0.4\, U_{2,0} \\
+                    &= 0.4(0) + 0.2\left(\frac{\sqrt{2}}{2}\right) + 0.4(1) \\
+                    &= 0.4 + 0.1\sqrt{2} \approx 0.4 + 0.141421 = 0.541421
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>4. Exact Solution &amp; Comparison at \(t_1 = 0.025\)</h3>
+            <p>Evaluating the exact analytical solution \(u(x, t) = \sin(\pi x) e^{-\pi^2 t}\) at \(t_1 = 0.025\) (where \(e^{-\pi^2(0.025)} = e^{-0.246740} \approx 0.781344\)):</p>
+            <ul>
+                <li><strong>At \(x_1 = 0.25\):</strong>
+                    \[
+                    u(0.25, 0.025) = \sin\!\left(\frac{\pi}{4}\right) e^{-0.025\pi^2} = \frac{\sqrt{2}}{2}(0.781344) \approx 0.552493
+                    \]
+                </li>
+                <li><strong>At \(x_2 = 0.50\):</strong>
+                    \[
+                    u(0.50, 0.025) = \sin\!\left(\frac{\pi}{2}\right) e^{-0.025\pi^2} = 1 \cdot (0.781344) \approx 0.781344
+                    \]
+                </li>
+                <li><strong>At \(x_3 = 0.75\):</strong>
+                    \[
+                    u(0.75, 0.025) = \sin\!\left(\frac{3\pi}{4}\right) e^{-0.025\pi^2} = \frac{\sqrt{2}}{2}(0.781344) \approx 0.552493
+                    \]
+                </li>
+            </ul>
+
+            <p><strong>Comparison Table at \(t_1 = 0.025\):</strong></p>
+            <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; text-align: center;">
+                <thead>
+                    <tr>
+                        <th>Node \(x_i\)</th>
+                        <th>FTCS Approximation \(U_{i,1}\)</th>
+                        <th>Exact Value \(u(x_i, 0.025)\)</th>
+                        <th>Absolute Error \(|u - U_{i,1}|\)</th>
+                        <th>Relative Error (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>\(x_0 = 0.00\)</td>
+                        <td>\(0.000000\)</td>
+                        <td>\(0.000000\)</td>
+                        <td>\(0\) (Boundary)</td>
+                        <td>\(0\%\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_1 = 0.25\)</td>
+                        <td>\(0.541421\)</td>
+                        <td>\(0.552493\)</td>
+                        <td>\(0.011072\)</td>
+                        <td>\(2.00\%\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_2 = 0.50\)</td>
+                        <td>\(0.765685\)</td>
+                        <td>\(0.781344\)</td>
+                        <td>\(0.015659\)</td>
+                        <td>\(2.00\%\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_3 = 0.75\)</td>
+                        <td>\(0.541421\)</td>
+                        <td>\(0.552493\)</td>
+                        <td>\(0.011072\)</td>
+                        <td>\(2.00\%\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(x_4 = 1.00\)</td>
+                        <td>\(0.000000\)</td>
+                        <td>\(0.000000\)</td>
+                        <td>\(0\) (Boundary)</td>
+                        <td>\(0\%\)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>The FTCS scheme reproduces the qualitative decay of the initial sine profile with a uniform relative error of approximately \(2.00\%\) across all interior nodes after the first time step, consistent with its \(O(\Delta t) + O((\Delta x)^2)\) truncation error.</p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 7</p>
+    <p>Perform the stability analysis for following Crank-Nicolson scheme to solve one dimensional heat equation, if \(r = \dfrac{\alpha\Delta t}{(\Delta x)^2}\),</p>
+    \[
+    -\frac{r}{2} U_{p+1,q+1} + (1 + r)U_{p,q+1} - \frac{r}{2}U_{p-1,q+1} = \frac{r}{2} U_{p+1,q} + (1 - r)U_{p,q} + \frac{r}{2}U_{p-1,q}, \quad \alpha \in \mathbb{R}.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Von Neumann Stability Analysis &amp; Error Equation</h3>
+            <p>Consider the Crank–Nicolson finite difference discretization of the 1D heat equation \(\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}\) (\(\alpha \in \mathbb{R}\)) on the grid \(x_p = p\Delta x\) and \(t_q = q\Delta t\), where \(r = \frac{\alpha\Delta t}{(\Delta x)^2}\):</p>
+            \[
+            -\frac{r}{2} U_{p+1,q+1} + (1 + r)U_{p,q+1} - \frac{r}{2}U_{p-1,q+1} = \frac{r}{2} U_{p+1,q} + (1 - r)U_{p,q} + \frac{r}{2}U_{p-1,q}
+            \]
+
+            <p>Let \(e_{p,q} = U_{p,q} - \overline{U}_{p,q}\) denote the round-off error at grid node \((x_p, t_q)\). Since the finite difference scheme is linear with constant coefficients, the error \(e_{p,q}\) satisfies the exact same homogeneous difference equation:</p>
+            \[
+            -\frac{r}{2} e_{p+1,q+1} + (1 + r)e_{p,q+1} - \frac{r}{2}e_{p-1,q+1} = \frac{r}{2} e_{p+1,q} + (1 - r)e_{p,q} + \frac{r}{2}e_{p-1,q} \tag{1}
+            \]
+
+            <h3>2. Fourier Harmonic Substitution &amp; Amplification Factor \(\lambda\)</h3>
+            <p>By Fourier decomposition, we examine the growth of a single spatial Fourier mode of the form:</p>
+            \[
+            e_{p,q} = \lambda^q e^{i\beta p h}
+            \]
+            <p>where \(i = \sqrt{-1}\), \(h = \Delta x > 0\) is the spatial grid spacing, \(\beta \in \mathbb{R}\) is the spatial wavenumber, and \(\lambda\) is the complex amplification factor between consecutive time levels.</p>
+
+            <p>Substituting \(e_{p,q} = \lambda^q e^{i\beta p h}\) into equation (1):</p>
+            \[
+            \lambda^{q+1} e^{i\beta p h}\left[-\frac{r}{2}e^{i\beta h} + (1 + r) - \frac{r}{2}e^{-i\beta h}\right] = \lambda^q e^{i\beta p h}\left[\frac{r}{2}e^{i\beta h} + (1 - r) + \frac{r}{2}e^{-i\beta h}\right]
+            \]
+
+            <p>Dividing both sides by \(\lambda^q e^{i\beta p h}\) (for \(\lambda \neq 0\)):</p>
+            \[
+            \lambda\left[1 + r - \frac{r}{2}\left(e^{i\beta h} + e^{-i\beta h}\right)\right] = 1 - r + \frac{r}{2}\left(e^{i\beta h} + e^{-i\beta h}\right)
+            \]
+
+            <p>Applying Euler's identity \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\):</p>
+            \[
+            \lambda\big[1 + r - r\cos(\beta h)\big] = 1 - r + r\cos(\beta h)
+            \]
+            \[
+            \lambda\Big[1 + r\big(1 - \cos(\beta h)\big)\Big] = 1 - r\big(1 - \cos(\beta h)\big)
+            \]
+
+            <p>Using the trigonometric half-angle identity \(1 - \cos(\beta h) = 2\sin^2\left(\frac{\beta h}{2}\right)\), we solve for the amplification factor \(\lambda\):</p>
+            \[
+            \lambda = \frac{1 - 2r\sin^2\left(\frac{\beta h}{2}\right)}{1 + 2r\sin^2\left(\frac{\beta h}{2}\right)} \tag{2}
+            \]
+
+            <h3>3. Stability Criterion for \(\alpha \in \mathbb{R}\)</h3>
+            <p>For convenience, let \(s = 2\sin^2\left(\frac{\beta h}{2}\right)\). As \(\beta\) varies over \(\mathbb{R}\), \(s\) takes values in the closed interval \(0 \le s \le 2\), with \(s > 0\) for all non-constant Fourier modes (\(\beta h \not\equiv 0 \pmod{2\pi}\)). Equation (2) becomes:</p>
+            \[
+            \lambda = \frac{1 - rs}{1 + rs}
+            \]
+            <p>According to the <strong>Von Neumann stability criterion</strong>, the scheme is stable if and only if \(|\lambda| \le 1\) for all wavenumbers \(\beta \in \mathbb{R}\) (and the denominator \(1 + rs \neq 0\)):</p>
+            \[
+            \left|\frac{1 - rs}{1 + rs}\right| \le 1 \iff (1 - rs)^2 \le (1 + rs)^2 \iff 1 - 2rs + r^2 s^2 \le 1 + 2rs + r^2 s^2 \iff 4rs \ge 0
+            \]
+
+            <p>Since \(\Delta t > 0\) and \((\Delta x)^2 > 0\), the sign of \(r = \frac{\alpha\Delta t}{(\Delta x)^2}\) is determined entirely by the sign of \(\alpha \in \mathbb{R}\). We analyze all three regimes of \(\alpha\):</p>
+
+            <ul>
+                <li><strong>Case 1: \(\alpha > 0\) (Standard Forward Heat Equation, \(r > 0\))</strong><br>
+                    When \(\alpha > 0\), we have \(r > 0\). Since \(s \ge 0\), it follows that \(rs \ge 0\), so:
+                    <ul>
+                        <li>The denominator satisfies \(1 + rs \ge 1 > 0\) (never zero, so the tridiagonal system at each step is strictly diagonally dominant and uniquely solvable).</li>
+                        <li>The numerator satisfies \(-(1 + rs) < 1 - rs \le 1 + rs\), which gives \(-1 < \lambda \le 1\), i.e., \(|\lambda| \le 1\) for <em>all</em> \(r > 0\) and <em>all</em> \(\beta \in \mathbb{R}\).</li>
+                    </ul>
+                    Therefore, for \(\alpha > 0\), the Crank–Nicolson scheme is <strong>unconditionally stable</strong> (no restriction is required on \(\Delta t\) or \(\Delta x\)).
+                </li>
+
+                <li><strong>Case 2: \(\alpha = 0\) (\(r = 0\))</strong><br>
+                    When \(\alpha = 0\), \(r = 0\) and the scheme reduces to \(U_{p,q+1} = U_{p,q}\), yielding \(\lambda = 1\) (\(|\lambda| = 1\)), which is <strong>neutrally stable</strong>.
+                </li>
+
+                <li><strong>Case 3: \(\alpha < 0\) (Backward Heat Equation, \(r < 0\))</strong><br>
+                    When \(\alpha < 0\), we have \(r < 0\). For any non-trivial Fourier mode with \(s > 0\), we have \(rs < 0\) (write \(rs = -|r|s\)):
+                    <ul>
+                        <li>If \(0 < |r|s < 1\), then \(0 < 1 - |r|s < 1 < 1 + |r|s\), so \(\lambda = \frac{1 + |r|s}{1 - |r|s} > 1\).</li>
+                        <li>If \(|r|s = 1\), the denominator vanishes (\(1 + rs = 0\)), causing algebraic blow-up.</li>
+                        <li>If \(|r|s > 1\), then \(1 + |r|s > |r|s - 1 > 0\), so \(\lambda = -\frac{|r|s + 1}{|r|s - 1} < -1\), giving \(|\lambda| > 1\).</li>
+                    </ul>
+                    Thus, \(|\lambda| > 1\) for every non-trivial mode regardless of how small \(\Delta t\) and \(\Delta x\) are chosen. For \(\alpha < 0\), the scheme is <strong>unconditionally unstable</strong> (consistent with the mathematical ill-posedness of the backward heat equation).
+                </li>
+            </ul>
+
+            <p><strong>Summary Conclusion:</strong><br>
+            For \(\alpha \in \mathbb{R}\), the Crank–Nicolson scheme is <strong>unconditionally stable if and only if \(\alpha \ge 0\)</strong> (specifically, unconditionally stable for all \(\alpha > 0\) and neutrally stable for \(\alpha = 0\)), and <strong>unconditionally unstable for \(\alpha < 0\)</strong>.</p>
+
+        </div>
+    </details>
+</div>
+
+        <hr>  
+    </div>
+</body>
+</html>

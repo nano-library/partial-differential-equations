@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Separation of Variables: Heat Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="9.html" rel="prev">\(\leftarrow\) 1D Heat Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="11.html" rel="next">Finite Difference Schemes for the 1D Heat Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Separation of Variables: Heat Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        
+        <h3>1D HEAT EQUATION: METHOD OF SEPARATION OF VARIABLES</h3>
+
+        <p>On a finite interval \(0 < x < L\), the method of separation of variables seeks non-trivial product solutions of the form \(u(x, t) = X(x)T(t) \not\equiv 0\). Substituting this ansatz into the PDE separates the spatial and temporal dependencies onto opposite sides of the equation, equating both to a real separation constant \(\lambda\):</p>
+        \[
+        \frac{1}{\alpha T(t)}\frac{dT}{dt} = \frac{1}{X(x)}\frac{d^2 X}{dx^2} = \lambda
+        \]
+        <p>This splits the PDE into a Sturm–Liouville eigenvalue problem for \(X(x)\) and a first-order decay ODE for \(T(t)\).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Solve the one-dimensional heat equation on a unit rod using the method of separation of variables:</p>
+        \[
+        \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+        \]
+        <p>subject to the homogeneous Dirichlet boundary conditions and initial condition:</p>
+        <ul>
+        <li><strong>Boundary Conditions (B.C.):</strong> \(u(0, t) = 0, \quad u(1, t) = 0 \quad \forall t \ge 0\)</li>
+        <li><strong>Initial Condition (I.C.):</strong> \(u(x, 0) = \sin(\pi x), \quad 0 \le x \le 1\)</li>
+        </ul>
+        <p>Also determine the long-term behavior \(\lim_{t \to \infty} |u(x, t)|\).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Separate variables:</strong> Assume \(u(x, t) = X(x)T(t) \not\equiv 0\). Computing the partial derivatives gives \(\frac{\partial u}{\partial t} = X(x)\frac{dT}{dt}\) and \(\frac{\partial^2 u}{\partial x^2} = T(t)\frac{d^2 X}{dx^2}\). Substituting into the PDE yields:</p>
+        \[
+        X(x)\frac{dT}{dt} = \alpha T(t)\frac{d^2 X}{dx^2} \implies \frac{1}{\alpha T(t)}\frac{dT}{dt} = \frac{1}{X(x)}\frac{d^2 X}{dx^2} = \lambda
+        \]
+        <p>From the boundary conditions \(u(0, t) = X(0)T(t) = 0\) and \(u(1, t) = X(1)T(t) = 0\) (with \(T(t) \not\equiv 0\)), we obtain two decoupled ODEs:</p>
+        \[
+        \frac{d^2 X}{dx^2} - \lambda X(x) = 0, \quad X(0) = 0, \quad X(1) = 0 \qquad \text{and} \qquad \frac{dT}{dt} - \lambda \alpha T(t) = 0
+        \]
+
+        <p><strong>Step 2 — Eigenvalue analysis for \(X(x)\):</strong> We test all three possible signs of \(\lambda\):</p>
+        <ul>
+        <li><strong>Case (i) \(\lambda = 0\):</strong> \(\frac{d^2 X}{dx^2} = 0 \implies X(x) = c_1 + c_2 x\). Applying \(X(0) = 0 \implies c_1 = 0\) and \(X(1) = 0 \implies c_1 + c_2 = 0 \implies c_2 = 0\). This gives only the trivial solution \(X(x) \equiv 0\).</li>
+        <li><strong>Case (ii) \(\lambda > 0\):</strong> Set \(\lambda = p^2\) (\(p \in \mathbb{R} \setminus \{0\}\)). The characteristic equation \(m^2 - p^2 = 0\) has roots \(m = \pm p\), so \(X(x) = c_1 e^{px} + c_2 e^{-px}\). Applying \(X(0) = 0 \implies c_1 + c_2 = 0\) and \(X(1) = 0 \implies c_1 e^p + c_2 e^{-p} = 0\) forces \(c_1 = c_2 = 0\), again yielding only the trivial solution.</li>
+        <li><strong>Case (iii) \(\lambda < 0\):</strong> Set \(\lambda = -p^2\) (\(p \in \mathbb{R} \setminus \{0\}\)). The characteristic equation \(m^2 + p^2 = 0\) has complex roots \(m = \pm ip\), giving:
+            \[
+            X(x) = c_1 \cos(px) + c_2 \sin(px)
+            \]
+            Using \(X(0) = 0 \implies c_1 = 0\). Using \(X(1) = 0 \implies c_2 \sin(p) = 0\). For non-trivial solutions (\(c_2 \ne 0\)), we require \(\sin(p) = 0 \implies p = n\pi\) for \(n = 1, 2, 3, \dots\) Thus the eigenvalues and eigenfunctions are:
+            \[
+            \lambda_n = -n^2\pi^2, \qquad X_n(x) = c_2 \sin(n\pi x), \quad n = 1, 2, 3, \dots
+            \]
+        </li>
+        </ul>
+
+        <p><strong>Step 3 — Solve the temporal ODE:</strong> Substituting \(\lambda_n = -n^2\pi^2\) into the time equation gives:</p>
+        \[
+        \frac{dT}{dt} + n^2\pi^2 \alpha T(t) = 0
+        \]
+        <p>Trying \(T(t) = e^{mt}\) yields \(m + n^2\pi^2 \alpha = 0 \implies m = -n^2\pi^2 \alpha\), so:</p>
+        \[
+        T_n(t) = e^{-n^2\pi^2 \alpha t}
+        \]
+
+        <p><strong>Step 4 — Superposition and Fourier sine coefficients:</strong> Combining \(X_n(x)\) and \(T_n(t)\) and summing over all modes by linearity gives the general series solution:</p>
+        \[
+        u(x, t) = \sum_{n=1}^{\infty} B_n \sin(n\pi x) e^{-n^2\pi^2 \alpha t}
+        \]
+        <p>Applying the initial condition \(u(x, 0) = \sin(\pi x)\) at \(t = 0\):</p>
+        \[
+        \sin(\pi x) = \sum_{n=1}^{\infty} B_n \sin(n\pi x)
+        \]
+        <p>Using the orthogonality of \(\{\sin(n\pi x)\}\) on \([0, 1]\), the Fourier sine coefficients are \(B_n = 2\int_0^1 \sin(\pi x)\sin(n\pi x)\,dx\):</p>
+        <ul>
+        <li><strong>For \(n \ne 1\):</strong> Using \(2\sin A\sin B = \cos(A - B) - \cos(A + B)\):
+            \[
+            B_n = \int_0^1 \left[\cos((n-1)\pi x) - \cos((n+1)\pi x)\right] dx = \left[\frac{\sin((n-1)\pi x)}{(n-1)\pi} - \frac{\sin((n+1)\pi x)}{(n+1)\pi}\right]_0^1 = 0
+            \]
+        </li>
+        <li><strong>For \(n = 1\):</strong> Using \(\sin^2(\pi x) = \frac{1 - \cos(2\pi x)}{2}\):
+            \[
+            B_1 = 2\int_0^1 \sin^2(\pi x)\,dx = \int_0^1 \left[1 - \cos(2\pi x)\right] dx = \left[x - \frac{\sin(2\pi x)}{2\pi}\right]_0^1 = 1 - \frac{\sin(2\pi)}{2\pi} = 1
+            \]
+        </li>
+        </ul>
+        <p>Hence \(B_1 = 1\) and \(B_n = 0\) for all \(n \ne 1\), leaving only the \(n = 1\) term:</p>
+        \[
+        u(x, t) = \sin(\pi x) e^{-\pi^2 \alpha t}
+        \]
+
+        <svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="520" height="250" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Axes -->
+        <line x1="80" y1="195" x2="460" y2="195" stroke="#475569" stroke-width="1.8"/>
+        <polygon points="460,191 468,195 460,199" fill="#475569"/>
+        <line x1="80" y1="195" x2="80" y2="35" stroke="#475569" stroke-width="1.8"/>
+        <polygon points="76,35 80,27 84,35" fill="#475569"/>
+        <!-- Solution Curves -->
+        <!-- t = 0 -->
+        <path d="M 80 195 C 192 8.3, 328 8.3, 440 195" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <!-- t = t1 -->
+        <path d="M 80 195 C 192 92.3, 328 92.3, 440 195" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+        <!-- t = t2 -->
+        <path d="M 80 195 C 192 148.3, 328 148.3, 440 195" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+        <!-- t -> infinity -->
+        <line x1="80" y1="195" x2="440" y2="195" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <!-- Fixed Boundary Nodes -->
+        <circle cx="80" cy="195" r="4.5" fill="#0f172a"/>
+        <circle cx="440" cy="195" r="4.5" fill="#0f172a"/>
+        <!-- Axis Ticks & Labels -->
+        <text x="68" y="60" text-anchor="end" font-size="11.5" fill="#334155">1.0</text>
+        <line x1="76" y1="55" x2="84" y2="55" stroke="#475569" stroke-width="1.5"/>
+        <text x="68" y="199" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+        <text x="80" y="213" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+        <text x="260" y="213" text-anchor="middle" font-size="11.5" fill="#334155">0.5</text>
+        <text x="440" y="213" text-anchor="middle" font-size="11.5" fill="#334155">1.0</text>
+        <text x="474" y="199" text-anchor="start" font-size="12" font-weight="600" fill="#334155">x</text>
+        <text x="68" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#334155">u(x,t)</text>
+        <!-- Legend -->
+        <g font-size="11" fill="#334155">
+            <line x1="365" y1="44" x2="387" y2="44" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="393" y="48">t = 0 (initial)</text>
+            <line x1="365" y1="63" x2="387" y2="63" stroke="#2563eb" stroke-width="2.2"/>
+            <text x="393" y="67">t = t₁ &gt; 0</text>
+            <line x1="365" y1="82" x2="387" y2="82" stroke="#0d9488" stroke-width="2.2"/>
+            <text x="393" y="86">t = t₂ &gt; t₁</text>
+            <line x1="365" y1="101" x2="387" y2="101" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <text x="393" y="105">t → ∞ (u → 0)</text>
+        </g>
+        <text x="260" y="236" text-anchor="middle" font-size="12" fill="#475569">Exponential Decay of u(x, t) = sin(πx) e^(−π²αt) with Fixed Zero Ends</text>
+        </svg>
+
+        <p><strong>Step 5 — Long-term behavior:</strong> Because \(\alpha > 0\), the exponential factor \(e^{-\pi^2 \alpha t} \to 0\) as \(t \to \infty\), so:</p>
+        \[
+        \lim_{t \to \infty} |u(x, t)| = 0
+        \]
+
+        <p class="answer"><strong>Answer:</strong> The unique temperature distribution is \(u(x, t) = \sin(\pi x) e^{-\pi^2 \alpha t}\), which decays exponentially to thermal equilibrium \(\lim_{t \to \infty} |u(x, t)| = 0\).</p>
+        </div>
+        </details>
+        </div>
+
+        <hr>
+    </div>
+</body>

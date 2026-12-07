@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Finite Difference Schemes for Advection Equations</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="2.html" rel="prev">\(\leftarrow\) First-Order Linear PDE</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="4.html" rel="next">Classification of Second-Order PDEs \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Finite Difference Schemes for Advection Equations</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        
+        <h3>FINITE DIFFERENCE METHOD FOR 1D ADVECTION EQUATION</h3>
+
+        <p>We want a numerical approximation of the advection equation</p>
+        \[
+        \frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} = 0, \qquad x \in [-l,\, l] \;\;(\text{or } [0,\, l]), \qquad a \in \mathbb{R}
+        \]
+        <p>The idea is to replace the derivative \(\partial u/\partial x\) by a difference quotient built from values of \(u\) on a grid with spacing \(\Delta x\). Recall the definition of the derivative:</p>
+        \[
+        \frac{du}{dx} = \lim_{h \to 0} \frac{u(x+h) - u(x)}{h}
+        \]
+        <p>On a grid we cannot take \(h \to 0\), so we keep \(h = \Delta x\) small but finite. This introduces an error, which we measure using Taylor series.</p>
+
+        <h4>CASE 1: FORWARD DIFFERENCE APPROXIMATION</h4>
+        <p>Expand \(u(x_i + \Delta x)\) about \(x_i\):</p>
+        \[
+        u(x_i + \Delta x) = u(x_i) + \Delta x \left.\frac{du}{dx}\right|_{x=x_i} + \frac{(\Delta x)^2}{2!} \left.\frac{d^2 u}{dx^2}\right|_{x=x_i} + \cdots \tag{1}
+        \]
+        <p>Solving for the derivative:</p>
+        \[
+        \left.\frac{du}{dx}\right|_{x=x_i} = \frac{u(x_i + \Delta x) - u(x_i)}{\Delta x} - \underbrace{\frac{\Delta x}{2!} \left.\frac{d^2 u}{dx^2}\right|_{x_i} + \cdots}_{\text{local truncation error (TE)}}
+        \]
+        <ul>
+        <li>The first term is the <strong>forward difference</strong> approximation.</li>
+        <li>The leftover terms are the <strong>local truncation error</strong>, the error made by cutting the Taylor series.</li>
+        </ul>
+        <p>Bounding the error:</p>
+        \[
+        \left| \left.\frac{du}{dx}\right|_{x_i} - \frac{u(x_i + \Delta x) - u(x_i)}{\Delta x} \right| \le M\,\Delta x, \qquad M = \frac{1}{2!}\left|\frac{d^2 u}{dx^2}\right|_{\max} \tag{2}
+        \]
+        <p>The error is proportional to \(\Delta x\), so the forward difference is <strong>first-order accurate</strong>, \(O(\Delta x)\).</p>
+
+        <h4>CASE 2: BACKWARD DIFFERENCE APPROXIMATION</h4>
+        <p>Expand \(u(x_i - \Delta x)\) about \(x_i\):</p>
+        \[
+        u(x_i - \Delta x) = u(x_i) - \Delta x \left.\frac{du}{dx}\right|_{x_i} + \frac{(\Delta x)^2}{2!} \left.\frac{d^2 u}{dx^2}\right|_{x_i} - \cdots \tag{3}
+        \]
+        <p>Solving for the derivative:</p>
+        \[
+        \left.\frac{du}{dx}\right|_{x_i} = \frac{u(x_i) - u(x_i - \Delta x)}{\Delta x} + \frac{\Delta x}{2!} \left.\frac{d^2 u}{dx^2}\right|_{x_i} + \cdots
+        \]
+        \[
+        \left| \left.\frac{du}{dx}\right|_{x_i} - \frac{u(x_i) - u(x_i - \Delta x)}{\Delta x} \right| \le M_2\,\Delta x, \qquad M_2 = \frac{1}{2}\left|\frac{d^2 u}{dx^2}\right|_{\max} \tag{4}
+        \]
+        <p>The backward difference is also <strong>first-order accurate</strong>, \(O(\Delta x)\). Its leading error term has the opposite sign to the forward case.</p>
+
+        <h4>CASE 3: CENTRAL DIFFERENCE APPROXIMATION</h4>
+        <p>Subtract (3) from (1). The \(u(x_i)\) terms and the \(d^2u/dx^2\) terms cancel:</p>
+        \[
+        u(x_i + \Delta x) - u(x_i - \Delta x) = 2\,\Delta x \left.\frac{du}{dx}\right|_{x_i} + \frac{2(\Delta x)^3}{3!} \left.\frac{d^3 u}{dx^3}\right|_{x_i} + \cdots
+        \]
+        <p>Solving for the derivative:</p>
+        \[
+        \left.\frac{du}{dx}\right|_{x_i} = \frac{u(x_i + \Delta x) - u(x_i - \Delta x)}{2\,\Delta x} - \frac{(\Delta x)^2}{3!} \left.\frac{d^3 u}{dx^3}\right|_{x_i} + \cdots
+        \]
+        \[
+        \left| \left.\frac{du}{dx}\right|_{x_i} - \frac{u(x_i + \Delta x) - u(x_i - \Delta x)}{2\,\Delta x} \right| \le M_3\,(\Delta x)^2, \qquad M_3 = \frac{1}{3!}\left|\frac{d^3 u}{dx^3}\right|_{\max} \tag{5}
+        \]
+        <p>The central difference is <strong>second-order accurate</strong>, \(O(\Delta x^2)\).</p>
+
+        <h4>SUMMARY</h4>
+        <ul>
+        <li><strong>Forward:</strong> \(\dfrac{u(x_i + \Delta x) - u(x_i)}{\Delta x}\), error \(O(\Delta x)\).</li>
+        <li><strong>Backward:</strong> \(\dfrac{u(x_i) - u(x_i - \Delta x)}{\Delta x}\), error \(O(\Delta x)\).</li>
+        <li><strong>Central:</strong> \(\dfrac{u(x_i + \Delta x) - u(x_i - \Delta x)}{2\,\Delta x}\), error \(O(\Delta x^2)\).</li>
+        <li>Halving \(\Delta x\) halves the error for the one-sided schemes but quarters it for the central scheme, so the central scheme is more accurate for smooth \(u\).</li>
+        </ul>
+        
+        <h3>CENTRAL DIFFERENCE FORMULA FOR THE 2ND DERIVATIVE</h3>
+
+        <p>Add the Taylor expansions (1) and (3) of \(u(x_i + \Delta x)\) and \(u(x_i - \Delta x)\). The odd-order terms (\(du/dx\), \(d^3u/dx^3\), ...) cancel, and the even-order terms double:</p>
+        \[
+        u(x_i + \Delta x) + u(x_i - \Delta x) = 2u(x_i) + \frac{2(\Delta x)^2}{2!} \left.\frac{d^2 u}{dx^2}\right|_{x_i} + \frac{2(\Delta x)^4}{4!} \left.\frac{d^4 u}{dx^4}\right|_{x_i} + \cdots
+        \]
+        <p>Solving for the second derivative:</p>
+        \[
+        \left.\frac{d^2 u}{dx^2}\right|_{x_i} = \frac{u(x_i + \Delta x) - 2u(x_i) + u(x_i - \Delta x)}{(\Delta x)^2} - \underbrace{\frac{(\Delta x)^2}{12} \left.\frac{d^4 u}{dx^4}\right|_{x_i} + \cdots}_{\text{local truncation error}}
+        \]
+        <ul>
+        <li>The first term is the <strong>central difference formula for \(u''\)</strong>. It uses three grid points: \(x_i - \Delta x\), \(x_i\) and \(x_i + \Delta x\).</li>
+        <li>The leading error term is proportional to \((\Delta x)^2\), so the formula is <strong>second-order accurate</strong>, \(O((\Delta x)^2)\).</li>
+        </ul>
+
+        <h4>ORDER OF ACCURACY</h4>
+        <p>Suppose the local truncation error behaves like</p>
+        \[
+        E(h) = M h^{p}, \qquad p > 0
+        \]
+        <p>where \(h = \Delta x\) and \(p\) is the <strong>order</strong> of the method. Taking logarithms:</p>
+        \[
+        \log|E(h)| = \log|M| + p\,\log|h|
+        \]
+        <ul>
+        <li>This is a straight line in a log-log plot of \(\log|E(h)|\) against \(\log|h|\).</li>
+        <li>The slope of the line is the order, \(p = \tan\theta\).</li>
+        <li>A larger slope means the error shrinks faster as \(h\) decreases.</li>
+        </ul>
+
+        <h4>ESTIMATING \(p\) FROM TWO STEP SIZES</h4>
+        <p>Take two different step sizes \(h_1 \neq h_2\):</p>
+        \[
+        E(h_1) = M h_1^{p}, \qquad E(h_2) = M h_2^{p}
+        \]
+        <p>Dividing, the constant \(M\) cancels:</p>
+        \[
+        \frac{E(h_1)}{E(h_2)} = \left(\frac{h_1}{h_2}\right)^{p}
+        \;\Rightarrow\;
+        p = \frac{\log\left|E(h_1)/E(h_2)\right|}{\log\left|h_1/h_2\right|}
+        \]
+        <p>This lets us find the order numerically from measured errors, without knowing \(M\). For the central formula above, we expect \(p \approx 2\).</p>
+
+        <h3>FIRST DERIVATIVE APPROXIMATION FORMULAS</h3>
+
+        <p>Now \(u\) depends on both space and time, so we evaluate everything at a grid point \((x_i, t_j)\). The same Taylor series idea is applied separately in \(x\) (step \(\Delta x\)) and in \(t\) (step \(\Delta t\)). Only the variable being differentiated changes, and the other one stays fixed.</p>
+
+        <h4>SPACE DERIVATIVES</h4>
+
+        <p><strong>Case 1: Forward difference</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial x}\right|_{(x_i,t_j)} = \frac{u(x_i + \Delta x,\, t_j) - u(x_i,\, t_j)}{\Delta x} - \frac{\Delta x}{2!}\left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Case 2: Backward difference</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial x}\right|_{(x_i,t_j)} = \frac{u(x_i,\, t_j) - u(x_i - \Delta x,\, t_j)}{\Delta x} + \frac{\Delta x}{2!}\left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Case 3: Central difference</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial x}\right|_{(x_i,t_j)} = \frac{u(x_i + \Delta x,\, t_j) - u(x_i - \Delta x,\, t_j)}{2\,\Delta x} - \frac{(\Delta x)^2}{3!}\left.\frac{\partial^3 u}{\partial x^3}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Case 4: Central difference for the second derivative</strong></p>
+        \[
+        \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i,t_j)} = \frac{u(x_i + \Delta x,\, t_j) - 2u(x_i,\, t_j) + u(x_i - \Delta x,\, t_j)}{(\Delta x)^2} - \frac{(\Delta x)^2}{12}\left.\frac{\partial^4 u}{\partial x^4}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <ul>
+        <li>Forward and backward differences have error \(O(\Delta x)\), so they are first-order accurate.</li>
+        <li>The central formulas have error \(O((\Delta x)^2)\), so they are second-order accurate.</li>
+        </ul>
+
+        <h4>TIME DERIVATIVES</h4>
+        <p>The same formulas hold with \(x \to t\) and \(\Delta x \to \Delta t\), keeping \(x_i\) fixed.</p>
+
+        <p><strong>Forward difference in time</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial t}\right|_{(x_i,t_j)} = \frac{u(x_i,\, t_j + \Delta t) - u(x_i,\, t_j)}{\Delta t} - \frac{\Delta t}{2!}\left.\frac{\partial^2 u}{\partial t^2}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Backward difference in time</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial t}\right|_{(x_i,t_j)} = \frac{u(x_i,\, t_j) - u(x_i,\, t_j - \Delta t)}{\Delta t} + \frac{\Delta t}{2!}\left.\frac{\partial^2 u}{\partial t^2}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Central difference in time</strong></p>
+        \[
+        \left.\frac{\partial u}{\partial t}\right|_{(x_i,t_j)} = \frac{u(x_i,\, t_j + \Delta t) - u(x_i,\, t_j - \Delta t)}{2\,\Delta t} - \frac{(\Delta t)^2}{3!}\left.\frac{\partial^3 u}{\partial t^3}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <p><strong>Central difference for the second time derivative</strong></p>
+        \[
+        \left.\frac{\partial^2 u}{\partial t^2}\right|_{(x_i,t_j)} = \frac{u(x_i,\, t_j + \Delta t) - 2u(x_i,\, t_j) + u(x_i,\, t_j - \Delta t)}{(\Delta t)^2} - \frac{(\Delta t)^2}{12}\left.\frac{\partial^4 u}{\partial t^4}\right|_{(x_i,t_j)} - \cdots
+        \]
+
+        <h4>NOTATION</h4>
+        <p>To write the schemes compactly, define the grid value</p>
+        \[
+        U_{i,j} \approx u(x_i,\, t_j)
+        \]
+        <ul>
+        <li>The first index \(i\) labels the space point \(x_i\), and the second index \(j\) labels the time level \(t_j\).</li>
+        <li>For example, the forward difference in space becomes \(\dfrac{U_{i+1,j} - U_{i,j}}{\Delta x}\).</li>
+        <li>The forward difference in time becomes \(\dfrac{U_{i,j+1} - U_{i,j}}{\Delta t}\).</li>
+        </ul>
+
+        <h3>1D ADVECTION EQUATION: FTCS SCHEME</h3>
+
+		<p>We solve the advection problem on a finite interval:</p>
+		\[
+		\frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} = 0, \qquad x \in [0, l], \quad a \in \mathbb{R}
+		\]
+		<p>with boundary and initial conditions</p>
+		\[
+		u(0,t) = A, \qquad u(l,t) = B, \qquad u(x,0) = f(x), \quad 0 \le x \le l
+		\]
+
+		<h4>FTCS SCHEME</h4>
+		<p>FTCS stands for <strong>F</strong>orward in <strong>T</strong>ime, <strong>C</strong>entral in <strong>S</strong>pace. Each derivative is replaced by a difference quotient from its Taylor series.</p>
+
+		<p><strong>Forward difference in time:</strong></p>
+		\[
+		\left.\frac{\partial u}{\partial t}\right|_{(x_i,t_j)} = \frac{u(x_i, t_j + \Delta t) - u(x_i, t_j)}{\Delta t} - \frac{\Delta t}{2!}\left.\frac{\partial^2 u}{\partial t^2}\right|_{(x_i,t_j)} - \cdots
+		\;\approx\; \frac{U_{i,j+1} - U_{i,j}}{\Delta t} \tag{1}
+		\]
+
+		<p><strong>Central difference in space:</strong></p>
+		\[
+		\left.\frac{\partial u}{\partial x}\right|_{(x_i,t_j)} = \frac{u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j)}{2\,\Delta x} - \frac{(\Delta x)^2}{3!}\left.\frac{\partial^3 u}{\partial x^3}\right|_{(x_i,t_j)} - \cdots
+		\;\approx\; \frac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x} \tag{2}
+		\]
+
+		<p>Substituting (1) and (2) into the PDE:</p>
+		\[
+		\frac{U_{i,j+1} - U_{i,j}}{\Delta t} + a\,\frac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x} = 0
+		\]
+		<p>Solving for the new time level:</p>
+		\[
+		\boxed{\;U_{i,j+1} = U_{i,j} - \frac{a\,\Delta t}{2\,\Delta x}\left( U_{i+1,j} - U_{i-1,j} \right)\;}
+		\]
+		<ul>
+		<li>This is an <strong>explicit</strong> scheme: the value at time \(t_{j+1}\) is computed directly from known values at time \(t_j\).</li>
+		<li>The boundary values \(A\), \(B\) and the initial values \(f(x_i)\) start the computation.</li>
+		</ul>
+
+		<h4>CONSISTENCY</h4>
+		<p>A scheme is <strong>consistent</strong> if its local truncation error (L.T.E.) vanishes as the grid is refined:</p>
+		\[
+		\lim_{(\Delta x,\, \Delta t) \to (0,0)} \tau_{i,j} = 0
+		\]
+		<p>Here \(\tau_{i,j}\) is the scheme applied to the exact solution \(u\):</p>
+		\[
+		\tau_{i,j} = \frac{1}{\Delta t}\Big[ u(x_i, t_j + \Delta t) - u(x_i, t_j) \Big] + \frac{a}{2\,\Delta x}\Big[ u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j) \Big]
+		\]
+		<p>Expand each term about \((x_i, t_j)\) by Taylor series. In the time bracket the \(u(x_i,t_j)\) terms cancel. In the space bracket the \(u(x_i,t_j)\) and \(\partial^2 u/\partial x^2\) terms cancel and the odd terms double:</p>
+		\[
+		\tau_{i,j} = \frac{\partial u}{\partial t} + \frac{\Delta t}{2!}\frac{\partial^2 u}{\partial t^2} + \cdots + a\,\frac{\partial u}{\partial x} + \frac{a}{2\,\Delta x}\cdot\frac{2(\Delta x)^3}{3!}\frac{\partial^3 u}{\partial x^3} + \cdots
+		\]
+		\[
+		\tau_{i,j} = \left( \frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} \right)_{(x_i,t_j)} + \frac{\Delta t}{2!}\frac{\partial^2 u}{\partial t^2} + \frac{a\,(\Delta x)^2}{6}\frac{\partial^3 u}{\partial x^3} + \cdots
+		\]
+		<ul>
+		<li>The first bracket is zero, because the exact \(u\) satisfies the PDE.</li>
+		<li>What remains is \(\tau_{i,j} = O(\Delta t) + O\big((\Delta x)^2\big)\), which tends to \(0\) as \(\Delta t, \Delta x \to 0\).</li>
+		<li>So FTCS is <strong>consistent</strong>: first-order accurate in time and second-order accurate in space.</li>
+		</ul>
+
+		<p>Define the parameter</p>
+		\[
+		r = \frac{a\,\Delta t}{2\,\Delta x} \;\;\Rightarrow\;\; \Delta t = \frac{2r\,\Delta x}{a}
+		\]
+		<p>so the scheme becomes \(U_{i,j+1} = U_{i,j} - r\,(U_{i+1,j} - U_{i-1,j})\). The leftover terms act like an extra term \(\varepsilon\,\dfrac{\partial^2 u}{\partial t^2}\) with \(\varepsilon = \dfrac{\Delta t}{2}\) added to the PDE. It goes to zero as the grid is refined.</p>
+
+		<h4>STABILITY</h4>
+		<p>On a computer every number carries a round-off error. Let \(\bar{U}_{i,j}\) be the value actually computed, which satisfies the same scheme:</p>
+		\[
+		\bar{U}_{i,j+1} = \bar{U}_{i,j} - r\left( \bar{U}_{i+1,j} - \bar{U}_{i-1,j} \right) \tag{3}
+		\]
+		<p>Define the <strong>round-off error</strong> as the difference between the exact scheme solution \(U\) and the computed one:</p>
+		\[
+		R_{i,j+1} = U_{i,j+1} - \bar{U}_{i,j+1}
+		\]
+		<p>Subtracting (3) from the scheme, the error obeys the same linear equation:</p>
+		\[
+		R_{i,j+1} = R_{i,j} - r\left( R_{i+1,j} - R_{i-1,j} \right) \tag{4}
+		\]
+		<p>The scheme is <strong>stable</strong> if these errors do not grow from one time step to the next.</p>
+
+		<h4>FOURIER (VON NEUMANN) ANALYSIS</h4>
+		<p>Test a single Fourier mode, with \(p\) the space index, \(q\) the time index and \(h = \Delta x\):</p>
+		\[
+		R_{p,q} = \lambda^{q}\, e^{i\beta p h}, \qquad i = \sqrt{-1} \tag{5}
+		\]
+		<p>Then \(R_{p,q+1} = \lambda\,R_{p,q}\), so \(\lambda = \dfrac{R_{p,q+1}}{R_{p,q}}\) is the <strong>amplification factor</strong> per time step.</p>
+		<p>Substitute (5) into (4) and divide by \(\lambda^{q} e^{i\beta p h}\):</p>
+		\[
+		\lambda = 1 - r\left[ e^{i\beta h} - e^{-i\beta h} \right]
+		\]
+		<p>Using \(e^{i\beta h} - e^{-i\beta h} = 2i\sin(\beta h)\):</p>
+		\[
+		\lambda = 1 - 2ir\,\sin(\beta h)
+		\]
+		<p>The modulus follows from the real and imaginary parts:</p>
+		\[
+		|\lambda|^2 = 1 + 4r^2 \sin^2(\beta h)
+		\]
+
+		<h4>CONCLUSION</h4>
+		<ul>
+		<li>Stability needs \(|\lambda| \le 1\), so that the error does not grow.</li>
+		<li>But \(|\lambda|^2 = 1 + 4r^2\sin^2(\beta h) > 1\) for every \(r \neq 0\) and \(\sin(\beta h) \neq 0\).</li>
+		<li>So \(\left|\dfrac{R_{p,q+1}}{R_{p,q}}\right| > 1\): the errors grow at every step, whatever \(\Delta t\) and \(\Delta x\) we choose.</li>
+		<li>FTCS for the advection equation is <strong>unconditionally unstable</strong>, even though it is consistent.</li>
+		<li>A scheme needs both consistency and stability to converge, so FTCS is not usable here. Other schemes (upwind, Lax–Friedrichs, Lax–Wendroff) fix this.</li>
+		</ul>
+
+		<h3>UPWIND SCHEME</h3>
+
+		<p>FTCS failed because the central difference uses points on both sides of \(x_i\), while the information in the advection equation travels in only one direction. The <strong>upwind scheme</strong> takes the space difference from the side the information comes from (upstream). So the scheme depends on the sign of \(a\).</p>
+		<ul>
+		<li><strong>Case I: \(a > 0\).</strong> The wave moves to the right, so the upstream point is \(x_{i-1}\).</li>
+		<li><strong>Case II: \(a < 0\).</strong> The wave moves to the left, so the upstream point is \(x_{i+1}\).</li>
+		</ul>
+
+		<h4>CASE I: \(a > 0\)</h4>
+		<p>Use a forward difference in time and a <strong>backward</strong> difference in space:</p>
+		\[
+		\frac{U_{i,j+1} - U_{i,j}}{\Delta t} + a\,\frac{U_{i,j} - U_{i-1,j}}{\Delta x} = 0
+		\]
+		<p>Solving for the new time level:</p>
+		\[
+		\boxed{\;U_{i,j+1} = U_{i,j} - r\left( U_{i,j} - U_{i-1,j} \right), \qquad r = \frac{a\,\Delta t}{\Delta x}, \quad 0 < r \le 1\;}
+		\]
+		<p>Here \(r\) is the <strong>Courant number</strong>. It measures how far the wave travels in one time step, in units of the grid spacing.</p>
+
+		<h4>STABILITY (FOURIER ANALYSIS)</h4>
+		<p>The round-off error obeys the same linear scheme:</p>
+		\[
+		R_{p,q+1} = R_{p,q} - r\left( R_{p,q} - R_{p-1,q} \right)
+		\]
+		<p>Substitute the Fourier mode \(R_{p,q} = \lambda^{q} e^{i\beta p h}\) and divide by \(\lambda^{q} e^{i\beta p h}\):</p>
+		\[
+		\lambda = 1 - r\left[ 1 - e^{-i\beta h} \right] = 1 - r\left[ 1 - \cos(\beta h) + i\sin(\beta h) \right]
+		\]
+		<p>Separate the real and imaginary parts:</p>
+		\[
+		\lambda = (1 - r + r\cos\beta h) - i\,r\sin\beta h
+		\]
+
+		<h4>MODULUS OF THE AMPLIFICATION FACTOR</h4>
+		\[
+		\begin{aligned}
+			|\lambda|^2 &= (1 - r + r\cos\beta h)^2 + r^2\sin^2\beta h \\
+			&= (1-r)^2 + 2r(1-r)\cos\beta h + r^2\cos^2\beta h + r^2\sin^2\beta h \\
+			&= 1 - 2r + r^2 + r^2 + 2r(1-r)\cos\beta h \\
+			&= 1 - 2r(1-r) + 2r(1-r)\cos\beta h \\
+			&= 1 - 2r(1-r)\,(1 - \cos\beta h)
+		\end{aligned}
+		\]
+		<p>Use the half-angle identity \(1 - \cos\theta = 2\sin^2\dfrac{\theta}{2}\):</p>
+		\[
+		|\lambda|^2 = 1 - 4r(1-r)\sin^2\frac{\beta h}{2}
+		\]
+
+		<h4>CFL CONDITION</h4>
+		<p>Stability requires \(|\lambda| \le 1\), that is</p>
+		\[
+		1 - 4r(1-r)\sin^2\frac{\beta h}{2} \le 1
+		\;\Rightarrow\;
+		4r(1-r)\sin^2\frac{\beta h}{2} \ge 0
+		\]
+		<ul>
+		<li>This must hold for every mode \(\beta\), and \(\sin^2(\beta h/2)\) can be any value between \(0\) and \(1\). So we need \(r(1-r) \ge 0\).</li>
+		<li>That gives \(0 \le r \le 1\).</li>
+		<li>The lower side \(|\lambda|^2 \ge 0\) is automatic, because \(4r(1-r) \le 1\) for all \(r\) (its maximum is at \(r = \tfrac{1}{2}\)).</li>
+		</ul>
+		\[
+		\boxed{\;0 \le r \le 1 \quad\text{(CFL condition)}\;}
+		\]
+		<p>Written in terms of the time step:</p>
+		\[
+		r = \frac{a\,\Delta t}{\Delta x} \le 1 \;\Rightarrow\; \Delta t \le \frac{\Delta x}{a}
+		\]
+
+		<h4>CONCLUSION</h4>
+		<ul>
+		<li>The upwind scheme is <strong>conditionally stable</strong>: it is stable only when \(|r| \le 1\).</li>
+		<li>Compare FTCS, which was unstable for every \(r\). The only change is using the upstream point instead of a central one.</li>
+		<li>Physically, the CFL condition says the wave must not travel more than one grid cell per time step. Otherwise the numerical scheme cannot "see" the data that determines the solution.</li>
+		</ul>
+
+		<h4>CASE II: \(a < 0\)</h4>
+		<p>Now the upstream point is \(x_{i+1}\), so we use a <strong>forward</strong> difference in space:</p>
+		\[
+		U_{i,j+1} = U_{i,j} - r\left( U_{i+1,j} - U_{i,j} \right), \qquad r = \frac{a\,\Delta t}{\Delta x} < 0
+		\]
+		<p>The same analysis gives the condition \(|r| \le 1\) in general, which covers both signs of \(a\).</p>
+
+		<h3>FINITE DIFFERENCE METHOD: FIRST-ORDER UPWIND SCHEME</h3>
+
+		<p>To solve the 1D linear advection equation \(\frac{\partial u}{\partial t} + a\frac{\partial u}{\partial x} = 0\) numerically on a uniform space-time grid \(x_i = i\Delta x\) and \(t_j = j\Delta t\), we match the finite difference stencil to the direction of wave propagation. When the wave speed \(a &gt; 0\), information travels from left to right, so we use a <strong>forward difference in time</strong> and a <strong>backward (upwind) difference in space</strong> (FTBS):</p>
+		\[
+		\frac{U_{i, j+1} - U_{i, j}}{\Delta t} + a\frac{U_{i, j} - U_{i-1, j}}{\Delta x} = 0
+		\]
+		<p>Defining the <strong>Courant (CFL) number</strong> \(r = \frac{a\Delta t}{\Delta x}\), the explicit update formula for advancing from time level \(j\) to \(j+1\) is:</p>
+		\[
+		U_{i, j+1} = U_{i, j} - r\big[U_{i, j} - U_{i-1, j}\big]
+		\]
+		<p>For numerical stability (the Courant–Friedrichs–Lewy condition), the physical characteristic must remain within one spatial cell per time step, requiring \(0 &lt; r \le 1\).</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example</p>
+		<p>Consider the initial-boundary value problem for the 1D transport equation (\(a = 1\)):</p>
+		\[
+			\frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0, \quad 0 \le x \le 2, \quad t &gt; 0
+		\]
+		<p>subject to the boundary condition \(u(0,t) = t\) (\(t &gt; 0\)) and initial condition</p>
+		\[
+			u(x,0) = \begin{cases}
+			x(x - 1), & 0 &lt; x &lt; 1 \\
+			1 - x, & 1 \le x \le 2
+			\end{cases}
+		\]
+		<p>Using \(\Delta x = 0.2\) and Courant number \(r = 0.5\), find the time step \(\Delta t\) and compute the first time-level values \(U_{i, 1}\) from \(j = 0\).</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Compute \(\Delta t\) from the Courant number \(r = \frac{a\Delta t}{\Delta x}\), sample the initial condition \(U_{i,0} = u(x_i, 0)\) at \(x_i = 0.2i\) (\(i = 0, 1, \dots, 10\)), and apply the upwind update \(U_{i, j+1} = U_{i, j} - r\big[U_{i, j} - U_{i-1, j}\big]\) at \(j = 0\).</p>
+
+			<p><strong>1. Time Step &amp; Upwind Formula:</strong> With \(a = 1\), \(\Delta x = 0.2\), and \(r = 0.5\):</p>
+			\[
+				\Delta t = r\frac{\Delta x}{a} = \frac{(0.5)(0.2)}{1} = 0.1
+			\]
+			<p>At \(j = 0\) (\(t_0 = 0 \to t_1 = 0.1\)), the upwind update rule is:</p>
+			\[
+				U_{i, 1} = U_{i, 0} - r\big[U_{i, 0} - U_{i-1, 0}\big]
+			\]
+
+			<p><strong>2. Initial Grid Values at \(j = 0\) (\(t = 0\)):</strong> Evaluating \(U_{i,0} = u(x_i, 0)\) at every grid point \(x_i = i\Delta x\):</p>
+			<ul>
+				<li><strong>Region \(0 \le x &lt; 1\) (\(U_{i,0} = x_i(x_i - 1)\)):</strong>
+				\[
+					\begin{aligned}
+					U_{0,0} &= 0(0 - 1) = 0, &
+					U_{1,0} &= (0.2)(0.2 - 1) = -0.16, \\
+					U_{2,0} &= (0.4)(0.4 - 1) = -0.24, &
+					U_{3,0} &= (0.6)(0.6 - 1) = -0.24, \\
+					U_{4,0} &= (0.8)(0.8 - 1) = -0.16
+					\end{aligned}
+				\]
+				</li>
+				<li><strong>Region \(1 \le x \le 2\) (\(U_{i,0} = 1 - x_i\)):</strong>
+				\[
+					\begin{aligned}
+					U_{5,0} &= 1 - 1.0 = 0, &
+					U_{6,0} &= 1 - 1.2 = -0.2, &
+					U_{7,0} &= 1 - 1.4 = -0.4, \\
+					U_{8,0} &= 1 - 1.6 = -0.6, &
+					U_{9,0} &= 1 - 1.8 = -0.8, &
+					U_{10,0} &= 1 - 2.0 = -1.0
+					\end{aligned}
+				\]
+				</li>
+			</ul>
+
+			<p><strong>3. Step-by-Step Upwind Updates for \(j = 0 \to j+1 = 1\) (\(t_1 = 0.1\)):</strong></p>
+			<ul>
+				<li><strong>Boundary node (\(i = 0\)):</strong> \(U_{0,1} = u(0, 0.1) = 0.1\)</li>
+				<li><strong>At \(i = 1\) (\(x_1 = 0.2\)):</strong>
+				\[
+					U_{1,1} = U_{1,0} - r\big[U_{1,0} - U_{0,0}\big] = -0.16 - (0.5)(-0.16 - 0) = -0.08
+				\]
+				</li>
+				<li><strong>At \(i = 2\) (\(x_2 = 0.4\)):</strong>
+				\[
+					U_{2,1} = U_{2,0} - r\big[U_{2,0} - U_{1,0}\big] = -0.24 - (0.5)(-0.24 + 0.16) = -0.20
+				\]
+				</li>
+				<li><strong>Remaining interior &amp; right nodes (\(i = 3, \dots, 10\)):</strong> Applying the same formula gives \(U_{3,1} = -0.24\), \(U_{4,1} = -0.20\), \(U_{5,1} = -0.08\), \(U_{6,1} = -0.10\), \(U_{7,1} = -0.30\), \(U_{8,1} = -0.50\), \(U_{9,1} = -0.70\), and \(U_{10,1} = -0.90\).</li>
+			</ul>
+
+			<p><strong>4. Stencil &amp; Solution Profile Plots:</strong> The top plot shows the FTBS upwind stencil on the \(x\)-\(t\) grid for \(r = 0.5\). The bottom plot compares the initial profile \(U_{i,0}\) (\(t = 0\)) with the updated numerical profile \(U_{i,1}\) (\(t = 0.1\)):</p>
+
+			<div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 14px 0;">
+				<!-- Plot 1: Upwind Stencil on Space-Time Grid -->
+				<svg width="420" height="255" viewBox="0 0 420 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Upwind (FTBS) Space-Time Stencil (r = 0.5)</text>
+
+				<!-- Grid lines (vertical: x_i) -->
+				<line x1="95" y1="45" x2="95" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="125" y1="45" x2="125" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="155" y1="45" x2="155" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="185" y1="45" x2="185" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="215" y1="45" x2="215" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="245" y1="45" x2="245" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="275" y1="45" x2="275" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="305" y1="45" x2="305" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="335" y1="45" x2="335" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+				<line x1="365" y1="45" x2="365" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+
+				<!-- Grid lines (horizontal: t_j) -->
+				<line x1="65" y1="135" x2="375" y2="135" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+				<line x1="65" y1="65" x2="375" y2="65" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+				<!-- Axes -->
+				<line x1="45" y1="205" x2="388" y2="205" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="388,205 381,201 381,209" fill="#334155"/>
+				<text x="394" y="209" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="222" x2="65" y2="34" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,34 61,41 69,41" fill="#334155"/>
+				<text x="54" y="33" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+				<!-- Physical characteristic line (slope dx/dt = 1 => 15px per dt=0.1) -->
+				<line x1="110" y1="205" x2="125" y2="135" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+				<!-- Upwind stencil arrows to (i=2, j=1) -->
+				<line x1="95" y1="205" x2="121" y2="142" stroke="#2563eb" stroke-width="2"/>
+				<polygon points="122,140 116,145 122,148" fill="#2563eb"/>
+
+				<line x1="125" y1="205" x2="125" y2="143" stroke="#2563eb" stroke-width="2"/>
+				<polygon points="125,141 121,148 129,148" fill="#2563eb"/>
+
+				<!-- Stencil nodes -->
+				<circle cx="95" cy="205" r="4.5" fill="#2563eb"/>
+				<circle cx="125" cy="205" r="4.5" fill="#2563eb"/>
+				<circle cx="125" cy="135" r="5" fill="#ea580c"/>
+
+				<!-- Boundary node at (0, 1) -->
+				<circle cx="65" cy="135" r="4" fill="#16a34a"/>
+				<text x="60" y="139" text-anchor="end" font-size="9.5" font-weight="bold" fill="#16a34a">j=1 (0.1)</text>
+				<text x="60" y="209" text-anchor="end" font-size="9.5" fill="#334155">j=0 (0)</text>
+
+				<!-- X-axis tick labels -->
+				<text x="65" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0</text>
+				<text x="95" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0.2</text>
+				<text x="125" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+				<text x="155" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0.6</text>
+				<text x="215" y="220" text-anchor="middle" font-size="9.5" fill="#334155">1.0</text>
+				<text x="275" y="220" text-anchor="middle" font-size="9.5" fill="#334155">1.4</text>
+				<text x="365" y="220" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+				<!-- Node labels -->
+				<text x="89" y="236" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Uᵢ₋₁,₀</text>
+				<text x="132" y="236" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Uᵢ,₀</text>
+				<text x="134" y="128" font-size="10" font-weight="bold" fill="#c2410c">Uᵢ,₁ (target)</text>
+
+				<!-- Legend -->
+				<rect x="235" y="42" width="166" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="242" y1="55" x2="262" y2="55" stroke="#2563eb" stroke-width="2"/>
+				<text x="267" y="59" font-size="9.5" fill="#1e293b">Upwind stencil (Δx = 0.2)</text>
+				<line x1="242" y1="70" x2="262" y2="70" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,2"/>
+				<text x="267" y="74" font-size="9.5" fill="#14532d">Characteristic (dx/dt = 1)</text>
+				<circle cx="252" cy="85" r="3.5" fill="#ea580c"/>
+				<text x="267" y="88" font-size="9.5" fill="#c2410c">Updated node Uᵢ,ⱼ₊₁</text>
+				</svg>
+
+				<!-- Plot 2: Solution Profiles at j = 0 and j = 1 -->
+				<svg width="420" height="275" viewBox="0 0 420 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Grid Profiles: Uᵢ,₀ (t = 0) vs. Uᵢ,₁ (t = 0.1)</text>
+
+				<!-- Axes -->
+				<line x1="45" y1="75" x2="388" y2="75" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="388,75 381,71 381,79" fill="#334155"/>
+				<text x="394" y="79" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="252" x2="65" y2="32" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,32 61,39 69,39" fill="#334155"/>
+				<text x="54" y="31" font-size="12" font-style="italic" fill="#1e293b">U</text>
+
+				<!-- Y-axis ticks -->
+				<line x1="61" y1="59" x2="69" y2="59" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="62" text-anchor="end" font-size="9.5" fill="#334155">0.1</text>
+
+				<line x1="61" y1="107" x2="69" y2="107" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="110" text-anchor="end" font-size="9.5" fill="#334155">−0.2</text>
+
+				<line x1="61" y1="139" x2="69" y2="139" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="142" text-anchor="end" font-size="9.5" fill="#334155">−0.4</text>
+
+				<line x1="61" y1="171" x2="69" y2="171" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="174" text-anchor="end" font-size="9.5" fill="#334155">−0.6</text>
+
+				<line x1="61" y1="203" x2="69" y2="203" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="206" text-anchor="end" font-size="9.5" fill="#334155">−0.8</text>
+
+				<line x1="61" y1="235" x2="69" y2="235" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="238" text-anchor="end" font-size="9.5" fill="#334155">−1.0</text>
+
+				<!-- X-axis ticks -->
+				<line x1="95" y1="71" x2="95" y2="79" stroke="#334155" stroke-width="1.1"/>
+				<text x="95" y="67" text-anchor="middle" font-size="9.5" fill="#334155">0.2</text>
+
+				<line x1="125" y1="71" x2="125" y2="79" stroke="#334155" stroke-width="1.1"/>
+				<text x="125" y="67" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+
+				<line x1="215" y1="71" x2="215" y2="79" stroke="#334155" stroke-width="1.1"/>
+				<text x="215" y="67" text-anchor="middle" font-size="9.5" fill="#334155">1.0</text>
+
+				<line x1="290" y1="71" x2="290" y2="79" stroke="#334155" stroke-width="1.1"/>
+				<text x="290" y="67" text-anchor="middle" font-size="9.5" fill="#334155">1.5</text>
+
+				<line x1="365" y1="71" x2="365" y2="79" stroke="#334155" stroke-width="1.1"/>
+				<text x="365" y="67" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+				<!-- j = 0 curve (dashed slate) -->
+				<polyline points="65,75 95,100.6 125,113.4 155,113.4 185,100.6 215,75 245,107 275,139 305,171 335,203 365,235"
+							fill="none" stroke="#64748b" stroke-width="1.9" stroke-dasharray="5,3"/>
+				<circle cx="65" cy="75" r="2.8" fill="#64748b"/>
+				<circle cx="95" cy="100.6" r="2.8" fill="#64748b"/>
+				<circle cx="125" cy="113.4" r="2.8" fill="#64748b"/>
+				<circle cx="155" cy="113.4" r="2.8" fill="#64748b"/>
+				<circle cx="185" cy="100.6" r="2.8" fill="#64748b"/>
+				<circle cx="215" cy="75" r="2.8" fill="#64748b"/>
+				<circle cx="245" cy="107" r="2.8" fill="#64748b"/>
+				<circle cx="275" cy="139" r="2.8" fill="#64748b"/>
+				<circle cx="305" cy="171" r="2.8" fill="#64748b"/>
+				<circle cx="335" cy="203" r="2.8" fill="#64748b"/>
+				<circle cx="365" cy="235" r="2.8" fill="#64748b"/>
+
+				<!-- j = 1 curve (solid blue) -->
+				<polyline points="65,59 95,87.8 125,107 155,113.4 185,107 215,87.8 245,91 275,123 305,155 335,187 365,219"
+							fill="none" stroke="#2563eb" stroke-width="2.4"/>
+				<circle cx="65" cy="59" r="3.4" fill="#16a34a"/>
+				<circle cx="95" cy="87.8" r="3.4" fill="#ea580c"/>
+				<circle cx="125" cy="107" r="3.4" fill="#ea580c"/>
+				<circle cx="155" cy="113.4" r="3" fill="#2563eb"/>
+				<circle cx="185" cy="107" r="3" fill="#2563eb"/>
+				<circle cx="215" cy="87.8" r="3" fill="#2563eb"/>
+				<circle cx="245" cy="91" r="3" fill="#2563eb"/>
+				<circle cx="275" cy="123" r="3" fill="#2563eb"/>
+				<circle cx="305" cy="155" r="3" fill="#2563eb"/>
+				<circle cx="335" cy="187" r="3" fill="#2563eb"/>
+				<circle cx="365" cy="219" r="3" fill="#2563eb"/>
+
+				<!-- Callouts for computed points -->
+				<text x="95" y="129" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₁,₁=−0.08</text>
+				<text x="142" y="138" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₂,₁=−0.20</text>
+
+				<!-- Legend -->
+				<rect x="85" y="205" width="166" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="92" y1="219" x2="112" y2="219" stroke="#64748b" stroke-width="1.9" stroke-dasharray="5,3"/>
+				<text x="117" y="223" font-size="10" fill="#334155">j = 0 (t = 0, initial)</text>
+				<line x1="92" y1="236" x2="112" y2="236" stroke="#2563eb" stroke-width="2.4"/>
+				<text x="117" y="240" font-size="10" fill="#1e293b">j = 1 (t = 0.1, upwind)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(\Delta t = 0.1\). At time level \(j = 1\) (\(t = 0.1\)), \(U_{0,1} = 0.1\), \(U_{1,1} = -0.08\), and \(U_{2,1} = -0.20\).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>1D ADVECTION EQUATION: BTCS SCHEME</h3>
+
+		<p>We use the same problem as for FTCS:</p>
+		\[
+		\frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} = 0, \qquad 0 < x < 1, \quad t > 0
+		\]
+		\[
+		u(0,t) = A, \qquad u(1,t) = B
+		\]
+
+		<h4>BTCS SCHEME</h4>
+		<p>BTCS stands for <strong>B</strong>ackward in <strong>T</strong>ime, <strong>C</strong>entral in <strong>S</strong>pace. The time derivative uses a backward difference, and the space derivative uses a central difference:</p>
+		\[
+		\frac{U_{i,j} - U_{i,j-1}}{\Delta t} + a\,\frac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x} = 0
+		\]
+		<p>Shifting the time index by one, so that the new level is \(j+1\):</p>
+		\[
+		\frac{U_{i,j+1} - U_{i,j}}{\Delta t} + a\,\frac{U_{i+1,j+1} - U_{i-1,j+1}}{2\,\Delta x} = 0
+		\]
+		<p>Let</p>
+		\[
+		r = \frac{a\,\Delta t}{2\,\Delta x}
+		\]
+		<p>Then the scheme becomes</p>
+		\[
+		\boxed{\;-r\,U_{i-1,j+1} + U_{i,j+1} + r\,U_{i+1,j+1} = U_{i,j}\;}
+		\]
+		<ul>
+		<li>This is an <strong>implicit</strong> scheme. The space difference is evaluated at the <em>new</em> time level \(j+1\), so three unknowns appear in one equation.</li>
+		<li>We cannot compute \(U_{i,j+1}\) point by point. Writing the equation for every interior \(i\) gives a <strong>tridiagonal linear system</strong> for the whole new time level, with \(A\) and \(B\) entering through the boundary equations.</li>
+		<li>Each time step therefore costs one linear solve, which is more work than the explicit schemes. We expect something in return: better stability.</li>
+		</ul>
+
+		<h4>STABILITY (FOURIER ANALYSIS)</h4>
+		<p>The round-off error \(R\) satisfies the same linear scheme:</p>
+		\[
+		r\,R_{p+1,q+1} + R_{p,q+1} - r\,R_{p-1,q+1} = R_{p,q}
+		\]
+		<p>Test a single Fourier mode, with \(i = \sqrt{-1}\) and \(h = \Delta x\):</p>
+		\[
+		R_{p,q} = \lambda^{q}\, e^{i\beta p h}
+		\]
+		<p>Substituting and dividing through by \(\lambda^{q} e^{i\beta p h}\):</p>
+		\[
+		\lambda \left( r\,e^{i\beta h} + 1 - r\,e^{-i\beta h} \right) = 1
+		\]
+		<p>Using \(e^{i\beta h} - e^{-i\beta h} = 2i\sin(\beta h)\):</p>
+		\[
+		\lambda = \frac{1}{1 + 2ir\,\sin(\beta h)}
+		\]
+		<p>The modulus follows from the real and imaginary parts of the denominator:</p>
+		\[
+		|\lambda| = \frac{1}{\sqrt{1 + 4r^2\sin^2(\beta h)}}
+		\]
+
+		<h4>CONCLUSION</h4>
+		<ul>
+		<li>Since \(1 + 4r^2\sin^2(\beta h) \ge 1\), we always have \(|\lambda| \le 1\), for every \(r\) and every mode \(\beta\).</li>
+		<li>For \(r \neq 0\) the inequality is strict, \(|\lambda| < 1\), whenever \(\sin(\beta h) \neq 0\). So \(\left|\dfrac{R_{p,q+1}}{R_{p,q}}\right| < 1\) and the errors shrink from step to step.</li>
+		<li>BTCS is therefore <strong>unconditionally stable</strong>. There is no restriction on \(\Delta t\) like the CFL condition of the upwind scheme.</li>
+		<li>Compare FTCS, which uses the same central space difference but is unstable for every \(r\). The only change is evaluating the space difference at the new time level.</li>
+		<li>The price is that \(|\lambda| < 1\) also damps the true wave components, so the numerical solution loses amplitude (numerical dissipation), especially for large \(r\).</li>
+		</ul>
+
+		<h3>LAX–FRIEDRICHS SCHEME</h3>
+
+		<p>We solve the advection equation once more:</p>
+		\[
+		\frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} = 0, \qquad a \in \mathbb{R} \tag{1}
+		\]
+		<p>FTCS was unstable because \(U_{i,j}\) is the only time-level value it uses, and the central difference adds no damping. The <strong>Lax–Friedrichs scheme</strong> fixes this by replacing \(U_{i,j}\) in the time difference with the average of its two neighbours:</p>
+		\[
+		\frac{U_{i,j+1} - \tfrac{1}{2}\left( U_{i+1,j} + U_{i-1,j} \right)}{\Delta t} + a\,\frac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x} = 0 \tag{2}
+		\]
+
+		<h4>THE UPDATE FORMULA</h4>
+		<p>Let</p>
+		\[
+		r = \frac{a\,\Delta t}{\Delta x}
+		\]
+		<p>Solving (2) for the new time level:</p>
+		\[
+		U_{i,j+1} = \tfrac{1}{2}\left( U_{i+1,j} + U_{i-1,j} \right) - \frac{r}{2}\left( U_{i+1,j} - U_{i-1,j} \right)
+		\]
+		\[
+		\boxed{\;U_{i,j+1} = \frac{1}{2}(1 - r)\,U_{i+1,j} + \frac{1}{2}(1 + r)\,U_{i-1,j}\;}
+		\]
+		<ul>
+		<li>This is an <strong>explicit</strong> scheme, as the new value comes directly from two known neighbours at time \(t_j\).</li>
+		<li>It is a weighted average of \(U_{i+1,j}\) and \(U_{i-1,j}\), with weights \(\tfrac{1}{2}(1 \mp r)\) that add up to \(1\).</li>
+		</ul>
+
+		<h4>STABILITY (VON NEUMANN ANALYSIS)</h4>
+		<p>The round-off error satisfies the same linear scheme:</p>
+		\[
+		R_{p,q+1} = \frac{1}{2}(1 - r)\,R_{p+1,q} + \frac{1}{2}(1 + r)\,R_{p-1,q} \tag{3}
+		\]
+		<p>Test a single Fourier mode, with \(i = \sqrt{-1}\) and \(h = \Delta x\):</p>
+		\[
+		R_{p,q} = \lambda^{q}\, e^{i\beta p h} \tag{4}
+		\]
+		<p>Substitute (4) into (3) and divide by \(\lambda^{q} e^{i\beta p h}\):</p>
+		\[
+		\lambda = \frac{1}{2}(1 - r)\,e^{i\beta h} + \frac{1}{2}(1 + r)\,e^{-i\beta h}
+		\]
+		<p>Group the terms with and without \(r\):</p>
+		\[
+		\lambda = \frac{1}{2}\left( e^{i\beta h} + e^{-i\beta h} \right) - \frac{r}{2}\left( e^{i\beta h} - e^{-i\beta h} \right)
+		\]
+		<p>Using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) and \(e^{i\beta h} - e^{-i\beta h} = 2i\sin(\beta h)\):</p>
+		\[
+		\lambda = \cos(\beta h) - i\,r\sin(\beta h)
+		\]
+		<p>The modulus follows from the real and imaginary parts:</p>
+		\[
+		|\lambda|^2 = \cos^2(\beta h) + r^2\sin^2(\beta h) = 1 + (r^2 - 1)\sin^2(\beta h)
+		\]
+
+		<h4>CHECKING SPECIAL MODES</h4>
+		<ul>
+		<li><strong>\(\beta h = 0\)</strong> (a constant, long-wavelength mode): \(|\lambda| = 1\). This mode is neither damped nor amplified.</li>
+		<li><strong>\(\beta h = \pi/2\)</strong>: \(|\lambda| = |r|\). This is the most strongly damped mode when \(|r| < 1\), and it grows when \(|r| > 1\).</li>
+		</ul>
+
+		<h4>CFL CONDITION</h4>
+		<p>Stability requires \(|\lambda| \le 1\) for every \(\beta\):</p>
+		\[
+		1 + (r^2 - 1)\sin^2(\beta h) \le 1
+		\;\Rightarrow\;
+		(r^2 - 1)\sin^2(\beta h) \le 0
+		\]
+		<p>Since \(\sin^2(\beta h) \ge 0\) and reaches \(1\) at \(\beta h = \pi/2\), this holds for all modes exactly when \(r^2 \le 1\):</p>
+		\[
+		\boxed{\;|r| = \left| \frac{a\,\Delta t}{\Delta x} \right| \le 1\;}
+		\]
+		<p>For \(a > 0\), in terms of the time step:</p>
+		\[
+		\frac{\Delta t}{\Delta x} \le \frac{1}{a}
+		\]
+
+		<h4>CONCLUSION</h4>
+		<ul>
+		<li>The Lax–Friedrichs scheme is <strong>conditionally stable</strong>: it is stable only when \(|r| \le 1\).</li>
+		<li>This is the same CFL condition as the upwind scheme. The wave must not travel more than one grid cell per time step.</li>
+		<li>Compare FTCS, which uses the same central space difference but is unstable for every \(r\). The neighbour averaging in the time difference is what stabilises it.</li>
+		<li>For \(|r| < 1\) we have \(|\lambda| < 1\) for most modes, so the scheme damps the solution. This <strong>numerical dissipation</strong> smears sharp fronts.</li>
+		</ul>
+
+		<h3>FINITE DIFFERENCE METHOD: LAX–FRIEDRICHS SCHEME</h3>
+
+		<p>To solve the 1D linear advection equation \(\frac{\partial u}{\partial t} + a\frac{\partial u}{\partial x} = 0\) on a uniform grid \(x_i = i\Delta x\), \(t_j = j\Delta t\) using symmetric spatial differences, standard forward-time central-space (FTCS) differencing is unconditionally unstable. The <strong>Lax–Friedrichs scheme</strong> stabilizes the update by replacing \(U_{i, j}\) in the time derivative with the spatial average of its two neighbors, \(\frac{1}{2}(U_{i+1, j} + U_{i-1, j})\):</p>
+		\[
+		\frac{U_{i, j+1} - \frac{1}{2}(U_{i+1, j} + U_{i-1, j})}{\Delta t} + a\frac{U_{i+1, j} - U_{i-1, j}}{2\Delta x} = 0
+		\]
+		<p>Introducing the Courant number \(r = \frac{a\Delta t}{\Delta x}\), rearranging gives the explicit three-point update formula:</p>
+		\[
+		U_{i, j+1} = \frac{1}{2}(1 - r)U_{i+1, j} + \frac{1}{2}(1 + r)U_{i-1, j}
+		\]
+		<p>Because each interior update draws data from both \(i - 1\) and \(i + 1\), boundary values must be prescribed at both ends of the spatial domain, and numerical stability requires \(|r| \le 1\).</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example</p>
+		<p>Solve the 1D transport equation (\(a = 1\)) on \(0 &lt; x &lt; 2\):</p>
+		\[
+			\frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0
+		\]
+		<p>subject to boundary conditions \(u(0,t) = t\), \(u(2,t) = t - 1\), and initial condition</p>
+		\[
+			u(x,0) = \begin{cases}
+			x(x - 1), & 0 \le x \le 1 \\
+			1 - x, & 1 \le x \le 2
+			\end{cases}
+		\]
+		<p>Using \(\Delta x = 0.4\) and Courant number \(r = 0.5\), find \(\Delta t\) and compute the solution values \(U_{i,1}\) at the first time step using the Lax–Friedrichs scheme.</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Find \(\Delta t\) from \(r = \frac{a\Delta t}{\Delta x}\), evaluate the initial grid values \(U_{i,0} = u(x_i, 0)\) for \(i = 0, 1, \dots, 5\) along with the boundary values at \(t_1 = 0.2\), and apply \(U_{i, j+1} = \frac{1}{2}(1 - r)U_{i+1, j} + \frac{1}{2}(1 + r)U_{i-1, j}\) at \(j = 0\).</p>
+
+			<p><strong>1. Time Step &amp; Grid Discretization:</strong> With \(a = 1\), \(\Delta x = 0.4\), and \(r = 0.5\):</p>
+			\[
+				r = a\frac{\Delta t}{\Delta x} \implies \Delta t = \frac{r\,\Delta x}{a} = 0.5 \times 0.4 = 0.2
+			\]
+			<p>The spatial interval \([0, 2]\) is divided into \(5\) subintervals with nodes \(x_i = 0.4i\) (\(x_0 = 0, \, x_1 = 0.4, \, x_2 = 0.8, \, x_3 = 1.2, \, x_4 = 1.6, \, x_5 = 2.0\)).</p>
+
+			<p><strong>2. Initial (\(j = 0\)) &amp; Boundary (\(j = 1\)) Grid Values:</strong></p>
+			<ul>
+				<li><strong>Initial nodes at \(t_0 = 0\):</strong>
+				\[
+					\begin{aligned}
+					U_{0,0} &= 0(0 - 1) = 0, &
+					U_{1,0} &= 0.4(0.4 - 1) = -0.24, \\
+					U_{2,0} &= 0.8(0.8 - 1) = -0.16, &
+					U_{3,0} &= 1 - 1.2 = -0.2, \\
+					U_{4,0} &= 1 - 1.6 = -0.6, &
+					U_{5,0} &= 1 - 2.0 = -1
+					\end{aligned}
+				\]
+				</li>
+				<li><strong>Boundary nodes at \(t_1 = 0.2\):</strong>
+				\[
+					U_{0,1} = u(0, 0.2) = 0.2, \qquad U_{5,1} = u(2, 0.2) = 0.2 - 1 = -0.8
+				\]
+				</li>
+			</ul>
+
+			<p><strong>3. Lax–Friedrichs Updates at \(j = 0 \to j+1 = 1\) (\(t_1 = 0.2\)):</strong> Setting \(j = 0\) and \(r = 0.5\) gives:</p>
+			\[
+				U_{i,1} = \frac{1}{2}(1 - r)U_{i+1,0} + \frac{1}{2}(1 + r)U_{i-1,0} = \frac{1}{2}(0.5)U_{i+1,0} + \frac{1}{2}(1.5)U_{i-1,0}
+			\]
+			<ul>
+				<li><strong>At \(i = 1\) (\(x_1 = 0.4\)):</strong>
+				\[
+					\begin{aligned}
+					U_{1,1} &= \frac{1}{2}(1 - 0.5)U_{2,0} + \frac{1}{2}(1 + 0.5)U_{0,0} \\
+					&= \frac{1}{2}(0.5)(-0.16) + \frac{1}{2}(1.5)(0) = -0.04
+					\end{aligned}
+				\]
+				</li>
+				<li><strong>At \(i = 2\) (\(x_2 = 0.8\)):</strong>
+				\[
+					\begin{aligned}
+					U_{2,1} &= \frac{1}{2}(0.5)U_{3,0} + \frac{1}{2}(1.5)U_{1,0} \\
+					&= \frac{1}{2}(0.5)(-0.2) + \frac{1}{2}(1.5)(-0.24) = -0.05 - 0.18 = -0.23
+					\end{aligned}
+				\]
+				</li>
+				<li><strong>Remaining interior nodes (\(i = 3, 4\)):</strong> Applying the same formula gives \(U_{3,1} = \frac{1}{2}(0.5)(-0.6) + \frac{1}{2}(1.5)(-0.16) = -0.27\) and \(U_{4,1} = \frac{1}{2}(0.5)(-1) + \frac{1}{2}(1.5)(-0.2) = -0.40\).</li>
+			</ul>
+
+			<p><strong>4. Computational Grid &amp; Solution Profile Plots:</strong> The top plot illustrates the \(x\)–\(t\) mesh (\(\Delta x = 0.4, \, \Delta t = 0.2\)) and the symmetric three-point Lax–Friedrichs stencil. The bottom plot compares the initial profile \(U_{i,0}\) (\(t = 0\)) with the updated profile \(U_{i,1}\) (\(t = 0.2\)):</p>
+
+			<div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 14px 0;">
+				<!-- Plot 1: Space-Time Computational Grid & Stencil -->
+				<svg width="420" height="255" viewBox="0 0 420 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Lax–Friedrichs Mesh &amp; Stencil (Δx = 0.4, Δt = 0.2)</text>
+
+				<!-- Vertical spatial grid lines: x = 0, 0.4, 0.8, 1.2, 1.6, 2.0 -->
+				<line x1="125" y1="45" x2="125" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="185" y1="45" x2="185" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="245" y1="45" x2="245" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="305" y1="45" x2="305" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="365" y1="45" x2="365" y2="200" stroke="#64748b" stroke-width="1.4"/>
+
+				<!-- Horizontal time levels: t = 0.2, 0.4 -->
+				<line x1="65" y1="130" x2="365" y2="130" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+				<line x1="65" y1="60" x2="365" y2="60" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+				<!-- Axes -->
+				<line x1="45" y1="200" x2="388" y2="200" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="388,200 381,196 381,204" fill="#334155"/>
+				<text x="394" y="204" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="218" x2="65" y2="34" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,34 61,41 69,41" fill="#334155"/>
+				<text x="54" y="33" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+				<!-- Lax-Friedrichs Symmetric Stencil Arrows for (1,1) -->
+				<line x1="65" y1="200" x2="119" y2="137" stroke="#2563eb" stroke-width="2"/>
+				<polygon points="121,135 114,138 119,143" fill="#2563eb"/>
+
+				<line x1="185" y1="200" x2="131" y2="137" stroke="#2563eb" stroke-width="2"/>
+				<polygon points="129,135 131,143 136,138" fill="#2563eb"/>
+
+				<!-- Secondary Stencil Arrows for (2,1) (dashed) -->
+				<line x1="125" y1="200" x2="180" y2="136" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="3,2"/>
+				<line x1="245" y1="200" x2="190" y2="136" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+				<!-- Grid nodes at j = 0 -->
+				<circle cx="65" cy="200" r="4.2" fill="#2563eb"/>
+				<circle cx="125" cy="200" r="3.5" fill="#64748b"/>
+				<circle cx="185" cy="200" r="4.2" fill="#2563eb"/>
+				<circle cx="245" cy="200" r="3.5" fill="#64748b"/>
+				<circle cx="305" cy="200" r="3.5" fill="#64748b"/>
+				<circle cx="365" cy="200" r="3.5" fill="#16a34a"/>
+
+				<!-- Grid nodes at j = 1 -->
+				<circle cx="65" cy="130" r="4" fill="#16a34a"/>
+				<circle cx="125" cy="130" r="4.8" fill="#ea580c"/>
+				<circle cx="185" cy="130" r="4.2" fill="#ea580c"/>
+				<circle cx="245" cy="130" r="3.5" fill="#64748b"/>
+				<circle cx="305" cy="130" r="3.5" fill="#64748b"/>
+				<circle cx="365" cy="130" r="4" fill="#16a34a"/>
+
+				<!-- Index Labels matching handwritten sketch -->
+				<text x="125" y="191" text-anchor="middle" font-size="8.5" fill="#475569">(1,0)</text>
+				<text x="185" y="191" text-anchor="middle" font-size="8.5" fill="#475569">(2,0)</text>
+				<text x="245" y="191" text-anchor="middle" font-size="8.5" fill="#475569">(3,0)</text>
+				<text x="305" y="191" text-anchor="middle" font-size="8.5" fill="#475569">(4,0)</text>
+
+				<text x="125" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">(1,1)</text>
+				<text x="185" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">(2,1)</text>
+				<text x="245" y="121" text-anchor="middle" font-size="8.5" fill="#475569">(3,1)</text>
+				<text x="305" y="121" text-anchor="middle" font-size="8.5" fill="#475569">(4,1)</text>
+				<text x="354" y="121" text-anchor="end" font-size="8.5" font-weight="bold" fill="#15803d">(5,1)</text>
+
+				<!-- Y-axis tick labels -->
+				<text x="59" y="204" text-anchor="end" font-size="9.5" fill="#334155">0</text>
+				<text x="59" y="134" text-anchor="end" font-size="9.5" fill="#334155">0.2</text>
+				<text x="59" y="64" text-anchor="end" font-size="9.5" fill="#334155">0.4</text>
+
+				<!-- X-axis tick labels -->
+				<text x="65" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0</text>
+				<text x="125" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+				<text x="185" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0.8</text>
+				<text x="245" y="216" text-anchor="middle" font-size="9.5" fill="#334155">1.2</text>
+				<text x="305" y="216" text-anchor="middle" font-size="9.5" fill="#334155">1.6</text>
+				<text x="365" y="216" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+				<!-- Legend -->
+				<rect x="195" y="38" width="162" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="202" y1="51" x2="222" y2="51" stroke="#2563eb" stroke-width="2"/>
+				<text x="227" y="55" font-size="9.5" fill="#1e293b">Symmetric stencil (i±1, 0)</text>
+				<circle cx="212" cy="66" r="3.5" fill="#ea580c"/>
+				<text x="227" y="70" font-size="9.5" fill="#c2410c">Interior target nodes</text>
+				<circle cx="212" cy="81" r="3.5" fill="#16a34a"/>
+				<text x="227" y="85" font-size="9.5" fill="#15803d">Prescribed BCs (x=0, 2)</text>
+				</svg>
+
+				<!-- Plot 2: Solution Profiles at j = 0 and j = 1 -->
+				<svg width="420" height="275" viewBox="0 0 420 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Grid Profiles: Uᵢ,₀ (t = 0) vs. Uᵢ,₁ (t = 0.2)</text>
+
+				<!-- Axes -->
+				<line x1="45" y1="85" x2="388" y2="85" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="388,85 381,81 381,89" fill="#334155"/>
+				<text x="394" y="89" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="252" x2="65" y2="34" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,34 61,41 69,41" fill="#334155"/>
+				<text x="54" y="33" font-size="12" font-style="italic" fill="#1e293b">U</text>
+
+				<!-- Y-axis ticks -->
+				<line x1="61" y1="55" x2="69" y2="55" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="58" text-anchor="end" font-size="9.5" fill="#334155">0.2</text>
+
+				<line x1="61" y1="115" x2="69" y2="115" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="118" text-anchor="end" font-size="9.5" fill="#334155">−0.2</text>
+
+				<line x1="61" y1="145" x2="69" y2="145" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="148" text-anchor="end" font-size="9.5" fill="#334155">−0.4</text>
+
+				<line x1="61" y1="175" x2="69" y2="175" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="178" text-anchor="end" font-size="9.5" fill="#334155">−0.6</text>
+
+				<line x1="61" y1="205" x2="69" y2="205" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="208" text-anchor="end" font-size="9.5" fill="#334155">−0.8</text>
+
+				<line x1="61" y1="235" x2="69" y2="235" stroke="#334155" stroke-width="1.1"/>
+				<text x="56" y="238" text-anchor="end" font-size="9.5" fill="#334155">−1.0</text>
+
+				<!-- X-axis ticks -->
+				<line x1="125" y1="81" x2="125" y2="89" stroke="#334155" stroke-width="1.1"/>
+				<text x="125" y="77" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+
+				<line x1="185" y1="81" x2="185" y2="89" stroke="#334155" stroke-width="1.1"/>
+				<text x="185" y="77" text-anchor="middle" font-size="9.5" fill="#334155">0.8</text>
+
+				<line x1="245" y1="81" x2="245" y2="89" stroke="#334155" stroke-width="1.1"/>
+				<text x="245" y="77" text-anchor="middle" font-size="9.5" fill="#334155">1.2</text>
+
+				<line x1="305" y1="81" x2="305" y2="89" stroke="#334155" stroke-width="1.1"/>
+				<text x="305" y="77" text-anchor="middle" font-size="9.5" fill="#334155">1.6</text>
+
+				<line x1="365" y1="81" x2="365" y2="89" stroke="#334155" stroke-width="1.1"/>
+				<text x="365" y="77" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+				<!-- j = 0 curve (dashed slate) -->
+				<polyline points="65,85 125,121 185,109 245,115 305,175 365,235"
+							fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
+				<circle cx="65" cy="85" r="3" fill="#64748b"/>
+				<circle cx="125" cy="121" r="3" fill="#64748b"/>
+				<circle cx="185" cy="109" r="3" fill="#64748b"/>
+				<circle cx="245" cy="115" r="3" fill="#64748b"/>
+				<circle cx="305" cy="175" r="3" fill="#64748b"/>
+				<circle cx="365" cy="235" r="3" fill="#64748b"/>
+
+				<!-- j = 1 curve (solid blue) -->
+				<polyline points="65,55 125,91 185,119.5 245,125.5 305,145 365,205"
+							fill="none" stroke="#2563eb" stroke-width="2.4"/>
+				<circle cx="65" cy="55" r="3.6" fill="#16a34a"/>
+				<circle cx="125" cy="91" r="3.8" fill="#ea580c"/>
+				<circle cx="185" cy="119.5" r="3.8" fill="#ea580c"/>
+				<circle cx="245" cy="125.5" r="3.2" fill="#2563eb"/>
+				<circle cx="305" cy="145" r="3.2" fill="#2563eb"/>
+				<circle cx="365" cy="205" r="3.6" fill="#16a34a"/>
+
+				<!-- Callouts for computed points -->
+				<text x="125" y="64" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₁,₁=−0.04</text>
+				<text x="185" y="135" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₂,₁=−0.23</text>
+
+				<!-- Legend -->
+				<rect x="76" y="196" width="176" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="83" y1="210" x2="103" y2="210" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
+				<text x="108" y="214" font-size="10" fill="#334155">j = 0 (t = 0, initial)</text>
+				<line x1="83" y1="227" x2="103" y2="227" stroke="#2563eb" stroke-width="2.4"/>
+				<text x="108" y="231" font-size="10" fill="#1e293b">j = 1 (t = 0.2, Lax–Friedrichs)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(\Delta t = 0.2\). At \(j = 1\) (\(t = 0.2\)), \(U_{1,1} = -0.04\) and \(U_{2,1} = -0.23\) (with \(U_{0,1} = 0.2\), \(U_{3,1} = -0.27\), \(U_{4,1} = -0.40\), and \(U_{5,1} = -0.8\)).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>FINITE DIFFERENCE METHOD: IMPLICIT BTCS SCHEME</h3>
+
+		<p>In an <strong>implicit finite difference scheme</strong>, the spatial derivative is approximated at the unknown future time level \(j + 1\) rather than the known level \(j\). Using a <strong>backward difference in time</strong> and a <strong>central difference in space</strong> (BTCS) for the 1D advection equation \(\frac{\partial u}{\partial t} + a\frac{\partial u}{\partial x} = 0\) gives:</p>
+		\[
+		\frac{U_{i, j+1} - U_{i, j}}{\Delta t} + a\frac{U_{i+1, j+1} - U_{i-1, j+1}}{2\Delta x} = 0
+		\]
+		<p>Because each equation links three neighboring unknowns (\(U_{i-1, j+1}\), \(U_{i, j+1}\), and \(U_{i+1, j+1}\)) simultaneously across the spatial grid, advancing one time step requires solving a <strong>tridiagonal system of linear algebraic equations</strong>. In exchange for solving a matrix system at each step, the implicit BTCS scheme is <strong>unconditionally stable</strong> for all Courant numbers \(r = \frac{a\Delta t}{\Delta x} &gt; 0\).</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example</p>
+		<p>Consider the 1D transport equation (\(a = 1\)) on \(0 \le x \le 2\):</p>
+		\[
+			\frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0
+		\]
+		<p>subject to the boundary conditions \(u(0,t) = t\), \(u(2,t) = t - 1\) (\(\forall t &gt; 0\)) and initial condition</p>
+		\[
+			u(x,0) = \begin{cases}
+			x(x - 1), & 0 \le x \le 1 \\
+			1 - x, & 1 \le x \le 2
+			\end{cases}
+		\]
+		<p>Using \(\Delta x = 0.4\) and \(r = 0.5\), determine \(\Delta t\) and set up the tridiagonal matrix system for the interior nodes at the first time step (\(j = 0 \to j + 1 = 1\)).</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Compute \(\Delta t\) from \(r = \frac{a\Delta t}{\Delta x}\), evaluate the initial values at \(t = 0\) and boundary values at \(x = 0\) and \(x = 2\), and assemble the coupled equations for the interior nodes \(i = 1, 2, 3, 4\) into a tridiagonal matrix system.</p>
+
+			<p><strong>1. Time Step &amp; Implicit Recurrence Relation:</strong> With \(a = 1\), \(\Delta x = 0.4\), and \(r = 0.5\):</p>
+			\[
+				r = \frac{a\Delta t}{\Delta x} \implies \Delta t = \frac{r\,\Delta x}{a} = \frac{(0.5)(0.4)}{1} = 0.2
+			\]
+			<p>From the BTCS discretization \(\frac{U_{i, j+1} - U_{i, j}}{\Delta t} + \frac{a(U_{i+1, j+1} - U_{i-1, j+1})}{2\Delta x} = 0\), absorbing the factor of \(\frac{1}{2}\) into the grid ratio \(r\) as written in the notes yields the implicit recurrence:</p>
+			\[
+				r\,U_{i+1, j+1} + U_{i, j+1} - r\,U_{i-1, j+1} = U_{i, j}
+			\]
+
+			<p><strong>2. Initial (\(j = 0\)) &amp; Boundary (\(i = 0, 5\)) Grid Values:</strong> Dividing \([0, 2]\) by \(\Delta x = 0.4\) gives nodes \(x_i = 0.4i\) for \(i = 0, 1, 2, 3, 4, 5\):</p>
+			<ul>
+				<li><strong>Initial nodes at \(t_0 = 0\):</strong>
+				\[
+					\begin{aligned}
+					U_{0,0} &= 0(0 - 1) = 0, &
+					U_{1,0} &= 0.4(0.4 - 1) = -0.24, \\
+					U_{2,0} &= 0.8(0.8 - 1) = -0.16, &
+					U_{3,0} &= 1 - 1.2 = -0.20, \\
+					U_{4,0} &= 1 - 1.6 = -0.60, &
+					U_{5,0} &= 1 - 2.0 = -1
+					\end{aligned}
+				\]
+				</li>
+				<li><strong>Boundary nodes at \(x = 0\) (\(u(0,t) = t\)) and \(x = 2\) (\(u(2,t) = t - 1\)):</strong>
+				\[
+					\begin{aligned}
+					U_{0,0} &= 0, & U_{5,0} &= -1 \\
+					U_{0,1} &= 0.2, & U_{5,1} &= 0.2 - 1 = -0.8 \\
+					U_{0,2} &= 0.4, & U_{5,2} &= 0.4 - 1 = -0.6
+					\end{aligned}
+				\]
+				</li>
+			</ul>
+
+			<p><strong>3. Coupled Equations for Interior Nodes at \(j = 0 \to j + 1 = 1\) (\(t_1 = 0.2\)):</strong> Applying \(r\,U_{i+1, 1} + U_{i, 1} - r\,U_{i-1, 1} = U_{i, 0}\) for each interior index \(i = 1, 2, 3, 4\):</p>
+			\[
+				\begin{aligned}
+				i = 1: &\quad U_{1,0} = r\,U_{2,1} + U_{1,1} - r\,U_{0,1} \implies U_{1,1} + r\,U_{2,1} = U_{1,0} + r\,U_{0,1} \\
+				i = 2: &\quad U_{2,0} = r\,U_{3,1} + U_{2,1} - r\,U_{1,1} \implies -r\,U_{1,1} + U_{2,1} + r\,U_{3,1} = U_{2,0} \\
+				i = 3: &\quad U_{3,0} = r\,U_{4,1} + U_{3,1} - r\,U_{2,1} \implies -r\,U_{2,1} + U_{3,1} + r\,U_{4,1} = U_{3,0} \\
+				i = 4: &\quad U_{4,0} = r\,U_{5,1} + U_{4,1} - r\,U_{3,1} \implies -r\,U_{3,1} + U_{4,1} = U_{4,0} - r\,U_{5,1}
+				\end{aligned}
+			\]
+
+			<p><strong>4. Tridiagonal Matrix Formulation:</strong> Writing the four equations in matrix form \(\mathbf{A}\mathbf{U}^{(1)} = \mathbf{b}\) separates the unknown interior vector from the known initial and boundary terms:</p>
+			\[
+				\begin{bmatrix}
+				1 & r & 0 & 0 \\
+				-r & 1 & r & 0 \\
+				0 & -r & 1 & r \\
+				0 & 0 & -r & 1
+				\end{bmatrix}
+				\begin{bmatrix}
+				U_{1,1} \\
+				U_{2,1} \\
+				U_{3,1} \\
+				U_{4,1}
+				\end{bmatrix}
+				=
+				\begin{bmatrix}
+				U_{1,0} + r\,U_{0,1} \\
+				U_{2,0} \\
+				U_{3,0} \\
+				U_{4,0} - r\,U_{5,1}
+				\end{bmatrix}
+			\]
+			<p>Substituting \(r = 0.5\) along with the initial and boundary values gives the numerical linear system:</p>
+			\[
+				\begin{bmatrix}
+				1 & 0.5 & 0 & 0 \\
+				-0.5 & 1 & 0.5 & 0 \\
+				0 & -0.5 & 1 & 0.5 \\
+				0 & 0 & -0.5 & 1
+				\end{bmatrix}
+				\begin{bmatrix}
+				U_{1,1} \\
+				U_{2,1} \\
+				U_{3,1} \\
+				U_{4,1}
+				\end{bmatrix}
+				=
+				\begin{bmatrix}
+				-0.24 + 0.5(0.2) \\
+				-0.16 \\
+				-0.20 \\
+				-0.60 - 0.5(-0.8)
+				\end{bmatrix}
+				=
+				\begin{bmatrix}
+				-0.14 \\
+				-0.16 \\
+				-0.20 \\
+				-0.20
+				\end{bmatrix}
+			\]
+			<p>Solving this tridiagonal system yields \(U_{1,1} \approx -0.0745\), \(U_{2,1} \approx -0.1310\), \(U_{3,1} \approx -0.1324\), and \(U_{4,1} \approx -0.2662\).</p>
+
+			<p><strong>5. Computational Mesh &amp; Coupled Implicit Stencil Plot:</strong> The diagram below shows the \(x\)–\(t\) grid (\(\Delta x = 0.4, \, \Delta t = 0.2\)) and how the implicit stencil couples all interior nodes horizontally at \(t = 0.2\) between the two boundary conditions:</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="435" height="270" viewBox="0 0 435 270" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="217" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Implicit BTCS Space-Time Mesh &amp; Coupled Stencil</text>
+
+				<!-- Vertical spatial grid lines: x = 0.4, 0.8, 1.2, 1.6, 2.0 -->
+				<line x1="125" y1="45" x2="125" y2="205" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="185" y1="45" x2="185" y2="205" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="245" y1="45" x2="245" y2="205" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="305" y1="45" x2="305" y2="205" stroke="#cbd5e1" stroke-width="1.2"/>
+				<line x1="365" y1="45" x2="365" y2="205" stroke="#64748b" stroke-width="1.4"/>
+
+				<!-- Horizontal time levels: t = 0.2, 0.4 -->
+				<line x1="65" y1="135" x2="365" y2="135" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+				<line x1="65" y1="65" x2="365" y2="65" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+				<!-- Axes -->
+				<line x1="45" y1="205" x2="392" y2="205" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="392,205 385,201 385,209" fill="#334155"/>
+				<text x="398" y="209" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="224" x2="65" y2="32" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,32 61,39 69,39" fill="#334155"/>
+				<text x="54" y="31" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+				<!-- Implicit horizontal coupling bar along j = 1 (t = 0.2) -->
+				<line x1="65" y1="135" x2="365" y2="135" stroke="#2563eb" stroke-width="2.6"/>
+
+				<!-- Vertical arrows from j = 0 to j = 1 -->
+				<line x1="125" y1="200" x2="125" y2="143" stroke="#93c5fd" stroke-width="1.8"/>
+				<polygon points="125,141 121,148 129,148" fill="#2563eb"/>
+
+				<line x1="185" y1="200" x2="185" y2="143" stroke="#93c5fd" stroke-width="1.8"/>
+				<polygon points="185,141 181,148 189,148" fill="#2563eb"/>
+
+				<line x1="245" y1="200" x2="245" y2="143" stroke="#93c5fd" stroke-width="1.8"/>
+				<polygon points="245,141 241,148 249,148" fill="#2563eb"/>
+
+				<line x1="305" y1="200" x2="305" y2="143" stroke="#93c5fd" stroke-width="1.8"/>
+				<polygon points="305,141 301,148 309,148" fill="#2563eb"/>
+
+				<!-- Initial nodes at j = 0 -->
+				<circle cx="65" cy="205" r="4" fill="#16a34a"/>
+				<circle cx="125" cy="205" r="3.6" fill="#64748b"/>
+				<circle cx="185" cy="205" r="3.6" fill="#64748b"/>
+				<circle cx="245" cy="205" r="3.6" fill="#64748b"/>
+				<circle cx="305" cy="205" r="3.6" fill="#64748b"/>
+				<circle cx="365" cy="205" r="4" fill="#16a34a"/>
+
+				<!-- Coupled unknown nodes at j = 1 -->
+				<circle cx="65" cy="135" r="4.5" fill="#16a34a"/>
+				<circle cx="125" cy="135" r="4.8" fill="#ea580c"/>
+				<circle cx="185" cy="135" r="4.8" fill="#ea580c"/>
+				<circle cx="245" cy="135" r="4.8" fill="#ea580c"/>
+				<circle cx="305" cy="135" r="4.8" fill="#ea580c"/>
+				<circle cx="365" cy="135" r="4.5" fill="#16a34a"/>
+
+				<!-- Boundary nodes at j = 2 -->
+				<circle cx="65" cy="65" r="4" fill="#16a34a"/>
+				<circle cx="365" cy="65" r="4" fill="#16a34a"/>
+
+				<!-- Node labels at j = 1 -->
+				<text x="125" y="124" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₁,₁</text>
+				<text x="185" y="124" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₂,₁</text>
+				<text x="245" y="124" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₃,₁</text>
+				<text x="305" y="124" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₄,₁</text>
+
+				<!-- Boundary value annotations -->
+				<text x="58" y="138" text-anchor="end" font-size="9" font-weight="bold" fill="#15803d">0.2</text>
+				<text x="58" y="68" text-anchor="end" font-size="9" font-weight="bold" fill="#15803d">0.4</text>
+				<text x="372" y="138" font-size="9" font-weight="bold" fill="#15803d">−0.8</text>
+				<text x="372" y="68" font-size="9" font-weight="bold" fill="#15803d">−0.6</text>
+
+				<!-- X-axis tick labels -->
+				<text x="65" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0</text>
+				<text x="125" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+				<text x="185" y="220" text-anchor="middle" font-size="9.5" fill="#334155">0.8</text>
+				<text x="245" y="220" text-anchor="middle" font-size="9.5" fill="#334155">1.2</text>
+				<text x="305" y="220" text-anchor="middle" font-size="9.5" fill="#334155">1.6</text>
+				<text x="365" y="220" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+				<!-- Legend -->
+				<rect x="115" y="34" width="215" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="122" y1="47" x2="142" y2="47" stroke="#2563eb" stroke-width="2.6"/>
+				<text x="147" y="51" font-size="9.5" fill="#1e293b">Tridiagonal coupling at j + 1 = 1</text>
+				<circle cx="132" cy="62" r="3.8" fill="#ea580c"/>
+				<text x="147" y="66" font-size="9.5" fill="#c2410c">Coupled interior unknowns (U₁,₁…U₄,₁)</text>
+				<circle cx="132" cy="77" r="3.8" fill="#16a34a"/>
+				<text x="147" y="81" font-size="9.5" fill="#15803d">Known boundary nodes (U₀,ⱼ, U₅,ⱼ)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(\Delta t = 0.2\), and the interior values \(\big[U_{1,1}, U_{2,1}, U_{3,1}, U_{4,1}\big]^T\) satisfy the tridiagonal system \(\mathbf{A}\mathbf{U}^{(1)} = \mathbf{b}\) shown above, giving \(U_{1,1} \approx -0.0745\), \(U_{2,1} \approx -0.1310\), \(U_{3,1} \approx -0.1324\), and \(U_{4,1} \approx -0.2662\).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>LAX–WENDROFF SCHEME</h3>
+
+		<p>We solve the advection equation once more:</p>
+		\[
+		\frac{\partial u}{\partial t} + a\,\frac{\partial u}{\partial x} = 0, \qquad a \in \mathbb{R} \tag{1}
+		\]
+		<p>The upwind and Lax–Friedrichs schemes are only first-order accurate in time. The <strong>Lax–Wendroff scheme</strong> gets second-order accuracy by keeping one more term of the Taylor series in time, and then replacing the time derivatives by space derivatives using the PDE itself.</p>
+
+		<h4>DERIVATION</h4>
+		<p>Expand the solution forward in time:</p>
+		\[
+		u(x_i, t_j + \Delta t) = u(x_i, t_j) + \Delta t\,\frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial t^2} + O\big((\Delta t)^3\big)
+		\]
+		<p>From the PDE, \(\dfrac{\partial u}{\partial t} = -a\,\dfrac{\partial u}{\partial x}\). Differentiating it once more in \(t\) gives</p>
+		\[
+		\frac{\partial^2 u}{\partial t^2} = -a\,\frac{\partial}{\partial x}\frac{\partial u}{\partial t} = a^2\,\frac{\partial^2 u}{\partial x^2}
+		\]
+		<p>Substituting both into the expansion:</p>
+		\[
+		u(x_i, t_j + \Delta t) = u(x_i, t_j) - a\,\Delta t\,\frac{\partial u}{\partial x} + \frac{a^2(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial x^2} + O\big((\Delta t)^3\big)
+		\]
+		<p>Now approximate the space derivatives by central differences, \(\dfrac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x}\) for \(u_x\) and \(\dfrac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}\) for \(u_{xx}\):</p>
+		\[
+		U_{i,j+1} = U_{i,j} - a\,\Delta t\,\frac{U_{i+1,j} - U_{i-1,j}}{2\,\Delta x} + \frac{a^2(\Delta t)^2}{2!}\,\frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}
+		\]
+
+		<h4>THE UPDATE FORMULA</h4>
+		<p>Let</p>
+		\[
+		r = \frac{a\,\Delta t}{\Delta x}
+		\]
+		<p>Collecting the coefficients of \(U_{i+1,j}\), \(U_{i,j}\) and \(U_{i-1,j}\):</p>
+		\[
+		\boxed{\;U_{i,j+1} = \left( -\frac{r}{2} + \frac{r^2}{2} \right) U_{i+1,j} + \left( 1 - r^2 \right) U_{i,j} + \left( \frac{r}{2} + \frac{r^2}{2} \right) U_{i-1,j}\;}
+		\]
+		<ul>
+		<li>This is an <strong>explicit</strong> scheme that uses three points at the old time level.</li>
+		<li>The \(r^2\) terms are the extra \(u_{xx}\) contribution, which acts like a small amount of diffusion.</li>
+		<li>Since the local truncation error is \(O\big((\Delta t)^2\big) + O\big((\Delta x)^2\big)\), the scheme is <strong>second-order accurate</strong> in both time and space.</li>
+		</ul>
+
+		<h4>STABILITY (VON NEUMANN ANALYSIS)</h4>
+		<p>The round-off error satisfies the same linear scheme:</p>
+		\[
+		R_{p,q+1} = \left( -\frac{r}{2} + \frac{r^2}{2} \right) R_{p+1,q} + \left( 1 - r^2 \right) R_{p,q} + \left( \frac{r}{2} + \frac{r^2}{2} \right) R_{p-1,q} \tag{2}
+		\]
+		<p>Test a single Fourier mode, with \(i = \sqrt{-1}\) and \(h = \Delta x\):</p>
+		\[
+		R_{p,q} = \lambda^{q}\, e^{i\beta p h} \tag{3}
+		\]
+		<p>Substitute (3) into (2) and divide by \(\lambda^{q} e^{i\beta p h}\):</p>
+		\[
+		\lambda = \left( -\frac{r}{2} + \frac{r^2}{2} \right) e^{i\beta h} + \left( 1 - r^2 \right) + \left( \frac{r}{2} + \frac{r^2}{2} \right) e^{-i\beta h}
+		\]
+		<p>Group the terms with \(r\), the terms with \(r^2\), and the constant:</p>
+		\[
+		\lambda = -\frac{r}{2}\left( e^{i\beta h} - e^{-i\beta h} \right) + \frac{r^2}{2}\left( e^{i\beta h} + e^{-i\beta h} \right) + \left( 1 - r^2 \right)
+		\]
+		<p>Using \(e^{i\beta h} - e^{-i\beta h} = 2i\sin(\beta h)\) and \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\):</p>
+		\[
+		\lambda = \left( 1 - r^2 + r^2\cos(\beta h) \right) - i\,r\sin(\beta h)
+		\]
+		<p>The modulus follows from the real and imaginary parts:</p>
+		\[
+		|\lambda|^2 = \left[ \left( 1 - r^2 \right) + r^2\cos(\beta h) \right]^2 + r^2\sin^2(\beta h)
+		\]
+
+		<h4>CHECKING SPECIAL MODES</h4>
+		<ul>
+		<li><strong>\(\beta h = 0\)</strong>: \(|\lambda| = 1\). The constant mode is neither damped nor amplified.</li>
+		<li><strong>\(\beta h = \pi/2\)</strong>: \(|\lambda| = \sqrt{(1 - r^2)^2 + r^2} = \sqrt{1 - r^2 + r^4}\).</li>
+		<li><strong>\(\beta h = \pi\)</strong> (the shortest wave the grid can hold): \(|\lambda| = \sqrt{(1 - 2r^2)^2} = |1 - 2r^2|\).</li>
+		</ul>
+		<p>The last mode gives the condition. We need \(-1 \le 1 - 2r^2 \le 1\), that is</p>
+		\[
+		r^2 \le 1 \quad\text{and}\quad r^2 \ge 0
+		\]
+
+		<h4>ALL MODES AT ONCE</h4>
+		<p>Use \(1 - \cos\theta = 2\sin^2\dfrac{\theta}{2}\) and \(\sin\theta = 2\sin\dfrac{\theta}{2}\cos\dfrac{\theta}{2}\). Expanding \(|\lambda|^2\) then gives</p>
+		\[
+		|\lambda|^2 = 1 - 4r^2\left( 1 - r^2 \right)\sin^4\frac{\beta h}{2}
+		\]
+		<p>Stability needs \(|\lambda| \le 1\), so \(r^2(1 - r^2) \ge 0\) for every mode, which is the same condition.</p>
+
+		<h4>CFL CONDITION</h4>
+		\[
+		\boxed{\;|r| = \left| \frac{a\,\Delta t}{\Delta x} \right| \le 1\;}
+		\]
+
+		<h4>CONCLUSION</h4>
+		<ul>
+		<li>The Lax–Wendroff scheme is <strong>conditionally stable</strong>: it is stable only when \(|r| \le 1\).</li>
+		<li>This is the same CFL condition as the upwind and Lax–Friedrichs schemes. The wave must not travel more than one grid cell per time step.</li>
+		<li>It is more accurate than those two schemes (second order, not first order), at the same cost per step.</li>
+		<li>The extra accuracy has a cost: the scheme is <strong>dispersive</strong>. Near sharp fronts it produces small oscillations, where the first-order schemes smear the front instead.</li>
+		</ul>
+
+        <h3>FINITE DIFFERENCE METHOD: LAX–WENDROFF SCHEME</h3>
+
+        <p>While first-order schemes (such as Upwind and Lax–Friedrichs) introduce strong numerical dissipation that smears sharp corners, the <strong>Lax–Wendroff scheme</strong> achieves <strong>second-order accuracy in both space and time</strong>, \(\mathcal{O}(\Delta t^2, \Delta x^2)\). It is derived by expanding \(u(x_i, t_j + \Delta t)\) in a Taylor series up to \(\mathcal{O}(\Delta t^2)\) and replacing time derivatives with spatial derivatives via the PDE \(u_t = -a u_x\) and \(u_{tt} = a^2 u_{xx}\):</p>
+        \[
+        U_{i, j+1} = U_{i, j} - a\Delta t\left(\frac{U_{i+1, j} - U_{i-1, j}}{2\Delta x}\right) + \frac{a^2 \Delta t^2}{2}\left(\frac{U_{i+1, j} - 2U_{i, j} + U_{i-1, j}}{\Delta x^2}\right)
+        \]
+        <p>Substituting the Courant number \(r = \frac{a\Delta t}{\Delta x}\) and grouping terms by grid node yields the standard explicit three-point update formula:</p>
+        \[
+        U_{i, j+1} = \left(\frac{r^2}{2} - \frac{r}{2}\right)U_{i+1, j} + (1 - r^2)U_{i, j} + \left(\frac{r^2}{2} + \frac{r}{2}\right)U_{i-1, j}
+        \]
+        <p>The scheme is conditionally stable under the CFL condition \(|r| \le 1\).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Solve the 1D linear transport equation (\(a = 1\)) on \(0 &lt; x &lt; 2\):</p>
+        \[
+            \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = 0
+        \]
+        <p>subject to the boundary conditions \(u(0,t) = t\), \(u(2,t) = t - 1\) (\(t \ge 0\)) and initial condition</p>
+        \[
+            u(x,0) = \begin{cases}
+            x(x - 1), & 0 \le x \le 1 \\
+            1 - x, & 1 \le x \le 2
+            \end{cases}
+        \]
+        <p>Using \(\Delta x = 0.4\) and Courant number \(r = 0.5\), find \(\Delta t\) and compute \(U_{1,1}\) and \(U_{2,1}\) at the first time step (\(j = 0 \to j + 1 = 1\)) using the Lax–Wendroff scheme.</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Find \(\Delta t\) from \(r = \frac{a\Delta t}{\Delta x}\), evaluate the initial grid values \(U_{i,0}\) at \(t = 0\) and boundary values at \(t_1 = 0.2\), and apply the Lax–Wendroff update formula at \(j = 0\) for \(i = 1\) and \(i = 2\).</p>
+
+            <p><strong>1. Time Step &amp; Grid Setup:</strong> With \(a = 1\), \(\Delta x = 0.4\), and \(r = 0.5\) (satisfying \(|r| \le 1\)):</p>
+            \[
+                r = \frac{a\Delta t}{\Delta x} \implies \Delta t = \frac{r\,\Delta x}{a} = \frac{(0.5)(0.4)}{1} = 0.2
+            \]
+            <p>The grid nodes on \([0, 2]\) are \(x_i = 0.4i\) (\(x_0 = 0, \, x_1 = 0.4, \, x_2 = 0.8, \, x_3 = 1.2, \, x_4 = 1.6, \, x_5 = 2.0\)).</p>
+
+            <p><strong>2. Initial (\(j = 0\)) &amp; Boundary (\(j = 1\)) Node Values:</strong></p>
+            <ul>
+                <li><strong>Boundary nodes at \(t_0 = 0\) and \(t_1 = 0.2\):</strong>
+                \[
+                    \begin{aligned}
+                    U_{0,0} &= 0, & U_{0,1} &= u(0, 0.2) = 0.2 \\
+                    U_{5,0} &= -1, & U_{5,1} &= u(2, 0.2) = 0.2 - 1 = -0.8
+                    \end{aligned}
+                \]
+                </li>
+                <li><strong>Interior initial nodes at \(t_0 = 0\):</strong>
+                \[
+                    \begin{aligned}
+                    U_{1,0} &= 0.4(0.4 - 1) = -0.24, &
+                    U_{3,0} &= 1 - 1.2 = -0.2, \\
+                    U_{2,0} &= 0.8(0.8 - 1) = -0.16, &
+                    U_{4,0} &= 1 - 1.6 = -0.6
+                    \end{aligned}
+                \]
+                </li>
+            </ul>
+
+            <p><strong>3. Lax–Wendroff Updates at \(j = 0 \to j + 1 = 1\) (\(t_1 = 0.2\)):</strong> Using</p>
+            \[
+                U_{i, j+1} = \left(\frac{r^2}{2} - \frac{r}{2}\right)U_{i+1, j} + (1 - r^2)U_{i, j} + \left(\frac{r^2}{2} + \frac{r}{2}\right)U_{i-1, j}
+            \]
+            <p>with \(r = 0.5\), the stencil weights evaluate to \(\frac{0.5^2}{2} - \frac{0.5}{2} = -0.125\), \(1 - 0.5^2 = 0.75\), and \(\frac{0.5^2}{2} + \frac{0.5}{2} = 0.375\):</p>
+            <ul>
+                <li><strong>For \(j = 0, \, i = 1\) (\(x_1 = 0.4\)):</strong>
+                \[
+                    \begin{aligned}
+                    U_{1,1} &= \left(\frac{r^2}{2} - \frac{r}{2}\right)U_{2,0} + (1 - r^2)U_{1,0} + \left(\frac{r^2}{2} + \frac{r}{2}\right)U_{0,0} \\
+                    &= \left(\frac{(0.5)^2}{2} - \frac{0.5}{2}\right)(-0.16) + \left(1 - 0.5^2\right)(-0.24) + \left(\frac{(0.5)^2}{2} + \frac{0.5}{2}\right)(0) \\
+                    &= (-0.125)(-0.16) + (0.75)(-0.24) + (0.375)(0) \\
+                    &= 0.02 - 0.18 + 0 = -0.16
+                    \end{aligned}
+                \]
+                </li>
+                <li><strong>For \(j = 0, \, i = 2\) (\(x_2 = 0.8\)):</strong>
+                \[
+                    \begin{aligned}
+                    U_{2,1} &= \left(\frac{r^2}{2} - \frac{r}{2}\right)U_{3,0} + (1 - r^2)U_{2,0} + \left(\frac{r^2}{2} + \frac{r}{2}\right)U_{1,0} \\
+                    &= (-0.125)(-0.2) + (0.75)(-0.16) + (0.375)(-0.24) \\
+                    &= 0.025 - 0.120 - 0.090 = -0.185
+                    \end{aligned}
+                \]
+                </li>
+                <li><strong>Remaining interior nodes (\(i = 3, 4\)):</strong> \(U_{3,1} = (-0.125)(-0.6) + (0.75)(-0.2) + (0.375)(-0.16) = -0.135\) and \(U_{4,1} = (-0.125)(-1) + (0.75)(-0.6) + (0.375)(-0.2) = -0.400\).</li>
+            </ul>
+
+            <p><strong>4. Stencil &amp; Solution Profile Plots:</strong> The top plot illustrates the full three-point Lax–Wendroff stencil \((i-1, 0), (i, 0), (i+1, 0) \to (i, 1)\) on the \(x\)–\(t\) mesh. The bottom plot compares the initial profile \(U_{i,0}\) (\(t = 0\)) with the second-order Lax–Wendroff profile \(U_{i,1}\) (\(t = 0.2\)):</p>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 14px 0;">
+                <!-- Plot 1: Lax-Wendroff 3-Point Stencil -->
+                <svg width="420" height="255" viewBox="0 0 420 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Lax–Wendroff 3-Point Stencil (Δx = 0.4, Δt = 0.2)</text>
+
+                <!-- Vertical spatial grid lines: x = 0.4, 0.8, 1.2, 1.6, 2.0 -->
+                <line x1="125" y1="45" x2="125" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+                <line x1="185" y1="45" x2="185" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+                <line x1="245" y1="45" x2="245" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+                <line x1="305" y1="45" x2="305" y2="200" stroke="#cbd5e1" stroke-width="1.2"/>
+                <line x1="365" y1="45" x2="365" y2="200" stroke="#64748b" stroke-width="1.4"/>
+
+                <!-- Horizontal time levels: t = 0.2, 0.4 -->
+                <line x1="65" y1="130" x2="365" y2="130" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+                <line x1="65" y1="60" x2="365" y2="60" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+                <!-- Axes -->
+                <line x1="45" y1="200" x2="388" y2="200" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="388,200 381,196 381,204" fill="#334155"/>
+                <text x="394" y="204" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="65" y1="220" x2="65" y2="34" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="65,34 61,41 69,41" fill="#334155"/>
+                <text x="54" y="33" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+                <!-- Physical characteristic line (dx/dt = 1 => 30px per dt = 0.2) -->
+                <line x1="95" y1="200" x2="125" y2="130" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="4,3"/>
+
+                <!-- Lax-Wendroff Full 3-Point Stencil Arrows to (1,1) -->
+                <line x1="65" y1="200" x2="119" y2="137" stroke="#2563eb" stroke-width="2"/>
+                <polygon points="121,135 114,138 119,143" fill="#2563eb"/>
+
+                <line x1="125" y1="200" x2="125" y2="139" stroke="#2563eb" stroke-width="2"/>
+                <polygon points="125,137 121,144 129,144" fill="#2563eb"/>
+
+                <line x1="185" y1="200" x2="131" y2="137" stroke="#2563eb" stroke-width="2"/>
+                <polygon points="129,135 131,143 136,138" fill="#2563eb"/>
+
+                <!-- Grid nodes at j = 0 -->
+                <circle cx="65" cy="200" r="4.2" fill="#2563eb"/>
+                <circle cx="125" cy="200" r="4.2" fill="#2563eb"/>
+                <circle cx="185" cy="200" r="4.2" fill="#2563eb"/>
+                <circle cx="245" cy="200" r="3.4" fill="#64748b"/>
+                <circle cx="305" cy="200" r="3.4" fill="#64748b"/>
+                <circle cx="365" cy="200" r="3.4" fill="#64748b"/>
+
+                <!-- Grid nodes at j = 1 -->
+                <circle cx="65" cy="130" r="4" fill="#16a34a"/>
+                <circle cx="125" cy="130" r="4.8" fill="#ea580c"/>
+                <circle cx="185" cy="130" r="4" fill="#ea580c"/>
+                <circle cx="245" cy="130" r="3.4" fill="#64748b"/>
+                <circle cx="305" cy="130" r="3.4" fill="#64748b"/>
+                <circle cx="365" cy="130" r="4" fill="#16a34a"/>
+
+                <!-- Node labels -->
+                <text x="65" y="191" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e3a8a">(0,0)</text>
+                <text x="125" y="121" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">(1,1)</text>
+                <text x="185" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">(2,1)</text>
+                <text x="59" y="133" text-anchor="end" font-size="8.5" font-weight="bold" fill="#15803d">(0,1)</text>
+
+                <!-- X-axis tick labels -->
+                <text x="65" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0</text>
+                <text x="125" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+                <text x="185" y="216" text-anchor="middle" font-size="9.5" fill="#334155">0.8</text>
+                <text x="245" y="216" text-anchor="middle" font-size="9.5" fill="#334155">1.2</text>
+                <text x="305" y="216" text-anchor="middle" font-size="9.5" fill="#334155">1.6</text>
+                <text x="365" y="216" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+                <!-- Legend -->
+                <rect x="200" y="38" width="160" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="207" y1="51" x2="227" y2="51" stroke="#2563eb" stroke-width="2"/>
+                <text x="232" y="55" font-size="9.5" fill="#1e293b">3-point stencil (i−1, i, i+1)</text>
+                <line x1="207" y1="66" x2="227" y2="66" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="4,2"/>
+                <text x="232" y="70" font-size="9.5" fill="#14532d">Characteristic (r = 0.5)</text>
+                <circle cx="217" cy="81" r="3.5" fill="#ea580c"/>
+                <text x="232" y="85" font-size="9.5" fill="#c2410c">Target nodes (1,1), (2,1)</text>
+                </svg>
+
+                <!-- Plot 2: Solution Profiles at j = 0 and j = 1 -->
+                <svg width="420" height="275" viewBox="0 0 420 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Grid Profiles: Uᵢ,₀ (t = 0) vs. Uᵢ,₁ (t = 0.2)</text>
+
+                <!-- Axes -->
+                <line x1="45" y1="85" x2="388" y2="85" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="388,85 381,81 381,89" fill="#334155"/>
+                <text x="394" y="89" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="65" y1="252" x2="65" y2="34" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="65,34 61,41 69,41" fill="#334155"/>
+                <text x="54" y="33" font-size="12" font-style="italic" fill="#1e293b">U</text>
+
+                <!-- Y-axis ticks -->
+                <line x1="61" y1="55" x2="69" y2="55" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="58" text-anchor="end" font-size="9.5" fill="#334155">0.2</text>
+
+                <line x1="61" y1="115" x2="69" y2="115" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="118" text-anchor="end" font-size="9.5" fill="#334155">−0.2</text>
+
+                <line x1="61" y1="145" x2="69" y2="145" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="148" text-anchor="end" font-size="9.5" fill="#334155">−0.4</text>
+
+                <line x1="61" y1="175" x2="69" y2="175" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="178" text-anchor="end" font-size="9.5" fill="#334155">−0.6</text>
+
+                <line x1="61" y1="205" x2="69" y2="205" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="208" text-anchor="end" font-size="9.5" fill="#334155">−0.8</text>
+
+                <line x1="61" y1="235" x2="69" y2="235" stroke="#334155" stroke-width="1.1"/>
+                <text x="56" y="238" text-anchor="end" font-size="9.5" fill="#334155">−1.0</text>
+
+                <!-- X-axis ticks -->
+                <line x1="125" y1="81" x2="125" y2="89" stroke="#334155" stroke-width="1.1"/>
+                <text x="125" y="77" text-anchor="middle" font-size="9.5" fill="#334155">0.4</text>
+
+                <line x1="185" y1="81" x2="185" y2="89" stroke="#334155" stroke-width="1.1"/>
+                <text x="185" y="77" text-anchor="middle" font-size="9.5" fill="#334155">0.8</text>
+
+                <line x1="245" y1="81" x2="245" y2="89" stroke="#334155" stroke-width="1.1"/>
+                <text x="245" y="77" text-anchor="middle" font-size="9.5" fill="#334155">1.2</text>
+
+                <line x1="305" y1="81" x2="305" y2="89" stroke="#334155" stroke-width="1.1"/>
+                <text x="305" y="77" text-anchor="middle" font-size="9.5" fill="#334155">1.6</text>
+
+                <line x1="365" y1="81" x2="365" y2="89" stroke="#334155" stroke-width="1.1"/>
+                <text x="365" y="77" text-anchor="middle" font-size="9.5" fill="#334155">2.0</text>
+
+                <!-- j = 0 curve (dashed slate) -->
+                <polyline points="65,85 125,121 185,109 245,115 305,175 365,235"
+                            fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
+                <circle cx="65" cy="85" r="3" fill="#64748b"/>
+                <circle cx="125" cy="121" r="3" fill="#64748b"/>
+                <circle cx="185" cy="109" r="3" fill="#64748b"/>
+                <circle cx="245" cy="115" r="3" fill="#64748b"/>
+                <circle cx="305" cy="175" r="3" fill="#64748b"/>
+                <circle cx="365" cy="235" r="3" fill="#64748b"/>
+
+                <!-- j = 1 curve (solid blue, Lax-Wendroff) -->
+                <polyline points="65,55 125,109 185,112.75 245,105.25 305,145 365,205"
+                            fill="none" stroke="#2563eb" stroke-width="2.4"/>
+                <circle cx="65" cy="55" r="3.6" fill="#16a34a"/>
+                <circle cx="125" cy="109" r="3.8" fill="#ea580c"/>
+                <circle cx="185" cy="112.75" r="3.8" fill="#ea580c"/>
+                <circle cx="245" cy="105.25" r="3.2" fill="#2563eb"/>
+                <circle cx="305" cy="145" r="3.2" fill="#2563eb"/>
+                <circle cx="365" cy="205" r="3.6" fill="#16a34a"/>
+
+                <!-- Callouts for computed points -->
+                <text x="120" y="99" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₁,₁=−0.16</text>
+                <text x="190" y="128" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">U₂,₁=−0.185</text>
+
+                <!-- Legend -->
+                <rect x="76" y="196" width="176" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="83" y1="210" x2="103" y2="210" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
+                <text x="108" y="214" font-size="10" fill="#334155">j = 0 (t = 0, initial)</text>
+                <line x1="83" y1="227" x2="103" y2="227" stroke="#2563eb" stroke-width="2.4"/>
+                <text x="108" y="231" font-size="10" fill="#1e293b">j = 1 (t = 0.2, Lax–Wendroff)</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(\Delta t = 0.2\). At \(j = 1\) (\(t = 0.2\)), \(U_{1,1} = -0.16\) and \(U_{2,1} = -0.185\).</p>
+            </div>
+        </details>
+        </div>
+
+        <hr>
+    </div>
+</body>

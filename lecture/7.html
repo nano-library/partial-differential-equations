@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Separation of Variables: Wave Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="6.html" rel="prev">\(\leftarrow\) Fourier Series</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="8.html" rel="next">CTCS Scheme for the 1D Wave Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Separation of Variables: Wave Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        
+        <h3>COMPLEX FOURIER SERIES &amp; SEPARATION OF VARIABLES (1D WAVE EQUATION)</h3>
+
+        <h4>COMPLEX FORM OF FOURIER SERIES</h4>
+        <p>Using Euler's identities \(\cos\theta = \frac{1}{2}(e^{i\theta} + e^{-i\theta})\) and \(\sin\theta = \frac{1}{2i}(e^{i\theta} - e^{-i\theta})\), the real trigonometric Fourier series of a \(2l\)-periodic function \(f(x)\) on \((-l, l)\) combines into a two-sided complex exponential series:</p>
+        \[
+        f(x) = \sum_{n = -\infty}^{\infty} C_n e^{\frac{i n\pi x}{l}}, \qquad x \in (-l, l)
+        \]
+        <p>where the complex Fourier coefficients \(C_n\) are obtained by projecting \(f(x)\) onto the orthogonal basis \(\left\{e^{\frac{i n\pi x}{l}}\right\}_{n \in \mathbb{Z}}\):</p>
+        \[
+        C_n = \frac{1}{2l}\int_{-l}^{l} f(x) e^{-\frac{i n\pi x}{l}}\,dx \quad (n = 0, \pm 1, \pm 2, \dots)
+        \]
+
+        <h4>SEPARATION OF VARIABLES FOR THE FINITE VIBRATING STRING</h4>
+        <p>For a string of finite length \(L\) fixed at both ends (\(u(0,t) = 0\) and \(u(L,t) = 0\)), seeking non-trivial separable solutions \(u(x,t) = X(x)T(t) \neq 0\) splits the 1D wave PDE \(\partial_{tt} u = c^2 \partial_{xx} u\) into a spatial Sturm–Liouville eigenvalue problem and a temporal harmonic oscillator equation, whose normal modes are superposed via a half-range Fourier sine series.</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Using the method of separation of variables, solve the one-dimensional wave equation for a plucked string of length \(L = 2\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}, \qquad 0 &lt; x &lt; 2, \quad t &gt; 0
+        \]
+        <p>subject to the homogeneous Dirichlet boundary conditions and initial conditions</p>
+        \[
+            u(0,t) = 0, \qquad u(2,t) = 0 \quad (\forall t &gt; 0)
+        \]
+        \[
+            u(x,0) = \begin{cases}
+            x, & 0 \le x \le 1 \\[4pt]
+            2 - x, & 1 \le x \le 2
+            \end{cases},
+            \qquad
+            \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = 0 \quad (0 &lt; x &lt; 2)
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Substitute \(u(x,t) = X(x)T(t)\) to separate the PDE into two ODEs, test \(\lambda = 0\), \(\lambda &gt; 0\), and \(\lambda &lt; 0\) to identify the negative eigenvalues \(\lambda_n = -\left(\frac{n\pi}{2}\right)^2\) and sine eigenfunctions, eliminate the \(\sin\left(\frac{n\pi c t}{2}\right)\) terms using \(u_t(x,0) = 0\), and expand the triangular initial profile \(u(x,0)\) into a half-range Fourier sine series on \((0, 2)\).</p>
+
+            <p><strong>1. Separation of Variables &amp; Boundary Conditions:</strong> Assume a non-trivial product solution \(u(x,t) = X(x)T(t) \neq 0\). Applying the fixed-end boundary conditions gives:</p>
+            \[
+                u(0,t) = X(0)T(t) = 0 \implies X(0) = 0, \qquad u(2,t) = X(2)T(t) = 0 \implies X(2) = 0
+            \]
+            <p>Substituting \(\frac{\partial^2 u}{\partial t^2} = X(x)\frac{d^2 T}{dt^2}\) and \(\frac{\partial^2 u}{\partial x^2} = \frac{d^2 X}{dx^2}T(t)\) into the wave equation and dividing by \(c^2 X(x)T(t)\) gives:</p>
+            \[
+                \frac{1}{X(x)}\frac{d^2 X}{dx^2} = \frac{1}{c^2 T(t)}\frac{d^2 T}{dt^2} = \lambda \quad (\text{constant})
+            \]
+            <p>which yields the two decoupled ordinary differential equations:</p>
+            \[
+                \frac{d^2 X}{dx^2} = \lambda X(x), \qquad \frac{d^2 T}{dt^2} = \lambda c^2 T(t)
+            \]
+
+            <p><strong>2. Spatial Eigenvalue Analysis (\(X(0) = 0, \, X(2) = 0\)):</strong></p>
+            <ul>
+                <li><strong>Case 1 (\(\lambda = 0\)):</strong> \(X''(x) = 0 \implies X(x) = C_1 + C_2 x\). Using \(X(0) = 0 \implies C_1 = 0\) and \(X(2) = 0 \implies 2C_2 = 0 \implies C_2 = 0\), yielding only the trivial solution \(X(x) = 0\).</li>
+                <li><strong>Case 2 (\(\lambda &gt; 0\), set \(\lambda = p^2\) with \(p \neq 0\)):</strong> \(X''(x) - p^2 X(x) = 0 \implies X(x) = C_1 e^{px} + C_2 e^{-px}\). Enforcing \(X(0) = 0\) and \(X(2) = 0\) gives
+                \[
+                    \begin{bmatrix} 1 &amp; 1 \\ e^{2p} &amp; e^{-2p} \end{bmatrix} \begin{bmatrix} C_1 \\ C_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}
+                \]
+                Since \(\det = e^{-2p} - e^{2p} \neq 0\) for \(p \neq 0\), \(C_1 = C_2 = 0 \implies X(x) = 0\) (trivial).</li>
+                <li><strong>Case 3 (\(\lambda &lt; 0\), set \(\lambda = -p^2\) with \(p &gt; 0\)):</strong> \(X''(x) + p^2 X(x) = 0 \implies X(x) = C_1 \cos(px) + C_2 \sin(px)\). Applying \(X(0) = 0 \implies C_1 = 0\), leaving \(X(x) = C_2 \sin(px)\). Applying \(X(2) = 0 \implies C_2 \sin(2p) = 0\). For non-trivial solutions (\(C_2 \neq 0\)), \(\sin(2p) = 0 \implies 2p = n\pi\):
+                \[
+                    p_n = \frac{n\pi}{2}, \qquad \lambda_n = -\frac{n^2 \pi^2}{4}, \qquad X_n(x) = C_2 \sin\left(\frac{n\pi x}{2}\right) \quad (n = 1, 2, 3, \dots)
+                \]
+                </li>
+            </ul>
+
+            <p><strong>3. Temporal Solution &amp; Zero Initial Velocity Condition:</strong> Substituting \(\lambda_n = -\frac{n^2 \pi^2}{4}\) into \(\frac{d^2 T}{dt^2} = \lambda c^2 T(t)\) gives characteristic roots \(m = \pm i\frac{n\pi c}{2}\), so:</p>
+            \[
+                T_n(t) = C_3 \cos\left(\frac{n\pi c t}{2}\right) + C_4 \sin\left(\frac{n\pi c t}{2}\right)
+            \]
+            <p>Enforcing \(\left.\frac{\partial u}{\partial t}\right|_{(x,0)} = X(x)\left.\frac{dT}{dt}\right|_{t=0} = 0\) requires \(\left.\frac{dT_n}{dt}\right|_{t=0} = 0\):</p>
+            \[
+                \left.\frac{dT_n}{dt}\right|_{t=0} = \left[-C_3\frac{n\pi c}{2}\sin\left(\frac{n\pi c t}{2}\right) + C_4\frac{n\pi c}{2}\cos\left(\frac{n\pi c t}{2}\right)\right]_{t=0} = C_4\frac{n\pi c}{2} = 0 \implies C_4 = 0
+            \]
+            <p>Setting \(B_n = C_2 C_3\) and superposing all normal modes gives:</p>
+            \[
+                u(x,t) = \sum_{n=1}^{\infty} B_n \sin\left(\frac{n\pi x}{2}\right)\cos\left(\frac{n\pi c t}{2}\right)
+            \]
+
+            <p><strong>4. Half-Range Fourier Sine Coefficients (\(B_n\)):</strong> At \(t = 0\), \(u(x,0) = f(x) = \sum_{n=1}^{\infty} B_n \sin\left(\frac{n\pi x}{2}\right)\) on \((0, 2)\) with \(l = 2\). Extending \(f(x)\) oddly onto \((-2, 2)\) gives:</p>
+            \[
+                \begin{aligned}
+                B_n &= \frac{1}{2}\int_{-2}^{2} \phi(x)\sin\left(\frac{n\pi x}{2}\right) dx = \frac{2}{2}\int_{0}^{2} f(x)\sin\left(\frac{n\pi x}{2}\right) dx \\[6pt]
+                &= \int_{0}^{1} x\sin\left(\frac{n\pi x}{2}\right) dx + \int_{1}^{2} (2 - x)\sin\left(\frac{n\pi x}{2}\right) dx \\[6pt]
+                &= \left[-x\frac{\cos\left(\frac{n\pi x}{2}\right)}{\left(\frac{n\pi}{2}\right)} + \frac{\sin\left(\frac{n\pi x}{2}\right)}{\left(\frac{n\pi}{2}\right)^2}\right]_{0}^{1} + \left[-(2 - x)\frac{\cos\left(\frac{n\pi x}{2}\right)}{\left(\frac{n\pi}{2}\right)} - \frac{\sin\left(\frac{n\pi x}{2}\right)}{\left(\frac{n\pi}{2}\right)^2}\right]_{1}^{2} \\[6pt]
+                &= \left[-\frac{2}{n\pi}\cos\left(\frac{n\pi}{2}\right) + \frac{4}{n^2\pi^2}\sin\left(\frac{n\pi}{2}\right)\right] + \left[\frac{2}{n\pi}\cos\left(\frac{n\pi}{2}\right) + \frac{4}{n^2\pi^2}\sin\left(\frac{n\pi}{2}\right)\right] \\[6pt]
+                &= \frac{8}{n^2 \pi^2}\sin\left(\frac{n\pi}{2}\right) \quad (n \ge 1)
+                \end{aligned}
+            \]
+
+            <p><strong>5. Plucked String Profile &amp; Odd Extension Plot:</strong> The plot below illustrates the initial triangular string displacement \(u(x,0)\) on \([0, 2]\) (solid blue), its odd periodic extension \(\phi(x)\) across \([-2, 2]\) (dashed orange), and the fundamental \(n = 1\) normal mode \(\frac{8}{\pi^2}\sin\left(\frac{\pi x}{2}\right)\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Plucked String u(x, 0) on [0, 2] &amp; Odd Extension on [−2, 2]</text>
+
+                <!-- Shaded physical string interval [0, 2] -->
+                <rect x="220" y="70" width="150" height="136" fill="#eff6ff" opacity="0.85"/>
+
+                <!-- Axes -->
+                <line x1="36" y1="138" x2="404" y2="138" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="404,138 397,134 397,142" fill="#334155"/>
+                <text x="411" y="142" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="220" y1="234" x2="220" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="220,34 216,41 224,41" fill="#334155"/>
+                <text x="208" y="33" font-size="12" font-style="italic" fill="#1e293b">u</text>
+
+                <!-- Odd periodic extension on [-2, 0] (dashed orange) -->
+                <polyline points="70,138 145,198 220,138" fill="none" stroke="#ea580c" stroke-width="2.1" stroke-dasharray="5,3"/>
+
+                <!-- Fundamental n=1 spatial mode (8/pi^2) sin(pi x / 2) on [0, 2] (dashed green) -->
+                <path d="M 220,138 Q 295,40.7 370,138" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+                <!-- Physical triangular string u(x,0) on [0, 2] (solid blue) -->
+                <polyline points="220,138 295,78 370,138" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Fixed boundary nodes at x = 0 and x = 2, and apex at (1, 1) -->
+                <circle cx="220" cy="138" r="4" fill="#1e293b"/>
+                <circle cx="295" cy="78" r="4" fill="#2563eb"/>
+                <circle cx="370" cy="138" r="4" fill="#1e293b"/>
+
+                <!-- Branch labels -->
+                <text x="262" y="100" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8">y = x</text>
+                <text x="330" y="100" text-anchor="start" font-size="9.5" font-weight="bold" fill="#1d4ed8">y = 2 − x</text>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="216" y1="78" x2="224" y2="78" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="81" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+
+                <line x1="216" y1="198" x2="224" y2="198" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="201" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">−1</text>
+
+                <!-- X-axis tick labels -->
+                <text x="70" y="152" text-anchor="middle" font-size="9.5" fill="#334155">−2</text>
+                <text x="145" y="152" text-anchor="middle" font-size="9.5" fill="#334155">−1</text>
+                <text x="295" y="152" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">1</text>
+                <text x="370" y="152" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b">2</text>
+
+                <!-- Legend -->
+                <rect x="36" y="32" width="166" height="58" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="43" y1="45" x2="63" y2="45" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="68" y="49" font-size="9.5" fill="#1e293b">Initial u(x, 0) on [0, 2]</text>
+                <line x1="43" y1="62" x2="63" y2="62" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,2"/>
+                <text x="68" y="66" font-size="9.5" fill="#15803d">Fundamental n = 1 mode</text>
+                <line x1="43" y1="79" x2="63" y2="79" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="68" y="83" font-size="9.5" fill="#c2410c">Odd extension on [−2, 0]</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = \displaystyle\sum_{n=1}^{\infty} \dfrac{8}{n^2 \pi^2}\sin\left(\dfrac{n\pi}{2}\right)\sin\left(\dfrac{n\pi x}{2}\right)\cos\left(\dfrac{n\pi c t}{2}\right) = \dfrac{8}{\pi^2}\displaystyle\sum_{k=1}^{\infty} \dfrac{(-1)^{k-1}}{(2k - 1)^2}\sin\left(\dfrac{(2k - 1)\pi x}{2}\right)\cos\left(\dfrac{(2k - 1)\pi c t}{2}\right)\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>SEPARATION OF VARIABLES: FUNDAMENTAL MODE OF A VIBRATING STRING</h3>
+
+        <p>When a taut string of unit length (\(L = 1\)) with unit wave speed (\(c = 1\)) is fixed at both ends (\(u(0,t) = 0\) and \(u(1,t) = 0\)) and released from rest (\(u_t(x,0) = 0\)) with an initial displacement that already matches a single spatial eigenfunction \(u(x,0) = \sin(m\pi x)\), the infinite Fourier sine series collapses to a single standing-wave normal mode:</p>
+        \[
+        u(x,t) = \sin(m\pi x)\cos(m\pi t)
+        \]
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Using the method of separation of variables, solve the one-dimensional wave equation on \(0 &lt; x &lt; 1, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} = \frac{\partial^2 u}{\partial x^2}
+        \]
+        <p>subject to the fixed-end boundary conditions and initial conditions</p>
+        \[
+            u(0,t) = 0, \qquad u(1,t) = 0 \quad (\forall t &gt; 0)
+        \]
+        \[
+            u(x,0) = \sin(\pi x), \qquad \left.\frac{\partial u}{\partial t}\right|_{t=0} = 0 \quad (0 \le x \le 1)
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Assume a non-trivial separable product \(u(x,t) = X(x)T(t) \neq 0\), separate variables into spatial and temporal ODEs with separation constant \(\lambda\), analyze the three sign cases \(\lambda = 0\), \(\lambda &gt; 0\), and \(\lambda &lt; 0\) to obtain the eigenvalues \(\lambda_n = -n^2\pi^2\), eliminate the temporal sine term using \(u_t(x,0) = 0\), and apply orthogonality to match \(u(x,0) = \sin(\pi x)\).</p>
+
+            <p><strong>1. Variable Separation &amp; Boundary Conditions:</strong> Let \(u(x,t) = X(x)T(t) \neq 0\). Applying the homogeneous Dirichlet boundary conditions gives:</p>
+            \[
+                u(0,t) = X(0)T(t) = 0 \implies X(0) = 0, \qquad u(1,t) = X(1)T(t) = 0 \implies X(1) = 0
+            \]
+            <p>Substituting \(\frac{\partial^2 u}{\partial t^2} = X(x)\frac{d^2 T}{dt^2}\) and \(\frac{\partial^2 u}{\partial x^2} = \frac{d^2 X}{dx^2}T(t)\) into the PDE and dividing by \(X(x)T(t)\) yields:</p>
+            \[
+                \frac{1}{X(x)}\frac{d^2 X}{dx^2} = \frac{1}{T(t)}\frac{d^2 T}{dt^2} = \lambda \quad (\text{independent of } x \text{ and } t)
+            \]
+            <p>which decouples into two second-order ordinary differential equations:</p>
+            \[
+                \frac{d^2 X}{dx^2} - \lambda X(x) = 0, \qquad \frac{d^2 T}{dt^2} - \lambda T(t) = 0
+            \]
+
+            <p><strong>2. Spatial Eigenvalue Cases (\(X(0) = 0, \, X(1) = 0\)):</strong></p>
+            <ul>
+                <li><strong>Case 1 (\(\lambda = 0\)):</strong> \(\frac{d^2 X}{dx^2} = 0 \implies X(x) = C_1 + C_2 x\). Enforcing \(X(0) = 0 \implies C_1 = 0\) and \(X(1) = 0 \implies C_1 + C_2 = 0 \implies C_2 = 0\), giving only the trivial solution \(X(x) = 0\).</li>
+                <li><strong>Case 2 (\(\lambda &gt; 0\), set \(\lambda = p^2\) with \(p \neq 0\)):</strong> \(\frac{d^2 X}{dx^2} - p^2 X(x) = 0\) has auxiliary roots \(m = \pm p\), so \(X(x) = C_1 e^{px} + C_2 e^{-px}\). Applying \(X(0) = 0\) and \(X(1) = 0\) gives
+                \[
+                    \begin{bmatrix} 1 &amp; 1 \\ e^{p} &amp; e^{-p} \end{bmatrix} \begin{bmatrix} C_1 \\ C_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}
+                \]
+                Since \(\det = e^{-p} - e^{p} \neq 0\) for \(p \neq 0\), \(C_1 = C_2 = 0 \implies X(x) = 0\) (trivial).</li>
+                <li><strong>Case 3 (\(\lambda &lt; 0\), set \(\lambda = -p^2\) with \(p &gt; 0\)):</strong> \(\frac{d^2 X}{dx^2} + p^2 X(x) = 0\) has auxiliary roots \(m = \pm pi\), giving \(X(x) = C_1 \cos(px) + C_2 \sin(px)\). Applying \(X(0) = 0 \implies C_1 = 0\), leaving \(X(x) = C_2 \sin(px)\). Enforcing \(X(1) = C_2 \sin(p) = 0\) for \(C_2 \neq 0\) requires \(\sin(p) = 0 \implies p = n\pi\):
+                \[
+                    \lambda_n = -p^2 = -n^2\pi^2, \qquad X_n(x) = C_2 \sin(n\pi x) \quad (n = 1, 2, 3, \dots)
+                \]
+                </li>
+            </ul>
+
+            <p><strong>3. Temporal Solution &amp; Zero Initial Velocity:</strong> Substituting \(\lambda_n = -n^2\pi^2\) into \(\frac{d^2 T}{dt^2} - \lambda T(t) = 0\) gives:</p>
+            \[
+                \frac{d^2 T}{dt^2} + n^2\pi^2 T(t) = 0 \implies m^2 + n^2\pi^2 = 0 \implies m = \pm n\pi i
+            \]
+            \[
+                T_n(t) = C_3 \cos(n\pi t) + C_4 \sin(n\pi t)
+            \]
+            <p>Applying \(\left.\frac{\partial u}{\partial t}\right|_{t=0} = X(x)\left.\frac{dT}{dt}\right|_{t=0} = 0\) requires \(\left.\frac{dT_n}{dt}\right|_{t=0} = 0\):</p>
+            \[
+                \left.\frac{dT_n}{dt}\right|_{t=0} = \Big[-C_3 n\pi \sin(n\pi t) + C_4 n\pi \cos(n\pi t)\Big]_{t=0} = C_4 n\pi = 0 \implies C_4 = 0
+            \]
+            <p>Thus \(T_n(t) = C_3 \cos(n\pi t)\). Setting \(B_n = C_2 C_3\) and superposing all modes gives:</p>
+            \[
+                u(x,t) = \sum_{n=1}^{\infty} B_n \sin(n\pi x)\cos(n\pi t)
+            \]
+
+            <p><strong>4. Initial Displacement Matching via Orthogonality:</strong> Setting \(t = 0\) gives \(\sum_{n=1}^{\infty} B_n \sin(n\pi x) = \sin(\pi x)\). Computing the half-range Fourier sine coefficients on \((0, 1)\) (\(l = 1\)):</p>
+            \[
+                B_n = 2\int_{0}^{1} \sin(\pi x)\sin(n\pi x)\,dx = \int_{0}^{1} \big[\cos((1 - n)\pi x) - \cos((1 + n)\pi x)\big]\,dx
+            \]
+            <ul>
+                <li>For \(n \neq 1\): \(B_n = \left[\dfrac{\sin((1 - n)\pi x)}{(1 - n)\pi} - \dfrac{\sin((1 + n)\pi x)}{(1 + n)\pi}\right]_{0}^{1} = 0\).</li>
+                <li>For \(n = 1\): \(B_1 = 2\displaystyle\int_{0}^{1} \sin^2(\pi x)\,dx = 2\int_{0}^{1} \frac{1 - \cos(2\pi x)}{2}\,dx = \left[x - \frac{\sin(2\pi x)}{2\pi}\right]_{0}^{1} = 1\).</li>
+            </ul>
+
+            <p><strong>5. Standing-Wave Evolution Plot:</strong> The plot below shows the fundamental \(n = 1\) standing wave \(u(x,t) = \sin(\pi x)\cos(\pi t)\) across \(x \in [0, 1]\) at four time snapshots (\(t = 0, \frac{1}{4}, \frac{1}{2}, 1\)), illustrating fixed boundary nodes at \(x = 0, 1\) and harmonic oscillation at the central antinode \(x = \frac{1}{2}\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Fundamental Standing Wave u(x, t) = sin(πx) cos(πt)</text>
+
+                <!-- Vertical antinode guide line at x = 1/2 -->
+                <line x1="220" y1="56" x2="220" y2="224" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+                <!-- Axes -->
+                <line x1="36" y1="140" x2="404" y2="140" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="404,140 397,136 397,144" fill="#334155"/>
+                <text x="411" y="144" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="70" y1="234" x2="70" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="70,34 66,41 74,41" fill="#334155"/>
+                <text x="58" y="33" font-size="12" font-style="italic" fill="#1e293b">u</text>
+
+                <!-- t = 0 snapshot: u = +sin(pi x) (solid blue) -->
+                <path d="M 70,140 C 180,40 260,40 370,140" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+                <text x="220" y="55" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">t = 0 (u = sin πx)</text>
+
+                <!-- t = 1/4 snapshot: u = (1/sqrt(2)) sin(pi x) (dashed green) -->
+                <path d="M 70,140 C 180,69.3 260,69.3 370,140" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,3"/>
+                <text x="296" y="84" text-anchor="start" font-size="9" font-weight="bold" fill="#15803d">t = 1/4</text>
+
+                <!-- t = 1/2 snapshot: u = 0 equilibrium (highlighted slate) -->
+                <line x1="70" y1="140" x2="370" y2="140" stroke="#64748b" stroke-width="2.2"/>
+                <text x="296" y="133" text-anchor="start" font-size="9" font-weight="bold" fill="#475569">t = 1/2 (u = 0)</text>
+
+                <!-- t = 1 snapshot: u = -sin(pi x) (dashed orange) -->
+                <path d="M 70,140 C 180,240 260,240 370,140" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <text x="220" y="230" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">t = 1 (u = −sin πx)</text>
+
+                <!-- Fixed boundary nodes at x = 0 and x = 1 -->
+                <circle cx="70" cy="140" r="4.4" fill="#1e293b"/>
+                <circle cx="370" cy="140" r="4.4" fill="#1e293b"/>
+
+                <!-- Antinode extrema dots -->
+                <circle cx="220" cy="65" r="3.8" fill="#2563eb"/>
+                <circle cx="220" cy="215" r="3.8" fill="#ea580c"/>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="66" y1="65" x2="74" y2="65" stroke="#334155" stroke-width="1.1"/>
+                <text x="62" y="69" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+
+                <line x1="66" y1="215" x2="74" y2="215" stroke="#334155" stroke-width="1.1"/>
+                <text x="62" y="219" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">−1</text>
+
+                <!-- X-axis tick labels -->
+                <text x="62" y="154" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1e293b">0</text>
+                <text x="220" y="154" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#475569">1/2</text>
+                <text x="370" y="154" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b">1</text>
+
+                <!-- Legend -->
+                <rect x="284" y="30" width="144" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="291" y1="43" x2="311" y2="43" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="316" y="47" font-size="9.5" fill="#1e293b">Initial t = 0</text>
+                <line x1="291" y1="60" x2="311" y2="60" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,2"/>
+                <text x="316" y="64" font-size="9.5" fill="#c2410c">Half-period t = 1</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = \sin(\pi x)\cos(\pi t)\).</p>
+            </div>
+        </details>
+        </div>
+
+        <hr>
+    </div>
+</body>

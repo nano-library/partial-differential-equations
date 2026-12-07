@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>First-Order Linear PDE</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="1.html" rel="prev">\(\leftarrow\) Advection Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="3.html" rel="next">Finite Difference Schemes for Advection Equations \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>First-Order Linear PDE</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+
+		<h3>FIRST-ORDER LINEAR PDE WITH CONSTANT COEFFICIENTS</h3>
+
+		<p>We study the equation</p>
+		\[
+		a\,\frac{\partial u}{\partial x} + b\,\frac{\partial u}{\partial y} = 0, \qquad a,b \in \mathbb{R}, \quad a^2 + b^2 \neq 0
+		\]
+		<p>The condition \(a^2 + b^2 \neq 0\) means \(a\) and \(b\) are not both zero, so the equation is a genuine first-order PDE.</p>
+
+		<h4>GEOMETRIC MEANING</h4>
+		<p>The left side is a dot product:</p>
+		\[
+		(a\hat{i} + b\hat{j}) \cdot \left( \hat{i}\,\frac{\partial u}{\partial x} + \hat{j}\,\frac{\partial u}{\partial y} \right) = 0
+		\;\Rightarrow\;
+		(a, b) \cdot \left( \frac{\partial u}{\partial x}, \frac{\partial u}{\partial y} \right) = 0
+		\]
+		<p>Writing \(\nabla u = \left(\dfrac{\partial u}{\partial x}, \dfrac{\partial u}{\partial y}\right)\) and \(\hat{n} = \dfrac{\nabla u}{|\nabla u|}\), this becomes</p>
+		\[
+		(a, b) \cdot \hat{n} = 0
+		\]
+		<ul>
+		<li>The gradient \(\nabla u\) is perpendicular to the level curves of \(u\), so \(\hat{n}\) is the normal to a level curve.</li>
+		<li>The vector \((a,b)\) is perpendicular to \(\hat{n}\), so it is <strong>tangent</strong> to the level curves.</li>
+		<li>Hence \(u\) is constant along straight lines with direction \((a,b)\). These lines are the <strong>characteristics</strong>.</li>
+		</ul>
+
+		<h4>METHOD OF CHARACTERISTICS</h4>
+		<p>We change from \((x,y)\) to new coordinates \((\xi,\eta)\), chosen so that \(\xi\) runs along the characteristic direction and \(\eta\) labels each characteristic:</p>
+		\[
+		\xi = ax + by, \qquad \eta = bx - ay
+		\]
+		<p>The change of variables is valid if the Jacobian is non-zero:</p>
+		\[
+		J = \begin{vmatrix} \dfrac{\partial \xi}{\partial x} & \dfrac{\partial \xi}{\partial y} \\[2mm] \dfrac{\partial \eta}{\partial x} & \dfrac{\partial \eta}{\partial y} \end{vmatrix}
+			= \begin{vmatrix} a & b \\ b & -a \end{vmatrix} = -(a^2 + b^2) \neq 0
+		\]
+
+		<h4>CHAIN RULE</h4>
+		\[
+		\frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = a\,\frac{\partial u}{\partial \xi} + b\,\frac{\partial u}{\partial \eta}
+		\]
+		\[
+		\frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = b\,\frac{\partial u}{\partial \xi} - a\,\frac{\partial u}{\partial \eta}
+		\]
+
+		<h4>SUBSTITUTING INTO THE PDE</h4>
+		\[
+		\begin{aligned}
+			a\,\frac{\partial u}{\partial x} + b\,\frac{\partial u}{\partial y}
+			&= a\left( a\,\frac{\partial u}{\partial \xi} + b\,\frac{\partial u}{\partial \eta} \right) + b\left( b\,\frac{\partial u}{\partial \xi} - a\,\frac{\partial u}{\partial \eta} \right) \\
+			&= (a^2 + b^2)\,\frac{\partial u}{\partial \xi} = 0
+		\end{aligned}
+		\]
+		<p>The \(\partial u/\partial \eta\) terms cancel. Since \(a^2 + b^2 \neq 0\), we can divide by it:</p>
+		\[
+		\frac{\partial u}{\partial \xi} = 0
+		\]
+
+		<h4>SOLUTION</h4>
+		<p>Now \(u = u(\xi, \eta)\) does not depend on \(\xi\), so it is a function of \(\eta\) only: \(u(\xi,\eta) = f(\eta)\). Returning to the original variables,</p>
+		\[
+		u(x,y) = f(bx - ay)
+		\]
+		<p>Here \(f\) is an arbitrary differentiable function. It is fixed by an initial or boundary condition. The lines \(bx - ay = \text{const}\) are exactly the characteristics, and \(u\) takes the same value everywhere on each one.</p>
+
+		<h4>SPECIAL CASES</h4>
+		<p>Writing the PDE as \((a\hat{i} + b\hat{j}) \cdot \left(\hat{i}\,\partial_x + \hat{j}\,\partial_y\right)u = 0\), the characteristic direction is \((a,b)\).</p>
+		<ul>
+		<li><strong>Case 1: along the \(x\)-axis (\(b = 0\)).</strong> The PDE is \(a\,\dfrac{\partial u}{\partial x} = 0\), with solution \(u(x,y) = f(-ay)\). The solution depends only on \(y\), and it is constant along every horizontal line.</li>
+		<li><strong>Case 2: along the \(y\)-axis (\(a = 0\)).</strong> The PDE is \(b\,\dfrac{\partial u}{\partial y} = 0\), with solution \(u(x,y) = f(bx)\). The solution depends only on \(x\), and it is constant along every vertical line.</li>
+		<li><strong>Case 3: along \(y = x\) (\(a = 1,\ b = 1\)).</strong> The PDE is \(\dfrac{\partial u}{\partial x} + \dfrac{\partial u}{\partial y} = 0\), with solution \(u(x,y) = f(x - y)\). The solution is constant along every line \(y = x + \text{const}\).</li>
+		</ul>	
+		
+		<h3>2D LINEAR TRANSPORT EQUATION (CHARACTERISTIC COORDINATES)</h3>
+
+		<p><strong>Problem Statement:</strong> Solve the constant-coefficient first-order partial differential equation</p>
+		\[
+		\frac{\partial u}{\partial x} + \frac{\partial u}{\partial y} = 0
+		\]
+		<p>subject to the boundary condition prescribed along the \(y\)-axis (\(x = 0\)):</p>
+		\[
+		u(0,y) = \sin(y)
+		\]
+
+		<h4>CANONICAL COORDINATE TRANSFORMATION</h4>
+		<p>Comparing the PDE with the general constant-coefficient form \(a\frac{\partial u}{\partial x} + b\frac{\partial u}{\partial y} = 0\), we identify \(a = 1\) and \(b = 1\). We introduce canonical coordinates \((\xi, \eta)\) aligned with and perpendicular to the characteristic direction:</p>
+		\[
+		\xi = ax + by = x + y, \qquad \eta = bx - ay = x - y
+		\]
+		<p><strong>Invertibility Check (Jacobian):</strong> To ensure \((\xi, \eta)\) forms a valid one-to-one coordinate transformation, we verify that the Jacobian determinant is non-zero:</p>
+		\[
+		J = \begin{vmatrix}
+			\frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+			\frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+		\end{vmatrix}
+		= \begin{vmatrix}
+			1 & 1 \\
+			1 & -1
+		\end{vmatrix} = -1 - 1 = -2 \neq 0
+		\]
+
+		<h4>CHAIN RULE &amp; GENERAL SOLUTION</h4>
+		<p>Applying the chain rule transforms the partial derivatives with respect to \(x\) and \(y\) into derivatives with respect to \(\xi\) and \(\eta\):</p>
+		\[
+		\frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+		\]
+		\[
+		\frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = \frac{\partial u}{\partial \xi} - \frac{\partial u}{\partial \eta}
+		\]
+		<p>Adding these two equations and substituting into \(\frac{\partial u}{\partial x} + \frac{\partial u}{\partial y} = 0\) eliminates \(\frac{\partial u}{\partial \eta}\):</p>
+		\[
+		2\frac{\partial u}{\partial \xi} = 0 \implies \frac{\partial u}{\partial \xi} = 0
+		\]
+		<p>Integrating with respect to \(\xi\) shows that \(u\) depends solely on \(\eta\). Substituting \(\eta = x - y\) gives the <strong>general solution</strong>:</p>
+		\[
+		u(\xi, \eta) = f(\eta) \implies u(x,y) = f(x - y)
+		\]
+
+		<h4>APPLYING THE BOUNDARY CONDITION</h4>
+		<p>Evaluating the general solution along \(x = 0\) and matching it with \(u(0,y) = \sin(y)\) determines the arbitrary function \(f\):</p>
+		\[
+		u(0,y) = f(-y) = \sin(y)
+		\]
+		<p>Letting \(t = -y\) (so \(y = -t\)), we obtain:</p>
+		\[
+		f(t) = \sin(-t) = -\sin(t)
+		\]
+		<p>Replacing \(t\) with \(x - y\) yields the unique <strong>particular solution</strong>:</p>
+		\[
+		u(x,y) = \sin(-(x - y)) = \sin(y - x)
+		\]
+
+		<h4>STREAMLINES &amp; SOLUTION SURFACE GEOMETRY</h4>
+		<p>Along lines where \(\eta = x - y = c_1\) (with \(c_1 \in \mathbb{R}\)), the solution \(u(x,y) = f(c_1)\) remains constant. These diagonal lines \(y = x - c_1\) are the <strong>characteristics (streamlines)</strong> of the PDE:</p>
+		<ul>
+		<li><strong>Streamline behavior:</strong> Every streamline has slope \(\frac{dy}{dx} = 1\) and carries the boundary value \(u(0, -c_1) = \sin(-c_1)\) unchanged across the entire \(x\)-\(y\) plane.</li>
+		<li><strong>3D surface shape:</strong> The graph \(z = u(x,y) = \sin(y - x)\) is a <strong>ruled cylindrical wave surface</strong> (a corrugated sheet). Moving along any streamline \(y = x - c_1\) keeps the height \(u\) constant, whereas moving perpendicular to the streamlines produces a sinusoidal wave oscillating between \(-1\) and \(+1\).</li>
+		</ul>
+
+		<p>The top plot shows the parallel streamlines \(y = x - c_1\) propagating boundary values from the \(y\)-axis. The bottom plot illustrates the resulting 3D corrugated wave surface \(u(x,y) = \sin(y - x)\):</p>
+
+		<div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 16px 0;">
+		<!-- Plot 1: Streamlines in the x-y Plane -->
+		<svg width="360" height="255" viewBox="0 0 360 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+			<text x="180" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">Streamlines (Characteristics): y = x − c₁</text>
+
+			<!-- Axes -->
+			<line x1="35" y1="135" x2="332" y2="135" stroke="#334155" stroke-width="1.5"/>
+			<polygon points="332,135 325,131 325,139" fill="#334155"/>
+			<text x="339" y="139" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+			<line x1="155" y1="240" x2="155" y2="30" stroke="#334155" stroke-width="1.5"/>
+			<polygon points="155,30 151,37 159,37" fill="#334155"/>
+			<text x="144" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+			<!-- Characteristic lines (slope = 1) -->
+			<!-- y = x + pi -->
+			<line x1="65" y1="135" x2="165" y2="35" stroke="#93c5fd" stroke-width="1.6"/>
+			<!-- y = x + pi/2 (ridge u = 1) -->
+			<line x1="65" y1="180" x2="210" y2="35" stroke="#16a34a" stroke-width="2"/>
+			<!-- y = x (u = 0) -->
+			<line x1="65" y1="225" x2="255" y2="35" stroke="#2563eb" stroke-width="2.2"/>
+			<!-- y = x - pi/2 (trough u = -1) -->
+			<line x1="100" y1="235" x2="295" y2="40" stroke="#dc2626" stroke-width="2"/>
+			<!-- y = x - pi -->
+			<line x1="145" y1="235" x2="315" y2="65" stroke="#93c5fd" stroke-width="1.6"/>
+
+			<!-- Direction arrows along streamlines -->
+			<polygon points="183,62 175,65 180,70" fill="#16a34a"/>
+			<polygon points="225,65 217,68 222,73" fill="#2563eb"/>
+			<polygon points="262,73 254,76 259,81" fill="#dc2626"/>
+
+			<!-- Boundary intercepts along x = 0 -->
+			<circle cx="155" cy="90" r="3.5" fill="#16a34a"/>
+			<text x="150" y="86" text-anchor="end" font-size="10" font-weight="bold" fill="#16a34a">π/2 (u=1)</text>
+
+			<circle cx="155" cy="135" r="3.5" fill="#2563eb"/>
+			<text x="149" y="147" text-anchor="end" font-size="10" fill="#334155">0</text>
+
+			<circle cx="155" cy="180" r="3.5" fill="#dc2626"/>
+			<text x="150" y="184" text-anchor="end" font-size="10" font-weight="bold" fill="#dc2626">−π/2 (u=−1)</text>
+
+			<!-- Streamline equation labels -->
+			<text x="242" y="45" font-size="10.5" font-weight="bold" fill="#2563eb">y = x</text>
+			<text x="275" y="112" font-size="10" fill="#475569">Slope = 1</text>
+			<text x="275" y="125" font-size="10" fill="#475569">(u = const.)</text>
+		</svg>
+
+		<!-- Plot 2: 3D Corrugated Wave Surface u(x,y) = sin(y - x) -->
+		<svg width="360" height="255" viewBox="0 0 360 255" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+			<text x="180" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">3D Surface: u(x, y) = sin(y − x)</text>
+
+			<!-- Reference Axes -->
+			<!-- u-axis -->
+			<line x1="135" y1="225" x2="135" y2="34" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/>
+			<polygon points="135,34 131,41 139,41" fill="#64748b"/>
+			<text x="125" y="38" font-size="11.5" font-style="italic" fill="#334155">u</text>
+
+			<!-- x-axis -->
+			<line x1="135" y1="145" x2="265" y2="217" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/>
+			<polygon points="265,217 257,216 261,210" fill="#64748b"/>
+			<text x="270" y="222" font-size="11.5" font-style="italic" fill="#334155">x</text>
+
+			<!-- y-axis -->
+			<line x1="50" y1="180" x2="235" y2="103" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/>
+			<polygon points="235,103 227,103 230,109" fill="#64748b"/>
+			<text x="240" y="102" font-size="11.5" font-style="italic" fill="#334155">y</text>
+
+			<!-- Shaded surface patch -->
+			<path d="M 59.6,176.4 Q 87.9,202.0 116.1,175.5 T 172.7,97.3 Q 191.6,96.0 210.4,113.6
+					L 300.4,128.6 Q 281.6,111.0 262.7,112.3 T 206.1,190.5 Q 177.9,217.0 149.6,191.4 Z"
+				fill="#dbeafe" opacity="0.55"/>
+
+			<!-- Intermediate cross-section curves (constant x) -->
+			<path d="M 89.6,181.4 Q 117.9,207.0 146.1,180.5 T 202.7,102.3 Q 221.6,101.0 240.4,118.6"
+				fill="none" stroke="#93c5fd" stroke-width="1.3"/>
+			<path d="M 119.6,186.4 Q 147.9,212.0 176.1,185.5 T 232.7,107.3 Q 251.6,106.0 270.4,123.6"
+				fill="none" stroke="#93c5fd" stroke-width="1.3"/>
+			<!-- Far edge cross-section -->
+			<path d="M 149.6,191.4 Q 177.9,217.0 206.1,190.5 T 262.7,112.3 Q 281.6,111.0 300.4,128.6"
+				fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+			<!-- Straight streamline generators along the surface (y - x = const) -->
+			<line x1="59.6" y1="176.4" x2="149.6" y2="191.4" stroke="#64748b" stroke-width="1.2"/>
+			<line x1="97.3" y1="192.7" x2="187.3" y2="207.7" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+			<line x1="135.0" y1="145.0" x2="225.0" y2="160.0" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+			<line x1="172.7" y1="97.3" x2="262.7" y2="112.3" stroke="#16a34a" stroke-width="1.8"/>
+			<line x1="210.4" y1="113.6" x2="300.4" y2="128.6" stroke="#64748b" stroke-width="1.2"/>
+
+			<!-- Boundary curve at x = 0: u(0,y) = sin(y) -->
+			<path d="M 59.6,176.4 Q 87.9,202.0 116.1,175.5 T 172.7,97.3 Q 191.6,96.0 210.4,113.6"
+				fill="none" stroke="#ea580c" stroke-width="2.6"/>
+
+			<!-- Callout labels -->
+			<text x="64" y="132" font-size="10.5" font-weight="bold" fill="#ea580c">u(0,y) = sin(y)</text>
+			<text x="266" y="106" font-size="10" font-weight="bold" fill="#16a34a">Wave crest (u = 1)</text>
+			<text x="192" y="222" font-size="10" font-weight="bold" fill="#dc2626">Wave trough (u = −1)</text>
+		</svg>
+		</div>
+
+		<h3>LAGRANGE'S METHOD</h3>
+
+		<p>Start again from the first-order PDE</p>
+		\[
+		a\,\frac{\partial u}{\partial x} + b\,\frac{\partial u}{\partial y} = 0
+		\]
+		<p>and write it as a dot product of two vectors:</p>
+		\[
+		\vec{v} \cdot \nabla u = 0, \qquad \vec{v} = a\hat{i} + b\hat{j}, \qquad \nabla u = \hat{i}\,\frac{\partial u}{\partial x} + \hat{j}\,\frac{\partial u}{\partial y}
+		\]
+		<p>Define the unit normal</p>
+		\[
+		\hat{n} = \frac{\nabla u}{|\nabla u|}
+		\]
+
+		<h4>GEOMETRIC IDEA</h4>
+
+		<svg viewBox="0 0 360 230" width="100%" style="max-width:360px; display:block; margin:0 auto; color:inherit;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Level curve of u with the normal vector n and the tangent vector v at a point P">
+		<defs>
+			<marker id="lag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+			</marker>
+		</defs>
+
+		<!-- level curve (any closed curve, not just a circle) -->
+		<ellipse cx="150" cy="130" rx="100" ry="65" fill="none" stroke="currentColor" stroke-width="2"/>
+		<text x="62" y="205" font-family="serif" font-size="14" fill="currentColor">u = const (any curve / surface)</text>
+
+		<!-- point P -->
+		<circle cx="226.6" cy="88.2" r="3.5" fill="currentColor"/>
+		<text x="208" y="80" font-family="serif" font-size="15" font-style="italic" fill="currentColor">P</text>
+
+		<!-- normal vector n -->
+		<line x1="226.6" y1="88.2" x2="269.3" y2="32.9" stroke="currentColor" stroke-width="2" marker-end="url(#lag-arrow)"/>
+		<text x="274" y="30" font-family="serif" font-size="17" font-style="italic" fill="currentColor">n&#770;</text>
+
+		<!-- tangent vector v -->
+		<line x1="226.6" y1="88.2" x2="281.9" y2="130.9" stroke="currentColor" stroke-width="2" marker-end="url(#lag-arrow)"/>
+		<text x="288" y="138" font-family="serif" font-size="17" font-style="italic" fill="currentColor">v&#772;</text>
+
+		<!-- right-angle marker -->
+		<path d="M 236.1 95.5 L 243.4 86.0 L 233.9 78.7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+		</svg>
+
+		<ul>
+		<li>The gradient \(\nabla u\) is perpendicular to the level curves of \(u\), so \(\hat{n}\) is the normal to the level curve through each point.</li>
+		<li>The equation \(\vec{v} \cdot \hat{n} = 0\) says \(\vec{v}\) is perpendicular to \(\hat{n}\), so \(\vec{v}\) is <strong>tangent</strong> to the level curve.</li>
+		<li>The level curve need not be a circle. The same argument holds for any curve (or surface) on which \(u\) is constant.</li>
+		<li>Since \(\vec{v} = (a, b)\) is the same at every point, the level curves are straight lines with slope \(b/a\), and \(u\) is constant along each of them.</li>
+		</ul>
+
+		<h3>CANONICAL COORDINATES: CONSTANT &amp; VARIABLE COEFFICIENTS</h3>
+
+		<p>When solving a first-order linear PDE of the form \(a(x,y)\frac{\partial u}{\partial x} + b(x,y)\frac{\partial u}{\partial y} = 0\), we introduce characteristic coordinates \((\xi, \eta)\) such that \(\eta(x,y) = \text{const.}\) traces the characteristic curves (streamlines) along which \(u\) stays constant.</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example 2</p>
+		<p>Solve the constant-coefficient first-order linear PDE</p>
+		\[
+			3\frac{\partial u}{\partial x} + 5\frac{\partial u}{\partial y} = 0
+		\]
+		<p>subject to the initial condition \(u(x,0) = \sin(x)\).</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Match the PDE with \(a\frac{\partial u}{\partial x} + b\frac{\partial u}{\partial y} = 0\) where \(a = 3\) and \(b = 5\), and transform to canonical coordinates \((\xi, \eta)\).</p>
+
+			<p><strong>1. Canonical Coordinates &amp; Jacobian Check:</strong></p>
+			\[
+				\xi = ax + by = 3x + 5y, \qquad \eta = bx - ay = 5x - 3y
+			\]
+			<p>Verify that the transformation is invertible (\(J \neq 0\)):</p>
+			\[
+				J = \begin{vmatrix}
+				\frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+				\frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				3 & 5 \\
+				5 & -3
+				\end{vmatrix} = -9 - 25 = -34 \neq 0
+			\]
+
+			<p><strong>2. Chain Rule &amp; General Solution:</strong></p>
+			\[
+				\frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = 3\frac{\partial u}{\partial \xi} + 5\frac{\partial u}{\partial \eta}
+			\]
+			\[
+				\frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = 5\frac{\partial u}{\partial \xi} - 3\frac{\partial u}{\partial \eta}
+			\]
+			<p>Substituting into \(3\frac{\partial u}{\partial x} + 5\frac{\partial u}{\partial y} = 0\) eliminates the \(\eta\)-derivatives:</p>
+			\[
+				3\left(3\frac{\partial u}{\partial \xi} + 5\frac{\partial u}{\partial \eta}\right) + 5\left(5\frac{\partial u}{\partial \xi} - 3\frac{\partial u}{\partial \eta}\right) = (3^2 + 5^2)\frac{\partial u}{\partial \xi} = 0 \implies \frac{\partial u}{\partial \xi} = 0
+			\]
+			<p>Thus \(u(\xi, \eta) = f(\eta)\), giving the general solution:</p>
+			\[
+				u(x,y) = f(5x - 3y)
+			\]
+
+			<p><strong>3. Applying the Initial Condition:</strong> Setting \(y = 0\) gives \(u(x,0) = f(5x) = \sin(x)\). Letting \(t = 5x\) (so \(x = \frac{t}{5}\)), we find:</p>
+			\[
+				f(t) = \sin\left(\frac{t}{5}\right)
+			\]
+			<p>Replacing \(t\) with \(\eta = 5x - 3y\) yields the particular solution:</p>
+			\[
+				u(x,y) = \sin\left(\frac{5x - 3y}{5}\right)
+			\]
+
+			<p class="answer"><strong>Answer:</strong> \(u(x,y) = \sin\left(\frac{5x - 3y}{5}\right)\). The solution propagates unchanged along parallel characteristic lines \(5x - 3y = \text{const.}\)</p>
+			</div>
+		</details>
+		</div>
+
+		<div class="problem">
+		<p class="problem-tag">Example 3</p>
+		<p>Find the characteristic curves, canonical coordinates, and general solution for the variable-coefficient PDE</p>
+		\[
+			y\frac{\partial u}{\partial x} + x\frac{\partial u}{\partial y} = 0
+		\]
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Write the PDE in the form \(a(x,y)\frac{\partial u}{\partial x} + b(x,y)\frac{\partial u}{\partial y} = 0\), which states that the directional derivative of \(u\) along the vector field \(\mathbf{V} = y\hat{i} + x\hat{j}\) vanishes:</p>
+			\[
+				(y\hat{i} + x\hat{j}) \cdot \left(\hat{i}\frac{\partial u}{\partial x} + \hat{j}\frac{\partial u}{\partial y}\right) = 0
+			\]
+
+			<p><strong>1. Characteristic Curves (Streamlines):</strong> Along the integral curves tangent to \(\mathbf{V}(x,y)\), the slope satisfies:</p>
+			\[
+				\frac{dy}{dx} = \frac{b(x,y)}{a(x,y)} = \frac{x}{y}
+			\]
+			<p>Separating variables and integrating gives:</p>
+			\[
+				y\,dy = x\,dx \implies \frac{y^2}{2} = \frac{x^2}{2} + c_1 \implies y^2 - x^2 = A
+			\]
+			<p>This defines a family of <strong>rectangular hyperbolas</strong> along which \(u\) remains constant.</p>
+
+			<p><strong>2. Canonical Coordinates &amp; General Solution:</strong> We pair the hyperbolic characteristic family \(\eta\) with the circular coordinate family \(\xi\):</p>
+			<ul>
+				<li><strong>Characteristic coordinate:</strong> \(\eta = y^2 - x^2\) (family of hyperbolas)</li>
+				<li><strong>Transverse coordinate:</strong> \(\xi = y^2 + x^2\) (family of concentric circles)</li>
+			</ul>
+			<p>Applying the chain rule reduces the PDE to \(4xy\frac{\partial u}{\partial \xi} = 0\), so \(\frac{\partial u}{\partial \xi} = 0\) (for \(xy \neq 0\)) and \(u = f(\eta)\).</p>
+
+			<p><strong>3. Geometric Interpretation:</strong> The plot below shows the characteristic hyperbolas \(\eta = y^2 - x^2 = A\) (blue) intersecting the family of concentric circles \(\xi = x^2 + y^2 = R^2\) (dashed gray), with asymptotes \(y = \pm x\):</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="360" height="275" viewBox="0 0 360 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="180" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Hyperbolas (η = y² − x²) &amp; Circles (ξ = x² + y²)</text>
+
+				<!-- Axes -->
+				<line x1="30" y1="145" x2="332" y2="145" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="332,145 325,141 325,149" fill="#334155"/>
+				<text x="339" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="180" y1="262" x2="180" y2="30" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="180,30 176,37 184,37" fill="#334155"/>
+				<text x="169" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Family of circles: xi = x^2 + y^2 = R^2 -->
+				<circle cx="180" cy="145" r="38" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+				<circle cx="180" cy="145" r="64" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+				<circle cx="180" cy="145" r="90" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+
+				<!-- Asymptotes y = +/- x (A = 0) -->
+				<line x1="85" y1="50" x2="275" y2="240" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="2,3"/>
+				<line x1="85" y1="240" x2="275" y2="50" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="2,3"/>
+
+				<!-- Hyperbolas: y^2 - x^2 = +0.64 (top and bottom) -->
+				<path d="M 90.4,51.8 Q 180,126 269.6,51.8" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<path d="M 90.4,238.2 Q 180,164 269.6,238.2" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Hyperbolas: y^2 - x^2 = +1.96 (outer top and bottom) -->
+				<path d="M 100,53.3 Q 180,103 260,53.3" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+				<path d="M 100,236.7 Q 180,187 260,236.7" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+				<!-- Hyperbolas: y^2 - x^2 = -0.64 (left and right) -->
+				<path d="M 273.2,55.4 Q 199,145 273.2,234.6" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<path d="M 86.8,55.4 Q 161,145 86.8,234.6" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Hyperbolas: y^2 - x^2 = -1.96 (outer left and right) -->
+				<path d="M 271.7,65 Q 222,145 271.7,225" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+				<path d="M 88.3,65 Q 138,145 88.3,225" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+				<!-- Legend -->
+				<rect x="12" y="228" width="142" height="39" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="19" y1="240" x2="39" y2="240" stroke="#2563eb" stroke-width="2"/>
+				<text x="44" y="244" font-size="10" fill="#1e293b">η = y² − x² (const.)</text>
+				<line x1="19" y1="256" x2="39" y2="256" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,2"/>
+				<text x="44" y="260" font-size="10" fill="#475569">ξ = x² + y² (circles)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> The characteristic curves are the hyperbolas \(y^2 - x^2 = A\), and the general solution is \(u(x,y) = f(y^2 - x^2)\) for any differentiable function \(f\).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>VARIABLE-COEFFICIENT FIRST-ORDER LINEAR PDEs</h3>
+
+		<p>Consider a general homogeneous first-order linear PDE with variable coefficients:</p>
+		\[
+		a(x,y)\frac{\partial u}{\partial x} + b(x,y)\frac{\partial u}{\partial y} = 0
+		\]
+		<p>In vector form, this states that the gradient \(\nabla u\) is orthogonal to the characteristic vector field \(\vec{V} = a(x,y)\hat{i} + b(x,y)\hat{j}\):</p>
+		\[
+		\big(a(x,y),\, b(x,y)\big) \cdot \left(\frac{\partial u}{\partial x},\, \frac{\partial u}{\partial y}\right) = 0
+		\]
+
+		<h4>GEOMETRIC DERIVATION OF CHARACTERISTIC CURVES</h4>
+		<p>Along a characteristic curve traced by the position vector \(\vec{r} = x\hat{i} + y\hat{j}\), the tangent differential \(d\vec{r} = dx\,\hat{i} + dy\,\hat{j}\) is parallel to \(\vec{V}\), so their cross product vanishes:</p>
+		\[
+		\vec{V} \times d\vec{r} = \begin{vmatrix}
+			\hat{i} & \hat{j} & \hat{k} \\
+			a & b & 0 \\
+			dx & dy & 0
+		\end{vmatrix} = \hat{k}(a\,dy - b\,dx) = \vec{0}
+		\]
+		<p>Setting the \(\hat{k}\)-component to zero yields the <strong>characteristic ODE</strong>, along whose integral curves \(u(x,y)\) remains constant:</p>
+		\[
+		\frac{dy}{dx} = \frac{b(x,y)}{a(x,y)}, \quad a(x,y) \neq 0
+		\]
+
+		<div class="problem">
+		<p class="problem-tag">Problem 1</p>
+		<p>Find the general solution of the variable-coefficient PDE</p>
+		\[
+			y\frac{\partial u}{\partial x} + x\frac{\partial u}{\partial y} = 0
+		\]
+		<p>and determine the particular solution \(u(x,y)\) in the first quadrant (\(x &gt; 0, \, y &gt; 0\)) for each boundary condition:</p>
+		<ul>
+			<li><strong>Case 1:</strong> \(u(x,0) = e^{-x^2}\) along the \(x\)-axis (\(y = 0\)).</li>
+			<li><strong>Case 2:</strong> \(u(0,y) = y^2\) along the \(y\)-axis (\(x = 0\)).</li>
+		</ul>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Identify \(a(x,y) = y\) and \(b(x,y) = x\), solve the characteristic ODE to define canonical coordinates \((\xi, \eta)\), and propagate each boundary condition along the hyperbolic characteristics.</p>
+
+			<p><strong>1. Characteristic Curves &amp; Canonical Coordinates:</strong> For \(y \neq 0\), the characteristic curves satisfy:</p>
+			\[
+				\frac{dy}{dx} = \frac{b(x,y)}{a(x,y)} = \frac{x}{y} \implies y\,dy = x\,dx
+			\]
+			<p>Integrating both sides gives a family of rectangular hyperbolas:</p>
+			\[
+				\frac{y^2}{2} = \frac{x^2}{2} + c_1 \implies y^2 - x^2 = A
+			\]
+			<p>We define the characteristic coordinate \(\eta\) and transverse circular coordinate \(\xi\) as:</p>
+			\[
+				\eta = y^2 - x^2, \qquad \xi = x^2 + y^2
+			\]
+			<p>Checking the Jacobian confirms invertibility away from the coordinate axes (\(xy \neq 0\)):</p>
+			\[
+				J = \begin{vmatrix}
+				\frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+				\frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				2x & 2y \\
+				-2x & 2y
+				\end{vmatrix} = 4xy - (-4xy) = 8xy \neq 0
+			\]
+
+			<p><strong>2. Chain Rule &amp; General Solution:</strong></p>
+			\[
+				\frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = 2x\frac{\partial u}{\partial \xi} - 2x\frac{\partial u}{\partial \eta}
+			\]
+			\[
+				\frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = 2y\frac{\partial u}{\partial \xi} + 2y\frac{\partial u}{\partial \eta}
+			\]
+			<p>Substituting these derivatives back into the PDE eliminates the \(\eta\)-terms:</p>
+			\[
+				y\left(2x\frac{\partial u}{\partial \xi} - 2x\frac{\partial u}{\partial \eta}\right) + x\left(2y\frac{\partial u}{\partial \xi} + 2y\frac{\partial u}{\partial \eta}\right) = 4xy\frac{\partial u}{\partial \xi} = 0
+			\]
+			<p>Hence \(\frac{\partial u}{\partial \xi} = 0\), which gives \(u(\xi, \eta) = f(\eta)\), or:</p>
+			\[
+				u(x,y) = f(y^2 - x^2)
+			\]
+
+			<p><strong>3. Applying Boundary Conditions by Domain Wedge:</strong> The asymptote \(y = x\) (where \(\eta = 0\)) splits the first quadrant into two independent regions:</p>
+			<ul>
+				<li><strong>Case 1 (\(0 &lt; y &lt; x\), where \(\eta &lt; 0\)):</strong> Characteristics originate on the \(x\)-axis (\(y = 0\)). Setting \(y = 0\) gives \(u(x,0) = f(-x^2) = e^{-x^2}\). Letting \(t = -x^2\) yields \(f(t) = e^t\), so:
+				\[
+					u(x,y) = e^{y^2 - x^2}
+				\]
+				</li>
+				<li><strong>Case 2 (\(y &gt; x &gt; 0\), where \(\eta &gt; 0\)):</strong> Characteristics originate on the \(y\)-axis (\(x = 0\)). Setting \(x = 0\) gives \(u(0,y) = f(y^2) = y^2\). Letting \(t = y^2\) yields \(f(t) = t\), so:
+				\[
+					u(x,y) = y^2 - x^2
+				\]
+				</li>
+			</ul>
+
+			<p><strong>4. Domain of Influence Plot:</strong> The line \(y = x\) acts as a separatrix preventing characteristics from crossing between the two boundary axes:</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="390" height="270" viewBox="0 0 390 270" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="195" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Characteristic Regions in the First Quadrant</text>
+
+				<!-- Shaded Wedges -->
+				<!-- Upper wedge: y > x (Case 2) -->
+				<polygon points="65,225 65,42 248,42" fill="#eff6ff" opacity="0.85"/>
+				<!-- Lower wedge: y < x (Case 1) -->
+				<polygon points="65,225 248,42 335,42 335,225" fill="#f0fdf4" opacity="0.85"/>
+
+				<!-- Axes -->
+				<line x1="50" y1="225" x2="352" y2="225" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="352,225 345,221 345,229" fill="#334155"/>
+				<text x="359" y="229" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="65" y1="240" x2="65" y2="32" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="65,32 61,39 69,39" fill="#334155"/>
+				<text x="54" y="31" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Separatrix y = x -->
+				<line x1="65" y1="225" x2="248" y2="42" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
+				<text x="215" y="65" font-size="10.5" font-weight="bold" fill="#334155" transform="rotate(-45 215,65)">y = x (η = 0)</text>
+
+				<!-- Upper wedge hyperbolas: y^2 - x^2 = A > 0 -->
+				<!-- A = 1 -->
+				<path d="M 65,170 L 92.5,163.4 L 120,147.2 L 147.5,125.8 L 175,102.0 L 202.5,76.9 L 230,51.1"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- A = 2.5 -->
+				<path d="M 65,138.0 L 92.5,133.8 L 120,122.1 L 147.5,105.0 L 175,84.4 L 202.5,61.6 L 218,47"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- A = 4.5 -->
+				<path d="M 65,108.3 L 92.5,105.1 L 120,96.0 L 147.5,81.8 L 175,63.7 L 195,46"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Lower wedge hyperbolas: x^2 - y^2 = -A > 0 -->
+				<!-- x^2 - y^2 = 1 -->
+				<path d="M 120,225 L 126.5,197.5 L 142.8,170 L 164.2,142.5 L 188.0,115 L 213.1,87.5 L 238.9,60"
+						fill="none" stroke="#16a34a" stroke-width="2"/>
+				<!-- x^2 - y^2 = 3 -->
+				<path d="M 160.3,225 L 164.2,197.5 L 175.0,170 L 191.0,142.5 L 210.4,115 L 232.0,87.5 L 255.1,60"
+						fill="none" stroke="#16a34a" stroke-width="2"/>
+				<!-- x^2 - y^2 = 6 -->
+				<path d="M 199.7,225 L 202.5,197.5 L 210.4,170 L 222.8,142.5 L 238.2,115 L 256.0,87.5 L 275.5,60"
+						fill="none" stroke="#16a34a" stroke-width="2"/>
+
+				<!-- Boundary Data Labels -->
+				<text x="26" y="135" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#2563eb" transform="rotate(-90 26,135)">x = 0: u(0,y) = y²</text>
+				<text x="205" y="248" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#16a34a">y = 0: u(x,0) = e⁻ˣ²</text>
+
+				<!-- Region Callouts -->
+				<rect x="74" y="46" width="96" height="36" rx="4" fill="#ffffff" fill-opacity="0.88" stroke="#93c5fd" stroke-width="1"/>
+				<text x="122" y="61" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Case 2 (y &gt; x)</text>
+				<text x="122" y="75" text-anchor="middle" font-size="10" fill="#1e3a8a">u = y² − x²</text>
+
+				<rect x="234" y="168" width="106" height="36" rx="4" fill="#ffffff" fill-opacity="0.88" stroke="#86efac" stroke-width="1"/>
+				<text x="287" y="183" text-anchor="middle" font-size="10" font-weight="bold" fill="#14532d">Case 1 (y &lt; x)</text>
+				<text x="287" y="197" text-anchor="middle" font-size="10" fill="#14532d">u = exp(y² − x²)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> The general solution is \(u(x,y) = f(y^2 - x^2)\). In the first quadrant, \(u(x,y) = e^{y^2 - x^2}\) for \(0 &lt; y &lt; x\) (Case 1) and \(u(x,y) = y^2 - x^2\) for \(y &gt; x &gt; 0\) (Case 2).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>EXPONENTIAL CHARACTERISTIC CURVES</h3>
+
+		<p>When the coefficient \(b(x,y)\) depends linearly on \(y\), the characteristic ODE is separable and produces exponential characteristic curves along which the solution \(u(x,y)\) remains constant.</p>
+
+		<div class="problem">
+		<p class="problem-tag">Problem 2</p>
+		<p>Find the general solution of the variable-coefficient first-order linear PDE</p>
+		\[
+			\frac{\partial u}{\partial x} + y\frac{\partial u}{\partial y} = 0
+		\]
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Compare the PDE with \(a(x,y)\frac{\partial u}{\partial x} + b(x,y)\frac{\partial u}{\partial y} = 0\) where \(a(x,y) = 1\) and \(b(x,y) = y\), find the characteristic invariant \(\eta(x,y) = c_1\), and reduce the PDE to a single partial derivative.</p>
+
+			<p><strong>1. Characteristic Curves:</strong> Along the characteristic curves, the slope satisfies:</p>
+			\[
+				\frac{dy}{dx} = \frac{b(x,y)}{a(x,y)} = \frac{y}{1} \implies \frac{dy}{y} = dx
+			\]
+			<p>Integrating both sides gives:</p>
+			\[
+				\ln|y| = x + \ln|c| \implies \frac{y}{c_1} = e^x \implies y e^{-x} = c_1
+			\]
+
+			<p><strong>2. Canonical Coordinates &amp; Jacobian Check:</strong> Choose \(\eta\) as the characteristic invariant and \(\xi = x\) as the coordinate parameterizing position along each characteristic:</p>
+			\[
+				\xi = x, \qquad \eta = y e^{-x}
+			\]
+			<p>Verify that the coordinate transformation is invertible (\(J \neq 0\)):</p>
+			\[
+				J = \begin{vmatrix}
+				\frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+				\frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				1 & 0 \\
+				-y e^{-x} & e^{-x}
+				\end{vmatrix} = e^{-x} \neq 0
+			\]
+
+			<p><strong>3. Chain Rule &amp; General Solution:</strong> Express \(\frac{\partial u}{\partial x}\) and \(\frac{\partial u}{\partial y}\) in terms of \((\xi, \eta)\):</p>
+			\[
+				\frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = \frac{\partial u}{\partial \xi} - y e^{-x}\frac{\partial u}{\partial \eta}
+			\]
+			\[
+				\frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = 0 + e^{-x}\frac{\partial u}{\partial \eta} = e^{-x}\frac{\partial u}{\partial \eta}
+			\]
+			<p>Substituting these expressions into the original PDE cancels the \(\eta\)-derivatives:</p>
+			\[
+				\frac{\partial u}{\partial x} + y\frac{\partial u}{\partial y} = \left(\frac{\partial u}{\partial \xi} - y e^{-x}\frac{\partial u}{\partial \eta}\right) + y\left(e^{-x}\frac{\partial u}{\partial \eta}\right) = \frac{\partial u}{\partial \xi} = 0
+			\]
+			<p>Integrating with respect to \(\xi\) gives \(u(\xi, \eta) = f(\eta)\), so:</p>
+			\[
+				u(x,y) = f(y e^{-x})
+			\]
+
+			<p><strong>4. Characteristic Plane Plot:</strong> The plot below illustrates the exponential characteristic curves \(\eta = y e^{-x} = c_1\) (blue) along which \(u\) is constant, crossed by the vertical coordinate lines \(\xi = x = \text{const.}\) (dashed gray):</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="380" height="275" viewBox="0 0 380 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="190" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Characteristics (η = y e⁻ˣ = c₁) &amp; Transverse Lines (ξ = x)</text>
+
+				<!-- Vertical lines: xi = x = const -->
+				<line x1="115" y1="36" x2="115" y2="255" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+				<line x1="245" y1="36" x2="245" y2="255" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+				<line x1="310" y1="36" x2="310" y2="255" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+				<!-- Axes -->
+				<line x1="35" y1="145" x2="345" y2="145" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="345,145 338,141 338,149" fill="#334155"/>
+				<text x="352" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="180" y1="262" x2="180" y2="30" stroke="#334155" stroke-width="1.5"/>
+				<polygon points="180,30 176,37 184,37" fill="#334155"/>
+				<text x="169" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Upper characteristic curves: y = c1 * e^x (c1 > 0) -->
+				<!-- c1 = 1.6 -->
+				<path d="M 50,138.1 L 115,126.2 L 180,93.8 L 224.2,43.9" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- c1 = 0.8 -->
+				<path d="M 50,141.5 L 115,135.6 L 180,119.4 L 225.5,93.4 L 267.8,46.2" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- c1 = 0.35 -->
+				<path d="M 50,143.5 L 115,140.9 L 180,133.8 L 245,114.6 L 284,89.5 L 316.5,53.5" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Lower characteristic curves: y = c1 * e^x (c1 < 0) -->
+				<!-- c1 = -0.35 -->
+				<path d="M 50,146.5 L 115,149.1 L 180,156.2 L 245,175.4 L 284,200.5 L 316.5,236.5" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- c1 = -0.8 -->
+				<path d="M 50,148.5 L 115,154.4 L 180,170.6 L 225.5,196.6 L 267.8,243.8" fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- c1 = -1.6 -->
+				<path d="M 50,151.9 L 115,163.8 L 180,196.2 L 224.2,246.1" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Labels on curves -->
+				<text x="230" y="47" font-size="10" font-weight="bold" fill="#2563eb">c₁ &gt; 0</text>
+				<text x="230" y="250" font-size="10" font-weight="bold" fill="#2563eb">c₁ &lt; 0</text>
+				<text x="54" y="133" font-size="9.5" fill="#475569">y = 0 (c₁ = 0)</text>
+
+				<!-- Legend -->
+				<rect x="14" y="218" width="144" height="42" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="21" y1="231" x2="41" y2="231" stroke="#2563eb" stroke-width="2"/>
+				<text x="46" y="235" font-size="10" fill="#1e293b">η = y e⁻ˣ (u = const.)</text>
+				<line x1="21" y1="248" x2="41" y2="248" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,2"/>
+				<text x="46" y="252" font-size="10" fill="#475569">ξ = x (transverse)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(u(x,y) = f(y e^{-x})\), where \(f\) is an arbitrary differentiable function.</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>QUASI-LINEAR FIRST-ORDER PDE</h3>
+
+		<p>Now the coefficients are allowed to depend on \(u\) itself:</p>
+		\[
+		a(x,y,u)\,\frac{\partial u}{\partial x} + b(x,y,u)\,\frac{\partial u}{\partial y} = c(x,y,u) \tag{1}
+		\]
+		<p>When \(a\), \(b\), \(c\) depend only on \(x,y\) (and \(c\) is linear in \(u\)) the equation is linear. The extra \(u\)-dependence is what makes it <em>quasi-linear</em>, and the characteristics now depend on the solution.</p>
+
+		<h4>GEOMETRIC MEANING</h4>
+		<p>Equation (1) can be written as a dot product in three dimensions:</p>
+		\[
+		(a\hat{i} + b\hat{j} + c\hat{k}) \cdot \left( \hat{i}\,\frac{\partial u}{\partial x} + \hat{j}\,\frac{\partial u}{\partial y} - \hat{k} \right) = 0
+		\]
+		<ul>
+		<li>The solution \(u(x,y)\) is a <strong>surface</strong> \(z = u(x,y)\) in \((x,y,u)\) space. Writing it as \(\phi = u(x,y) - z = 0\), its normal is \(\nabla\phi = \left(\dfrac{\partial u}{\partial x}, \dfrac{\partial u}{\partial y}, -1\right)\), with unit normal \(\hat{n} = \dfrac{\nabla\phi}{|\nabla\phi|}\).</li>
+		<li>The vector \(\vec{v} = (a, b, c)\) is perpendicular to \(\hat{n}\), so it is <strong>tangent to the solution surface</strong> at every point.</li>
+		<li>Hence the solution surface is built from curves that follow \(\vec{v}\). These curves are the <strong>characteristic curves</strong>.</li>
+		</ul>
+
+		<h4>CHARACTERISTIC CURVE</h4>
+		<p>Let a curve in space be parametrised by \(t\):</p>
+		\[
+		\vec{r}(t) = x(t)\,\hat{i} + y(t)\,\hat{j} + u(t)\,\hat{k}, \qquad \frac{d\vec{r}}{dt} = \frac{dx}{dt}\hat{i} + \frac{dy}{dt}\hat{j} + \frac{du}{dt}\hat{k}
+		\]
+		<p>The curve follows \(\vec{v}\) when its tangent \(d\vec{r}/dt\) is parallel to \(\vec{v}\), that is</p>
+		\[
+		\vec{v} \times \frac{d\vec{r}}{dt} = 0
+		\;\Rightarrow\;
+		\begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ a & b & c \\ \dfrac{dx}{dt} & \dfrac{dy}{dt} & \dfrac{du}{dt} \end{vmatrix} = 0
+		\]
+		<p>Expanding the determinant:</p>
+		\[
+		\hat{i}\left( b\,\frac{du}{dt} - c\,\frac{dy}{dt} \right) - \hat{j}\left( a\,\frac{du}{dt} - c\,\frac{dx}{dt} \right) + \hat{k}\left( a\,\frac{dy}{dt} - b\,\frac{dx}{dt} \right) = 0
+		\]
+
+		<h4>COMPONENT EQUATIONS</h4>
+		<p>A vector is zero only if each component is zero, so</p>
+		\[
+		b\,\frac{du}{dt} = c\,\frac{dy}{dt}, \qquad a\,\frac{du}{dt} = c\,\frac{dx}{dt}, \qquad a\,\frac{dy}{dt} = b\,\frac{dx}{dt}
+		\]
+		<p>Dividing each equation to put like terms together:</p>
+		\[
+		\frac{du/dt}{c} = \frac{dy/dt}{b}, \qquad \frac{dx/dt}{a} = \frac{du/dt}{c}, \qquad \frac{dy/dt}{b} = \frac{dx/dt}{a}
+		\]
+
+		<h4>LAGRANGE–CHARPIT EQUATIONS</h4>
+		<p>All three relations say the same thing:</p>
+		\[
+		\frac{dx/dt}{a} = \frac{dy/dt}{b} = \frac{du/dt}{c}
+		\]
+		<p>Cancelling \(dt\), or equivalently:</p>
+		\[
+		\boxed{\;\frac{dx}{a} = \frac{dy}{b} = \frac{du}{c}\;}
+		\]
+		<ul>
+		<li>These are the <strong>characteristic equations</strong> of (1). Solving them gives the characteristic curves.</li>
+		<li>They are two independent ODE relations for three unknowns \(x, y, u\). Each independent integral gives a constant, for example \(\varphi_1(x,y,u) = c_1\) and \(\varphi_2(x,y,u) = c_2\).</li>
+		<li>The general solution is then \(F(c_1, c_2) = 0\) for an arbitrary function \(F\), which is fixed by the initial or boundary data.</li>
+		<li>If \(c = 0\) and \(a, b\) are constants, then \(du = 0\) and \(dx/a = dy/b\) gives \(bx - ay = \text{const}\). This recovers \(u = f(bx - ay)\) from the constant-coefficient case.</li>
+		</ul>
+
+		<h3>CAUCHY PROBLEM (INITIAL VALUE PROBLEM FOR FIRST-ORDER PDEs)</h3>
+
+		<p>A <strong>Cauchy problem</strong> asks for a surface \(u(x,y)\) satisfying a first-order quasi-linear partial differential equation</p>
+		\[
+		a(x,y,u)\frac{\partial u}{\partial x} + b(x,y,u)\frac{\partial u}{\partial y} = c(x,y,u)
+		\]
+		<p>that passes through a prescribed <strong>initial curve</strong> \(\Gamma\) in \((x,y,u)\)-space, parameterized by \(s\) at \(t = 0\):</p>
+		\[
+		x(0,s) = x_0(s), \qquad y(0,s) = y_0(s), \qquad u(0,s) = u_0(s)
+		\]
+
+		<h4>COMPATIBILITY (TRANSVERSALITY) CONDITION</h4>
+		<p>For the initial curve to generate a unique solution surface rather than coinciding with a characteristic curve, the projected base curve \(\big(x_0(s), y_0(s)\big)\) must not be tangent to the characteristic vector field \((a, b)\). This requires the Jacobian determinant to be non-zero along \(\Gamma\):</p>
+		\[
+		J = \begin{vmatrix}
+			a & b \\
+			\frac{dx_0}{ds} & \frac{dy_0}{ds}
+		\end{vmatrix} \neq 0 \implies \text{PDE has a unique local solution.}
+		\]
+
+		<h4>PARAMETRIC METHOD OF CHARACTERISTICS</h4>
+		<p>Introducing a parameter \(t\) along each characteristic curve starting from \(s\) on the initial curve, the solution surface \(\vec{r}(t,s) = x(t,s)\hat{i} + y(t,s)\hat{j} + u(t,s)\hat{k}\) is governed by Lagrange's characteristic ODEs (setting the common ratio \(R = 1\)):</p>
+		\[
+		\frac{dx/dt}{a} = \frac{dy/dt}{b} = \frac{du/dt}{c} = 1
+		\implies
+		\frac{dx}{dt} = a, \quad \frac{dy}{dt} = b, \quad \frac{du}{dt} = c
+		\]
+		<p>Integrating these ODEs subject to \(\vec{r}(0,s) = x_0(s)\hat{i} + y_0(s)\hat{j} + u_0(s)\hat{k}\) gives \(x(t,s)\), \(y(t,s)\), and \(u(t,s)\). Eliminating \((t,s)\) yields the explicit solution \(u(x,y)\).</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example 1</p>
+		<p>Use the parametric method of characteristics to solve the first-order linear PDE</p>
+		\[
+			3\frac{\partial u}{\partial x} - 5\frac{\partial u}{\partial y} = 0
+		\]
+		<p>for two different Cauchy initial data sets:</p>
+		<ul>
+			<li><strong>Case 1:</strong> \(u(0,y) = \sin(y)\) prescribed along the \(y\)-axis (\(x = 0\)).</li>
+			<li><strong>Case 2:</strong> \(u(x,0) = \sin(x)\) prescribed along the \(x\)-axis (\(y = 0\)).</li>
+		</ul>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> In vector form, \((3\hat{i} - 5\hat{j}) \cdot \left(\hat{i}\frac{\partial u}{\partial x} + \hat{j}\frac{\partial u}{\partial y}\right) = 0\), so \(a = 3\), \(b = -5\), and \(c = 0\). Parameterize each initial curve by \(s\), verify \(J \neq 0\), integrate the characteristic ODEs, and invert for \((t,s)\).</p>
+
+			<p><strong>Case 1 — Boundary Data \(u(0,y) = \sin(y)\):</strong></p>
+			<p><em>1. Parameterization &amp; Compatibility Check:</em> Set \(x_0(s) = 0\), \(y_0(s) = s\), and \(u_0(s) = \sin(s)\) at \(t = 0\). Checking the transversality determinant:</p>
+			\[
+				J = \begin{vmatrix}
+				a & b \\
+				\frac{dx_0}{ds} & \frac{dy_0}{ds}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				3 & -5 \\
+				0 & 1
+				\end{vmatrix} = 3 \neq 0
+			\]
+			<p><em>2. Integrating the Characteristic ODEs:</em></p>
+			<ul>
+				<li>\(\frac{dx}{dt} = 3 \implies x(t,s) = 3t + c_1(s)\). Using \(x(0,s) = 0\) gives \(c_1(s) = 0\), so \(x(t,s) = 3t \implies t = \frac{x}{3}\).</li>
+				<li>\(\frac{dy}{dt} = -5 \implies y(t,s) = -5t + c_2(s)\). Using \(y(0,s) = s\) gives \(c_2(s) = s\), so \(y(t,s) = -5t + s\).</li>
+				<li>\(\frac{du}{dt} = 0 \implies u(t,s) = c_3(s)\). Using \(u(0,s) = \sin(s)\) gives \(u(t,s) = \sin(s)\).</li>
+			</ul>
+			<p><em>3. Eliminating \((t,s)\):</em> Substituting \(t = \frac{x}{3}\) into \(y = -5t + s\) gives:</p>
+			\[
+				y = -5\left(\frac{x}{3}\right) + s \implies s = \frac{5x}{3} + y = \frac{5x + 3y}{3}
+			\]
+			<p>Hence \(u(x,y) = \sin\left(\frac{5x + 3y}{3}\right)\).</p>
+
+			<hr>
+
+			<p><strong>Case 2 — Initial Data \(u(x,0) = \sin(x)\):</strong></p>
+			<p><em>1. Parameterization &amp; Compatibility Check:</em> Set \(x_0(s) = s\), \(y_0(s) = 0\), and \(u_0(s) = \sin(s)\) at \(t = 0\). The Jacobian is \(J = \begin{vmatrix} 3 & -5 \\ 1 & 0 \end{vmatrix} = 5 \neq 0\), guaranteeing a unique solution.</p>
+			<p><em>2. Integrating the Characteristic ODEs:</em></p>
+			<ul>
+				<li>\(\frac{dx}{dt} = 3 \implies x(t,s) = 3t + c_1(s)\). Using \(x(0,s) = s\) gives \(c_1(s) = s\), so \(x(t,s) = 3t + s\).</li>
+				<li>\(\frac{dy}{dt} = -5 \implies y(t,s) = -5t + c_2(s)\). Using \(y(0,s) = 0\) gives \(c_2(s) = 0\), so \(y(t,s) = -5t \implies t = -\frac{y}{5}\).</li>
+				<li>\(\frac{du}{dt} = 0 \implies u(t,s) = c_3(s)\). Using \(u(0,s) = \sin(s)\) gives \(u(t,s) = \sin(s)\).</li>
+			</ul>
+			<p><em>3. Eliminating \((t,s)\):</em> Substituting \(t = -\frac{y}{5}\) into \(x = 3t + s\) gives:</p>
+			\[
+				x = 3\left(-\frac{y}{5}\right) + s \implies s = x + \frac{3y}{5} = \frac{5x + 3y}{5}
+			\]
+			<p>Hence \(u(x,y) = \sin\left(\frac{5x + 3y}{5}\right)\).</p>
+
+			<p><strong>Geometric Visualization:</strong> Both initial curves intersect the characteristic lines \(5x + 3y = \text{const.}\) (slope \(-\frac{5}{3}\)) transversally, propagating constant \(u\)-values along the vector \(\vec{V} = 3\hat{i} - 5\hat{j}\):</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="410" height="275" viewBox="0 0 410 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="205" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Cauchy Initial Curves &amp; Characteristic Rays (5x + 3y = const.)</text>
+
+				<!-- Axes -->
+				<line x1="35" y1="145" x2="365" y2="145" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="365,145 358,141 358,149" fill="#334155"/>
+				<text x="372" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="130" y1="262" x2="130" y2="30" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="130,30 126,37 134,37" fill="#334155"/>
+				<text x="119" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Highlighted Initial Curves -->
+				<!-- Case 1: y-axis (x = 0) -->
+				<line x1="130" y1="36" x2="130" y2="254" stroke="#2563eb" stroke-width="3.2"/>
+				<!-- Case 2: x-axis (y = 0) -->
+				<line x1="42" y1="145" x2="352" y2="145" stroke="#16a34a" stroke-width="3.2"/>
+
+				<!-- Parallel Characteristic Lines (slope = -5/3 in math coords => +5/3 in SVG) -->
+				<line x1="41.2" y1="32" x2="172" y2="250" stroke="#94a3b8" stroke-width="1.6"/>
+				<line x1="62.2" y1="32" x2="193" y2="250" stroke="#94a3b8" stroke-width="1.6"/>
+				<line x1="83.2" y1="32" x2="214" y2="250" stroke="#94a3b8" stroke-width="1.6"/>
+				<line x1="104.2" y1="32" x2="235" y2="250" stroke="#94a3b8" stroke-width="1.6"/>
+				<line x1="125.2" y1="32" x2="256" y2="250" stroke="#94a3b8" stroke-width="1.6"/>
+
+				<!-- Direction arrows along characteristics (direction +3, -5 => +dx, +dy in SVG) -->
+				<polygon points="163,200 156,195 162,191" fill="#475569"/>
+				<polygon points="184,200 177,195 183,191" fill="#475569"/>
+				<polygon points="205,200 198,195 204,191" fill="#475569"/>
+
+				<!-- Intersection nodes on Case 1 curve (x = 0) -->
+				<circle cx="130" cy="75" r="3.5" fill="#2563eb"/>
+				<circle cx="130" cy="110" r="3.5" fill="#2563eb"/>
+				<circle cx="130" cy="180" r="3.5" fill="#2563eb"/>
+
+				<!-- Intersection nodes on Case 2 curve (y = 0) -->
+				<circle cx="151" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="172" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="193" cy="145" r="3.5" fill="#16a34a"/>
+
+				<!-- Origin dot -->
+				<circle cx="130" cy="145" r="3.5" fill="#1e293b"/>
+
+				<!-- Labels -->
+				<text x="208" y="64" font-size="10.5" font-weight="bold" fill="#475569">Characteristics: 5x + 3y = const.</text>
+				<text x="208" y="78" font-size="10" fill="#64748b">Direction V = (3, −5)</text>
+
+				<!-- Legend -->
+				<rect x="235" y="198" width="162" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="243" y1="212" x2="263" y2="212" stroke="#2563eb" stroke-width="3"/>
+				<text x="268" y="216" font-size="10" fill="#1e293b">Case 1: x₀=0, y₀=s (J=3)</text>
+				<line x1="243" y1="229" x2="263" y2="229" stroke="#16a34a" stroke-width="3"/>
+				<text x="268" y="233" font-size="10" fill="#1e293b">Case 2: x₀=s, y₀=0 (J=5)</text>
+				<line x1="243" y1="246" x2="263" y2="246" stroke="#94a3b8" stroke-width="1.6"/>
+				<text x="268" y="250" font-size="10" fill="#475569">Characteristic rays</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> For Case 1 (\(u(0,y) = \sin(y)\)), \(u(x,y) = \sin\left(\frac{5x + 3y}{3}\right)\). For Case 2 (\(u(x,0) = \sin(x)\)), \(u(x,y) = \sin\left(\frac{5x + 3y}{5}\right)\).</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>PARAMETRIC CHARACTERISTICS: COUPLED ODE SYSTEMS</h3>
+
+		<p>When both coefficients \(a(x,y)\) and \(b(x,y)\) depend on the spatial coordinates, Lagrange's characteristic equations form a <strong>coupled system of ordinary differential equations</strong> in the curve parameter \(t\). Solving this system expresses \((x,y)\) parametrically in terms of \(t\) and the initial curve parameter \(s\).</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example 2</p>
+		<p>Use the parametric method of characteristics to solve the Cauchy problem</p>
+		\[
+			y\frac{\partial u}{\partial x} + x\frac{\partial u}{\partial y} = 0
+		\]
+		<p>subject to the initial condition \(u(x,0) = e^{-x^2}\) prescribed along the \(x\)-axis (\(y = 0\)).</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Compare the PDE with \(a\frac{\partial u}{\partial x} + b\frac{\partial u}{\partial y} = c\) where \(a = y\), \(b = x\), and \(c = 0\). Parameterize the initial line \(y = 0\) by \(s\), solve the coupled system \(\frac{dx}{dt} = y\) and \(\frac{dy}{dt} = x\), and eliminate \((t,s)\).</p>
+
+			<p><strong>1. Initial Curve Parameterization &amp; Compatibility Check:</strong> At \(t = 0\), parameterize the \(x\)-axis by \(s\):</p>
+			\[
+				x(0,s) = s, \qquad y(0,s) = 0, \qquad u(0,s) = e^{-s^2}
+			\]
+			<p>Verify the transversality (Jacobian) condition along the initial curve:</p>
+			\[
+				J = \begin{vmatrix}
+				a & b \\
+				\frac{dx_0}{ds} & \frac{dy_0}{ds}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				y & x \\
+				1 & 0
+				\end{vmatrix} = -x \neq 0 \quad (\text{for } x = s \neq 0)
+			\]
+
+			<p><strong>2. Solving the Coupled Characteristic ODEs:</strong> Along each characteristic curve, the coordinates evolve according to:</p>
+			\[
+				\frac{dx}{dt} = y, \qquad \frac{dy}{dt} = x, \qquad \frac{du}{dt} = 0
+			\]
+			<p>Differentiating \(\frac{dx}{dt} = y\) with respect to \(t\) decouples the equation for \(x\):</p>
+			\[
+				\frac{d^2 x}{dt^2} = \frac{dy}{dt} = x \implies \frac{d^2 x}{dt^2} - x = 0
+			\]
+			<p>Trying \(x(t) = e^{mt}\) yields the characteristic equation \(m^2 - 1 = 0 \implies m = \pm 1\). Thus, the general solution for \(x(t,s)\) and \(y(t,s) = \frac{dx}{dt}\) is:</p>
+			\[
+				x(t,s) = c_1(s)e^t + c_2(s)e^{-t} \tag{1}
+			\]
+			\[
+				y(t,s) = \frac{dx}{dt} = c_1(s)e^t - c_2(s)e^{-t} \tag{2}
+			\]
+
+			<p><strong>3. Applying the Initial Conditions (\(t = 0\)):</strong> Substituting \(t = 0\) into (1) and (2) gives a linear system for \(c_1(s)\) and \(c_2(s)\):</p>
+			\[
+				\begin{aligned}
+				x(0,s) &= c_1(s) + c_2(s) = s \\
+				y(0,s) &= c_1(s) - c_2(s) = 0
+				\end{aligned}
+				\implies c_1(s) = \frac{s}{2}, \quad c_2(s) = \frac{s}{2}
+			\]
+			<p>Integrating \(\frac{du}{dt} = 0\) gives \(u(t,s) = c_3(s)\), and setting \(t = 0\) yields \(c_3(s) = u(0,s) = e^{-s^2}\). Hence, the parametric solution is:</p>
+			\[
+				x(t,s) = \frac{s}{2}(e^t + e^{-t}), \qquad
+				y(t,s) = \frac{s}{2}(e^t - e^{-t}), \qquad
+				u(t,s) = e^{-s^2}
+			\]
+
+			<p><strong>4. Eliminating \((t,s)\) to Obtain \(u(x,y)\):</strong> Computing \(x^2 - y^2\) cancels the \(t\)-dependence via the hyperbolic identity \(\cosh^2 t - \sinh^2 t = 1\):</p>
+			\[
+				\begin{aligned}
+				x^2 - y^2 &= \frac{s^2}{4}\Big[(e^t + e^{-t})^2 - (e^t - e^{-t})^2\Big] \\
+				&= \frac{s^2}{4}\Big[(e^{2t} + e^{-2t} + 2) - (e^{2t} + e^{-2t} - 2)\Big] \\
+				&= \frac{s^2}{4}(4) = s^2
+				\end{aligned}
+			\]
+			<p>Therefore \(-s^2 = y^2 - x^2\). Substituting this into \(u(t,s) = e^{-s^2}\) gives the explicit solution:</p>
+			\[
+				u(x,y) = e^{y^2 - x^2}
+			\]
+
+			<p><strong>5. Parametric Characteristic Plot:</strong> Each point \((s, 0)\) on the \(x\)-axis flows along a hyperbolic branch \(\big(s\cosh t, \, s\sinh t\big)\) inside the wedges \(|y| &lt; |x|\), carrying the value \(u = e^{-s^2}\) unchanged:</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="410" height="280" viewBox="0 0 410 280" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="205" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Parametric Trajectories: x = s cosh(t), y = s sinh(t)</text>
+
+				<!-- Shaded Domain of Influence (|y| < |x|) -->
+				<polygon points="205,145 315,35 370,35 370,255 315,255" fill="#eff6ff" opacity="0.75"/>
+				<polygon points="205,145 95,35 40,35 40,255 95,255" fill="#eff6ff" opacity="0.75"/>
+
+				<!-- Asymptotes y = +/- x -->
+				<line x1="95" y1="255" x2="315" y2="35" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+				<line x1="95" y1="35" x2="315" y2="255" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+
+				<!-- Axes -->
+				<line x1="32" y1="145" x2="376" y2="145" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="376,145 369,141 369,149" fill="#334155"/>
+				<text x="383" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="205" y1="264" x2="205" y2="28" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="205,28 201,35 209,35" fill="#334155"/>
+				<text x="194" y="27" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Highlighted Initial Line y = 0 -->
+				<line x1="42" y1="145" x2="366" y2="145" stroke="#16a34a" stroke-width="2.6"/>
+
+				<!-- Right hyperbolic trajectories (s > 0) -->
+				<!-- s = 1 (vertex at x = 250) -->
+				<path d="M 301.8,230.7 L 274.4,197.9 L 255.7,168.4 L 250.0,145.0 L 255.7,121.6 L 274.4,92.1 L 301.8,59.3"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- s = 2 (vertex at x = 295) -->
+				<path d="M 338.7,244.0 L 325.4,224.9 L 302.3,182.0 L 295.0,145.0 L 302.3,108.0 L 325.4,65.1 L 338.7,46.0"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Left hyperbolic trajectories (s < 0) -->
+				<!-- s = -1 (vertex at x = 160) -->
+				<path d="M 108.2,59.3 L 135.6,92.1 L 154.3,121.6 L 160.0,145.0 L 154.3,168.4 L 135.6,197.9 L 108.2,230.7"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- s = -2 (vertex at x = 115) -->
+				<path d="M 71.3,46.0 L 84.6,65.1 L 107.7,108.0 L 115.0,145.0 L 107.7,182.0 L 84.6,224.9 L 71.3,244.0"
+						fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Direction arrows for increasing t (dy/dt = x) -->
+				<polygon points="276,89 269,93 275,97" fill="#2563eb"/>
+				<polygon points="327,62 320,66 326,70" fill="#2563eb"/>
+				<polygon points="134,201 141,197 135,193" fill="#2563eb"/>
+				<polygon points="83,228 90,224 84,220" fill="#2563eb"/>
+
+				<!-- Initial nodes at t = 0 along y = 0 -->
+				<circle cx="115" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="160" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="250" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="295" cy="145" r="3.5" fill="#16a34a"/>
+				<circle cx="205" cy="145" r="3" fill="#dc2626"/>
+
+				<!-- Node labels -->
+				<text x="250" y="158" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=1</text>
+				<text x="295" y="158" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=2</text>
+				<text x="160" y="158" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=−1</text>
+				<text x="115" y="158" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=−2</text>
+
+				<!-- Asymptote & Singular point callouts -->
+				<text x="319" y="42" font-size="9.5" fill="#475569">y = x</text>
+				<text x="205" y="136" text-anchor="middle" font-size="9" font-weight="bold" fill="#dc2626">J=0</text>
+
+				<!-- Legend -->
+				<rect x="132" y="218" width="146" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="139" y1="231" x2="159" y2="231" stroke="#16a34a" stroke-width="2.5"/>
+				<text x="164" y="235" font-size="9.5" fill="#1e293b">Initial line (t = 0, y = 0)</text>
+				<line x1="139" y1="246" x2="159" y2="246" stroke="#2563eb" stroke-width="2"/>
+				<text x="164" y="250" font-size="9.5" fill="#1e293b">Characteristics (u = e⁻ˢ²)</text>
+				<line x1="139" y1="261" x2="159" y2="261" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,2"/>
+				<text x="164" y="265" font-size="9.5" fill="#475569">Asymptotes y = ±x</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(u(x,y) = e^{y^2 - x^2}\), valid in the wedges \(|y| &lt; |x|\) swept out by characteristics intersecting the \(x\)-axis.</p>
+			</div>
+		</details>
+		</div>
+
+		<h3>QUASI-LINEAR &amp; INHOMOGENEOUS FIRST-ORDER PDEs</h3>
+
+		<p>When the characteristic speeds depend on the unknown function \(u\) itself—and the right-hand side \(c(x,y,u)\) is non-zero—the PDE is <strong>quasi-linear and inhomogeneous</strong>. Unlike homogeneous transport equations, \(u\) is no longer constant along characteristic curves; instead, \(u(t,s)\) evolves dynamically with the curve parameter \(t\), which in turn bends the characteristic trajectories in the \(x\)-\(y\) plane.</p>
+
+		<div class="problem">
+		<p class="problem-tag">Example 3</p>
+		<p>Use the parametric method of characteristics to solve the inhomogeneous quasi-linear Cauchy problem</p>
+		\[
+			u\frac{\partial u}{\partial x} + \frac{\partial u}{\partial y} = 1
+		\]
+		<p>subject to the initial condition \(u(x,0) = x\) prescribed along the \(x\)-axis (\(y = 0\)).</p>
+
+		<details class="solution">
+			<summary>Solution</summary>
+			<div class="solution-body">
+			<p><strong>Idea:</strong> Compare the PDE with \(a(x,y,u)\frac{\partial u}{\partial x} + b(x,y,u)\frac{\partial u}{\partial y} = c(x,y,u)\) where \(a = u\), \(b = 1\), and \(c = 1\). Because \(\frac{dx}{dt} = u\) depends on \(u\), integrate \(\frac{du}{dt} = 1\) first and substitute \(u(t,s)\) into the differential equation for \(x(t,s)\).</p>
+
+			<p><strong>1. Initial Curve Parameterization &amp; Compatibility Check:</strong> At \(t = 0\), parameterize the \(x\)-axis by \(s\):</p>
+			\[
+				x(0,s) = s, \qquad y(0,s) = 0, \qquad u(0,s) = s
+			\]
+			<p>Verify the transversality (Jacobian) condition along the initial curve:</p>
+			\[
+				J = \begin{vmatrix}
+				a & b \\
+				\frac{dx_0}{ds} & \frac{dy_0}{ds}
+				\end{vmatrix}
+				= \begin{vmatrix}
+				u_0(s) & 1 \\
+				1 & 0
+				\end{vmatrix}
+				= \begin{vmatrix}
+				s & 1 \\
+				1 & 0
+				\end{vmatrix} = -1 \neq 0
+			\]
+			<p>Since \(J = -1 \neq 0\) everywhere on \(y = 0\), a unique local solution exists for all \(s \in \mathbb{R}\).</p>
+
+			<p><strong>2. Integrating Lagrange's Characteristic ODEs:</strong> Along each characteristic ray, the system is:</p>
+			\[
+				\frac{dx}{dt} = u, \qquad \frac{dy}{dt} = 1, \qquad \frac{du}{dt} = 1
+			\]
+			<ul>
+				<li><strong>Solve for \(u(t,s)\) and \(y(t,s)\):</strong> Integrating \(\frac{du}{dt} = 1\) and \(\frac{dy}{dt} = 1\) with respect to \(t\) gives:
+				\[
+					u(t,s) = t + c_3(s), \qquad y(t,s) = t + c_2(s)
+				\]
+				</li>
+				<li><strong>Substitute \(u(t,s)\) into \(\frac{dx}{dt} = u\):</strong>
+				\[
+					\frac{dx}{dt} = t + c_3(s)
+				\]
+				Integrating a second time with respect to \(t\) yields a quadratic trajectory in \(t\):
+				\[
+					x(t,s) = \frac{t^2}{2} + t\,c_3(s) + c_1(s)
+				\]
+				</li>
+			</ul>
+
+			<p><strong>3. Applying the Initial Conditions (\(t = 0\)):</strong></p>
+			<ul>
+				<li>\(u(0,s) = 0 + c_3(s) = s \implies c_3(s) = s\)</li>
+				<li>\(y(0,s) = 0 + c_2(s) = 0 \implies c_2(s) = 0\)</li>
+				<li>\(x(0,s) = 0 + 0 + c_1(s) = s \implies c_1(s) = s\)</li>
+			</ul>
+			<p>Substituting these functions of \(s\) back yields the complete parametric solution:</p>
+			\[
+				x(t,s) = \frac{t^2}{2} + st + s = \frac{t^2}{2} + s(t + 1), \qquad y(t,s) = t, \qquad u(t,s) = t + s
+			\]
+
+			<p><strong>4. Eliminating \((t,s)\) to Obtain \(u(x,y)\) Explicitly:</strong> From \(y(t,s) = t\), we have \(t = y\). Substituting \(t = y\) into \(x(t,s)\) lets us solve for \(s\):</p>
+			\[
+				x = \frac{y^2}{2} + s(y + 1) \implies s(y + 1) = x - \frac{y^2}{2} \implies s = \frac{2x - y^2}{2(y + 1)}, \quad y \neq -1
+			\]
+			<p>Finally, substituting \(t = y\) and \(s\) into \(u(t,s) = t + s\) gives:</p>
+			\[
+				u(x,y) = y + \frac{2x - y^2}{2(y + 1)} = \frac{2y(y + 1) + 2x - y^2}{2(y + 1)} = \frac{y^2 + 2y + 2x}{2(y + 1)}
+			\]
+
+			<p><strong>5. Parabolic Characteristic Plot:</strong> Because \(\frac{dx}{dt} = u = t + s\) accelerates linearly, the characteristics bend into parabolas \(x = \frac{1}{2}y^2 + s(y + 1)\). For \(y &gt; 0\) they fan outward smoothly, whereas backward in \(y\) all characteristics focus at the singular point \(\left(\frac{1}{2}, -1\right)\) on the blow-up line \(y = -1\):</p>
+
+			<div style="display: flex; justify-content: center; margin: 14px 0;">
+				<svg width="415" height="285" viewBox="0 0 415 285" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+				<text x="207" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Parabolic Characteristics: x = ½ y² + s(y + 1)</text>
+
+				<!-- Singular line y = -1 -->
+				<line x1="36" y1="230" x2="375" y2="230" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5,3"/>
+				<text x="372" y="224" text-anchor="end" font-size="9.5" font-weight="bold" fill="#dc2626">Singular line: y = −1</text>
+
+				<!-- Axes -->
+				<line x1="36" y1="175" x2="380" y2="175" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="380,175 373,171 373,179" fill="#334155"/>
+				<text x="387" y="179" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+				<line x1="140" y1="268" x2="140" y2="30" stroke="#334155" stroke-width="1.4"/>
+				<polygon points="140,30 136,37 144,37" fill="#334155"/>
+				<text x="129" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+				<!-- Highlighted Initial Line y = 0 -->
+				<line x1="42" y1="175" x2="366" y2="175" stroke="#16a34a" stroke-width="2.6"/>
+
+				<!-- Parabolic Characteristic Curves x = 0.5*y^2 + s*(y+1) -->
+				<!-- s = -1 -->
+				<polyline points="206.2,252 164,230 122,202.5 92,175 74,147.5 68,120 74,92.5 92,65"
+							fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- s = 0 -->
+				<polyline points="187.0,252 164,230 146,202.5 140,175 146,147.5 164,120 194,92.5 236,65"
+							fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- s = 1 -->
+				<polyline points="167.8,252 164,230 170,202.5 188,175 218,147.5 260,120 314,92.5 345.5,78.8"
+							fill="none" stroke="#2563eb" stroke-width="2"/>
+				<!-- s = 2 -->
+				<polyline points="148.6,252 164,230 194,202.5 236,175 290,147.5 341.8,125.5"
+							fill="none" stroke="#2563eb" stroke-width="2"/>
+
+				<!-- Upward flow arrows (dy/dt = 1) -->
+				<polygon points="74,92.5 69,99 77,100" fill="#2563eb"/>
+				<polygon points="194,92.5 186,96 192,101" fill="#2563eb"/>
+				<polygon points="260,120 252,122 257,128" fill="#2563eb"/>
+				<polygon points="315,137 307,138 311,144" fill="#2563eb"/>
+
+				<!-- Initial nodes at t = 0 along y = 0 -->
+				<circle cx="92" cy="175" r="3.5" fill="#16a34a"/>
+				<circle cx="140" cy="175" r="3.5" fill="#16a34a"/>
+				<circle cx="188" cy="175" r="3.5" fill="#16a34a"/>
+				<circle cx="236" cy="175" r="3.5" fill="#16a34a"/>
+
+				<!-- Node labels -->
+				<text x="92" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=−1</text>
+				<text x="152" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=0</text>
+				<text x="188" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=1</text>
+				<text x="236" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">s=2</text>
+
+				<!-- Focus / shock intersection point at (1/2, -1) -->
+				<circle cx="164" cy="230" r="4.2" fill="#dc2626"/>
+				<text x="164" y="244" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#dc2626">Focus (½, −1)</text>
+
+				<!-- Legend -->
+				<rect x="236" y="34" width="164" height="52" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+				<line x1="243" y1="47" x2="263" y2="47" stroke="#16a34a" stroke-width="2.5"/>
+				<text x="268" y="51" font-size="9.5" fill="#1e293b">Initial curve: u(x,0) = x</text>
+				<line x1="243" y1="62" x2="263" y2="62" stroke="#2563eb" stroke-width="2"/>
+				<text x="268" y="66" font-size="9.5" fill="#1e293b">Characteristics (u = t + s)</text>
+				<line x1="243" y1="77" x2="263" y2="77" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,2"/>
+				<text x="268" y="81" font-size="9.5" fill="#dc2626">Singularity (y = −1)</text>
+				</svg>
+			</div>
+
+			<p class="answer"><strong>Answer:</strong> \(u(x,y) = \dfrac{y^2 + 2y + 2x}{2(y + 1)}\), defined smoothly for all \(y &gt; -1\).</p>
+			</div>
+		</details>
+		</div>
+
+      	<hr>
+    </div>
+</body>

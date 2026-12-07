@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>One-Dimensional Heat Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="8.html" rel="prev">\(\leftarrow\) CTCS Scheme for the 1D Wave Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="10.html" rel="next">Separation of Variables: Heat Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>One-Dimensional Heat Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <h3>1D HEAT EQUATION ON AN INFINITE DOMAIN</h3>
+
+<p>The one-dimensional heat (diffusion) equation describes how temperature \(u(x, t)\) evolves over time along an infinitely long rod with thermal diffusivity \(\alpha > 0\):</p>
+\[
+  \frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, \quad x \in \mathbb{R}, \quad t > 0
+\]
+<p>subject to an initial temperature profile \(u(x, 0) = \phi(x)\) for \(x \in \mathbb{R}\) that decays to zero at infinity.</p>
+
+<svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style="max-width: 480px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="480" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Axes -->
+  <line x1="45" y1="150" x2="435" y2="150" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="435,146 443,150 435,154" fill="#475569"/>
+  <polygon points="45,146 37,150 45,154" fill="#475569"/>
+  <line x1="240" y1="162" x2="240" y2="30" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="236,30 240,22 244,30" fill="#475569"/>
+  <!-- Bell curve initial profile -->
+  <path d="M 65 149 C 145 149, 185 52, 240 52 C 295 52, 335 149, 415 149" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Labels -->
+  <text x="32" y="154" text-anchor="end" font-size="12" fill="#334155">−∞</text>
+  <text x="448" y="154" text-anchor="start" font-size="12" fill="#334155">+∞</text>
+  <text x="250" y="38" text-anchor="start" font-size="12" font-weight="600" fill="#1e40af">u(x, 0) = φ(x)</text>
+  <text x="240" y="184" text-anchor="middle" font-size="12" fill="#475569">Localized Initial Temperature Distribution φ(x) on x ∈ (−∞, ∞)</text>
+</svg>
+
+<h4>Fourier Transform Reduction</h4>
+
+<p>Applying the spatial Fourier transform \(\hat{u}(k, t) = \int_{-\infty}^{\infty} u(x, t) e^{-ikx}\,dx\) converts spatial derivatives into algebraic multiplication by \(ik\) (so \(\frac{\partial^2}{\partial x^2} \mapsto -k^2\)). This reduces the PDE to a family of first-order linear ODEs in time, analogous to \(\frac{dy}{dt} + \alpha k^2 y = 0\):</p>
+\[
+  \frac{\partial \hat{u}(k, t)}{\partial t} + \alpha k^2 \hat{u}(k, t) = 0
+\]
+
+<hr>
+
+
+<h3>1D HEAT EQUATION WITH A PIECEWISE INITIAL PROFILE</h3>
+
+<p>When a finite rod of length \(L = 1\) has its ends held at zero temperature and starts with a continuous, piecewise-linear ("triangular" or "tent") initial temperature distribution, the sharp corner at the midpoint \(x = \frac{1}{2}\) immediately smooths out for \(t > 0\) as higher-frequency Fourier modes decay faster than the fundamental mode.</p>
+
+<svg viewBox="0 0 500 235" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="500" height="235" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Axes -->
+  <line x1="80" y1="185" x2="455" y2="185" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="455,181 463,185 455,189" fill="#475569"/>
+  <line x1="80" y1="185" x2="80" y2="30" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="76,30 80,22 84,30" fill="#475569"/>
+  <!-- Dashed guide lines for peak -->
+  <line x1="260" y1="50" x2="260" y2="185" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>
+  <line x1="80" y1="50" x2="260" y2="50" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>
+  <!-- Triangular profile -->
+  <polygon points="80,185 260,50 440,185" fill="#dbeafe" fill-opacity="0.55"/>
+  <polyline points="80,185 260,50 440,185" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Key points -->
+  <circle cx="80" cy="185" r="4.5" fill="#0f172a"/>
+  <circle cx="260" cy="50" r="5" fill="#dc2626"/>
+  <circle cx="440" cy="185" r="4.5" fill="#0f172a"/>
+  <!-- Labels -->
+  <text x="68" y="54" text-anchor="end" font-size="11.5" fill="#334155">1.0</text>
+  <text x="68" y="189" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+  <text x="80" y="203" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+  <text x="260" y="203" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">1/2</text>
+  <text x="440" y="203" text-anchor="middle" font-size="11.5" fill="#334155">1</text>
+  <text x="468" y="189" text-anchor="start" font-size="12" font-weight="600" fill="#334155">x</text>
+  <text x="68" y="28" text-anchor="end" font-size="12" font-weight="600" fill="#334155">u(x,0)</text>
+  <text x="155" y="108" text-anchor="end" font-size="12" font-weight="600" fill="#1e40af">u = 2x</text>
+  <text x="365" y="108" text-anchor="start" font-size="12" font-weight="600" fill="#1e40af">u = 2(1 − x)</text>
+  <text x="260" y="223" text-anchor="middle" font-size="12" fill="#475569">Piecewise-Linear Initial Temperature Distribution u(x, 0)</text>
+</svg>
+
+<div class="problem">
+<p class="problem-tag">Problem 1</p>
+<p>Solve the one-dimensional heat equation on the unit interval \(0 < x < 1\):</p>
+\[
+  \frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+\]
+<p>subject to homogeneous Dirichlet boundary conditions and a piecewise-linear initial temperature profile:</p>
+<ul>
+  <li><strong>Boundary Conditions (B.C.):</strong> \(u(0, t) = 0, \quad u(1, t) = 0 \quad \forall t > 0\)</li>
+  <li><strong>Initial Condition (I.C.):</strong>
+    \[
+      u(x, 0) = \begin{cases} 2x, & 0 < x < \frac{1}{2} \\ 2(1 - x), & \frac{1}{2} < x < 1 \end{cases}
+    \]
+  </li>
+</ul>
+
+<details class="solution">
+<summary>Solution</summary>
+<div class="solution-body">
+<p><strong>Step 1 — Separation of variables:</strong> Seek non-trivial product solutions of the form \(u(x, t) = X(x)T(t)\). Computing the derivatives \(\frac{\partial u}{\partial t} = X(x)\frac{dT}{dt}\) and \(\frac{\partial^2 u}{\partial x^2} = T(t)\frac{d^2 X}{dx^2}\) and substituting into the PDE gives:</p>
+\[
+  \frac{1}{X(x)}\frac{d^2 X}{dx^2} = \frac{1}{T(t)}\frac{dT}{dt} = \lambda
+\]
+<p>Applying \(u(0, t) = 0\) and \(u(1, t) = 0\) yields the spatial boundary-value problem and temporal ODE:</p>
+\[
+  \frac{d^2 X}{dx^2} - \lambda X(x) = 0, \quad X(0) = 0 = X(1) \qquad \text{and} \qquad \frac{dT}{dt} - \lambda T(t) = 0
+\]
+
+<p><strong>Step 2 — Eigenvalue analysis for \(X(x)\):</strong></p>
+<ul>
+  <li><strong>Case (i) \(\lambda = 0\):</strong> \(\frac{d^2 X}{dx^2} = 0 \implies X(x) = c_1 + c_2 x\). The conditions \(X(0) = 0\) and \(X(1) = 0\) force \(c_1 = 0\) and \(c_2 = 0\) (trivial solution).</li>
+  <li><strong>Case (ii) \(\lambda > 0\):</strong> Set \(\lambda = p^2\) with \(p \in \mathbb{R} \setminus \{0\}\). Trying \(X(x) = e^{mx}\) gives \(m^2 - p^2 = 0 \implies m = \pm p\), so \(X(x) = c_1 e^{px} + c_2 e^{-px}\). Applying \(X(0) = 0\) and \(X(1) = 0\) again yields \(c_1 = c_2 = 0\) (trivial solution).</li>
+  <li><strong>Case (iii) \(\lambda < 0\):</strong> Set \(\lambda = -p^2\) with \(p \in \mathbb{R} \setminus \{0\}\). Trying \(X(x) = e^{mx}\) gives \(m^2 + p^2 = 0 \implies m = \pm ip\), so:
+    \[
+      X(x) = c_1 \cos(px) + c_2 \sin(px)
+    \]
+    From \(X(0) = 0\), we get \(c_1 = 0\). From \(X(1) = 0\), we get \(c_2 \sin(p) = 0\). For non-trivial solutions (\(c_2 \ne 0\)), \(\sin(p) = 0 \implies p = n\pi\) for \(n = 1, 2, 3, \dots\) Thus:
+    \[
+      \lambda_n = -n^2\pi^2, \qquad X_n(x) = c_2 \sin(n\pi x), \quad n = 1, 2, 3, \dots
+    \]
+  </li>
+</ul>
+
+<p><strong>Step 3 — Solve the temporal ODE:</strong> Substituting \(\lambda_n = -n^2\pi^2\) into the time equation gives:</p>
+\[
+  \frac{dT}{dt} + n^2\pi^2 T(t) = 0
+\]
+<p>Trying \(T(t) = e^{mt}\) gives \(m + n^2\pi^2 = 0 \implies m = -n^2\pi^2\), hence:</p>
+\[
+  T_n(t) = e^{-n^2\pi^2 t}
+\]
+
+<p><strong>Step 4 — Superposition and Fourier sine coefficients:</strong> By linearity, the general solution is the infinite series:</p>
+\[
+  u(x, t) = \sum_{n=1}^{\infty} B_n \sin(n\pi x) e^{-n^2\pi^2 t}
+\]
+<p>Setting \(t = 0\) and matching the piecewise initial condition \(u(x, 0) = \sum_{n=1}^{\infty} B_n \sin(n\pi x)\) gives the Fourier sine coefficients:</p>
+\[
+  B_n = 2 \left[ \int_{0}^{1/2} 2x \sin(n\pi x)\,dx + \int_{1/2}^{1} 2(1 - x)\sin(n\pi x)\,dx \right]
+\]
+<p>Integrating each piece by parts:</p>
+\[
+  \begin{aligned}
+  \int_{0}^{1/2} 2x \sin(n\pi x)\,dx &= \left[ -\frac{2x \cos(n\pi x)}{n\pi} + \frac{2\sin(n\pi x)}{n^2\pi^2} \right]_{0}^{1/2} = -\frac{\cos(n\pi/2)}{n\pi} + \frac{2\sin(n\pi/2)}{n^2\pi^2} \\[6pt]
+  \int_{1/2}^{1} 2(1 - x)\sin(n\pi x)\,dx &= \left[ -\frac{2(1 - x)\cos(n\pi x)}{n\pi} - \frac{2\sin(n\pi x)}{n^2\pi^2} \right]_{1/2}^{1} = +\frac{\cos(n\pi/2)}{n\pi} + \frac{2\sin(n\pi/2)}{n^2\pi^2}
+  \end{aligned}
+\]
+<p>Notice that the \(\frac{\cos(n\pi/2)}{n\pi}\) boundary terms at \(x = \frac{1}{2}\) cancel out upon addition, leaving:</p>
+\[
+  B_n = 2 \left[ \frac{4\sin(n\pi/2)}{n^2\pi^2} \right] = \frac{8\sin(n\pi/2)}{n^2\pi^2}
+\]
+
+<p><strong>Step 5 — Simplify for odd and even modes:</strong> Since \(\sin(n\pi/2) = 0\) for all even \(n\), and \(\sin\left(\frac{(2k+1)\pi}{2}\right) = (-1)^k\) for odd \(n = 2k + 1\) (\(k = 0, 1, 2, \dots\)), only odd harmonics survive:</p>
+\[
+  u(x, t) = \sum_{n=1}^{\infty} \frac{8\sin(n\pi/2)}{n^2\pi^2} \sin(n\pi x) e^{-n^2\pi^2 t} = \frac{8}{\pi^2} \sum_{k=0}^{\infty} \frac{(-1)^k}{(2k+1)^2} \sin\big((2k+1)\pi x\big) e^{-(2k+1)^2\pi^2 t}
+\]
+
+<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="520" height="250" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Axes -->
+  <line x1="80" y1="195" x2="460" y2="195" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="460,191 468,195 460,199" fill="#475569"/>
+  <line x1="80" y1="195" x2="80" y2="35" stroke="#475569" stroke-width="1.8"/>
+  <polygon points="76,35 80,27 84,35" fill="#475569"/>
+  <!-- t = 0 tent -->
+  <polyline points="80,195 260,55 440,195" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+  <!-- t = 0.01 smoothed curve -->
+  <path d="M 80 195 C 190 56, 330 56, 440 195" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+  <!-- t = 0.05 damped curve -->
+  <path d="M 80 195 C 190 102, 330 102, 440 195" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+  <!-- t -> infinity -->
+  <line x1="80" y1="195" x2="440" y2="195" stroke="#64748b" stroke-width="2.4" stroke-dasharray="6,4"/>
+  <!-- Endpoints -->
+  <circle cx="80" cy="195" r="4.5" fill="#0f172a"/>
+  <circle cx="440" cy="195" r="4.5" fill="#0f172a"/>
+  <!-- Labels -->
+  <text x="68" y="59" text-anchor="end" font-size="11.5" fill="#334155">1.0</text>
+  <line x1="76" y1="55" x2="84" y2="55" stroke="#475569" stroke-width="1.5"/>
+  <text x="68" y="199" text-anchor="end" font-size="11.5" fill="#334155">0</text>
+  <text x="80" y="213" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+  <text x="260" y="213" text-anchor="middle" font-size="11.5" fill="#334155">0.5</text>
+  <text x="440" y="213" text-anchor="middle" font-size="11.5" fill="#334155">1.0</text>
+  <text x="474" y="199" text-anchor="start" font-size="12" font-weight="600" fill="#334155">x</text>
+  <text x="68" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#334155">u(x,t)</text>
+  <!-- Legend -->
+  <g font-size="11" fill="#334155">
+    <line x1="365" y1="44" x2="387" y2="44" stroke="#dc2626" stroke-width="2.4"/>
+    <text x="393" y="48">t = 0 (tent)</text>
+    <line x1="365" y1="63" x2="387" y2="63" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="393" y="67">t = 0.01</text>
+    <line x1="365" y1="82" x2="387" y2="82" stroke="#0d9488" stroke-width="2.2"/>
+    <text x="393" y="86">t = 0.05</text>
+    <line x1="365" y1="101" x2="387" y2="101" stroke="#64748b" stroke-width="2.4" stroke-dasharray="5,3"/>
+    <text x="393" y="105">t → ∞ (u → 0)</text>
+  </g>
+  <text x="260" y="236" text-anchor="middle" font-size="12" fill="#475569">Smoothing of the Sharp Corner and Exponential Decay of u(x, t)</text>
+</svg>
+
+<p class="answer"><strong>Answer:</strong> The solution is \(u(x, t) = \dfrac{8}{\pi^2} \displaystyle\sum_{k=0}^{\infty} \dfrac{(-1)^k}{(2k+1)^2} \sin\big((2k+1)\pi x\big) e^{-(2k+1)^2\pi^2 t}\).</p>
+</div>
+</details>
+</div>
+
+
+        <hr>
+    </div>
+</body>

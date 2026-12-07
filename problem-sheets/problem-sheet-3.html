@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Problem Sheet 3</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn home" href="../index.html">Contents</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Problem Sheet 3</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <div class="problem">
+            
+            <div class="problem">
+    <p class="problem-tag">Problem 1</p>
+    <p>Find the half range cosine series representation of \(\phi(x) = x, \; 0 < x < \pi\).</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Even Periodic Extension &amp; Half-Range Cosine Series Formula</h3>
+            <p>To represent \(\phi(x) = x\) defined on the half-range interval \((0, \pi)\) as a Fourier cosine series, we construct its <strong>even extension</strong> \(\tilde{\phi}(x)\) onto the symmetric interval \((-\pi, \pi)\) (with half-period \(L = \pi\)):</p>
+            \[
+            \tilde{\phi}(x) = \begin{cases} -x, & -\pi < x < 0 \\ x, & 0 \le x < \pi \end{cases} \quad \big(\text{i.e., } \tilde{\phi}(x) = |x|\big)
+            \]
+            <p>and extend it periodically outside \((-\pi, \pi)\) with period \(2L = 2\pi\) so that \(\tilde{\phi}(x + 2\pi) = \tilde{\phi}(x)\) for all \(x \in \mathbb{R}\).</p>
+
+            <p>The general Fourier series of \(\tilde{\phi}(x)\) on \((-L, L)\) with \(L = \pi\) is:</p>
+            \[
+            \tilde{\phi}(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} \left[ A_n \cos\left(\frac{n\pi x}{L}\right) + B_n \sin\left(\frac{n\pi x}{L}\right) \right] = \frac{A_0}{2} + \sum_{n=1}^{\infty} \big[ A_n \cos(nx) + B_n \sin(nx) \big]
+            \]
+
+            <p><strong>Vanishing of the Sine Coefficients (\(B_n = 0\)):</strong><br>
+            Because \(\tilde{\phi}(x)\) is an even function (\(\tilde{\phi}(-x) = \tilde{\phi}(x)\)) and \(\sin(nx)\) is an odd function, their product \(\tilde{\phi}(x)\sin(nx)\) is an odd function on \((-\pi, \pi)\). Therefore:</p>
+            \[
+            B_n = \frac{1}{\pi}\int_{-\pi}^{\pi} \tilde{\phi}(x)\sin(nx)\,dx = 0 \quad \text{for all } n = 1, 2, 3, \dots
+            \]
+            <p>Thus, the half-range cosine series representation on \((0, \pi)\) takes the form:</p>
+            \[
+            \phi(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} A_n \cos(nx), \quad 0 < x < \pi
+            \]
+
+            <h3>2. Evaluation of the Fourier Cosine Coefficients</h3>
+
+            <p><strong>Step 1: Compute \(A_0\)</strong><br>
+            Since \(\tilde{\phi}(x)\) is even, its integral over \((-\pi, \pi)\) is twice its integral over \((0, \pi)\):</p>
+            \[
+            A_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} \tilde{\phi}(x)\,dx = \frac{2}{\pi}\int_{0}^{\pi} \phi(x)\,dx = \frac{2}{\pi}\int_{0}^{\pi} x\,dx
+            \]
+            \[
+            A_0 = \frac{2}{\pi}\left[\frac{x^2}{2}\right]_0^{\pi} = \frac{2}{\pi}\left(\frac{\pi^2}{2} - 0\right) = \pi
+            \]
+            <p>Hence, the constant term in the series is \(\frac{A_0}{2} = \frac{\pi}{2}\).</p>
+
+            <p><strong>Step 2: Compute \(A_n\) (\(n \ge 1\))</strong><br>
+            Using the evenness of \(\tilde{\phi}(x)\cos(nx)\):</p>
+            \[
+            A_n = \frac{1}{\pi}\int_{-\pi}^{\pi} \tilde{\phi}(x)\cos(nx)\,dx = \frac{2}{\pi}\int_{0}^{\pi} x\cos(nx)\,dx
+            \]
+            <p>Applying integration by parts (\(\int u\,dv = uv - \int v\,du\)) with \(u = x \implies du = dx\) and \(dv = \cos(nx)\,dx \implies v = \frac{\sin(nx)}{n}\):</p>
+            \[
+            \begin{aligned}
+            A_n &= \frac{2}{\pi}\left[ \left. x \cdot \frac{\sin(nx)}{n} \right|_0^{\pi} - \int_{0}^{\pi} \frac{\sin(nx)}{n}\,dx \right] \\
+            &= \frac{2}{\pi}\left[ \frac{x\sin(nx)}{n} + \frac{\cos(nx)}{n^2} \right]_0^{\pi}
+            \end{aligned}
+            \]
+            <p>Evaluating at the limits \(x = \pi\) and \(x = 0\) (recalling that \(\sin(n\pi) = 0\), \(\sin(0) = 0\), \(\cos(n\pi) = (-1)^n\), and \(\cos(0) = 1\)):</p>
+            \[
+            \begin{aligned}
+            A_n &= \frac{2}{\pi}\left[ \left(0 + \frac{(-1)^n}{n^2}\right) - \left(0 + \frac{1}{n^2}\right) \right] \\
+            &= \frac{2}{\pi}\left[\frac{(-1)^n - 1}{n^2}\right]
+            \end{aligned}
+            \]
+
+            <p><strong>Simplifying \(A_n\) by Parity of \(n\):</strong></p>
+            <ul>
+                <li>For <strong>even \(n\)</strong> (\(n = 2k\), \(k = 1, 2, 3, \dots\)): \((-1)^{2k} - 1 = 1 - 1 = 0 \implies A_{2k} = 0\).</li>
+                <li>For <strong>odd \(n\)</strong> (\(n = 2k - 1\), \(k = 1, 2, 3, \dots\)): \((-1)^{2k-1} - 1 = -1 - 1 = -2 \implies A_{2k-1} = -\dfrac{4}{\pi(2k-1)^2}\).</li>
+            </ul>
+
+            <h3>3. Half-Range Cosine Series Representation</h3>
+            <p>Substituting \(A_0\) and \(A_n\) into the Fourier cosine expansion gives:</p>
+            \[
+            \phi(x) = \frac{\pi}{2} + \sum_{n=1}^{\infty} \frac{2}{\pi}\left[\frac{(-1)^n - 1}{n^2}\right] \cos(nx), \quad 0 < x < \pi
+            \]
+            <p>Writing out only the non-zero odd terms (\(n = 2k - 1\)):</p>
+            \[
+            \phi(x) = \frac{\pi}{2} - \frac{4}{\pi}\sum_{k=1}^{\infty} \frac{\cos\big((2k-1)x\big)}{(2k-1)^2} = \frac{\pi}{2} - \frac{4}{\pi}\left(\cos x + \frac{\cos 3x}{3^2} + \frac{\cos 5x}{5^2} + \cdots\right), \quad 0 < x < \pi
+            \]
+            <p><em>(Remark: Since the even periodic extension \(\tilde{\phi}(x) = |x|\) is continuous everywhere on \(\mathbb{R}\) with a piecewise continuous derivative, this half-range cosine series converges uniformly to \(x\) on the entire closed interval \([0, \pi]\).)</em></p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 2</p>
+    <p>Using central difference approximations obtain the system of equations of the type \(AU = b\) to solve the following Laplace equation, with \(\Delta x = \Delta y = \frac{1}{3}\)</p>
+    \[
+    \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0, \quad 0 < x < 1, \quad 0 < y < 1,
+    \]
+    <p>and \(u(x,0) = x, \; u(x,1) = 0\) on \(0 \le x \le 1\) and \(u(0,y) = 0, \; u(1,y) = 0\) on \(0 \le y \le 1\).</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Grid Discretization, Interior Nodes &amp; Boundary Values</h3>
+            <p>We partition the unit square domain \([0, 1] \times [0, 1]\) using uniform step sizes \(\Delta x = \Delta y = h = \frac{1}{3}\). This divides both intervals \([0, 1]\) into \(N = \frac{1 - 0}{1/3} = 3\) subintervals:</p>
+            <ul>
+                <li><strong>Spatial grid nodes along \(x\) (\(x_i = i\Delta x\), \(i = 0, 1, 2, 3\)):</strong>
+                    \[
+                    x_0 = 0, \qquad x_1 = \frac{1}{3}, \qquad x_2 = \frac{2}{3}, \qquad x_3 = 1
+                    \]
+                </li>
+                <li><strong>Spatial grid nodes along \(y\) (\(y_j = j\Delta y\), \(j = 0, 1, 2, 3\)):</strong>
+                    \[
+                    y_0 = 0, \qquad y_1 = \frac{1}{3}, \qquad y_2 = \frac{2}{3}, \qquad y_3 = 1
+                    \]
+                </li>
+            </ul>
+
+            <p>Let \(U_{i,j} \approx u(x_i, y_j)\) denote the numerical approximation at grid point \((x_i, y_j)\). Nodes with \(i \in \{0, 3\}\) or \(j \in \{0, 3\}\) lie on the boundary of the square, leaving <strong>4 interior unknowns</strong>:</p>
+            \[
+            U_{1,1} \approx u\!\left(\frac{1}{3}, \frac{1}{3}\right), \quad U_{2,1} \approx u\!\left(\frac{2}{3}, \frac{1}{3}\right), \quad U_{1,2} \approx u\!\left(\frac{1}{3}, \frac{2}{3}\right), \quad U_{2,2} \approx u\!\left(\frac{2}{3}, \frac{2}{3}\right)
+            \]
+
+            <p><strong>Evaluation of Dirichlet Boundary Conditions:</strong></p>
+            <ul>
+                <li><strong>Bottom boundary (\(y = 0\), \(j = 0\)):</strong> \(u(x, 0) = x\) for \(0 \le x \le 1 \implies\)
+                    \[
+                    U_{1,0} = u\!\left(\frac{1}{3}, 0\right) = \frac{1}{3}, \qquad U_{2,0} = u\!\left(\frac{2}{3}, 0\right) = \frac{2}{3}
+                    \]
+                </li>
+                <li><strong>Top boundary (\(y = 1\), \(j = 3\)):</strong> \(u(x, 1) = 0\) for \(0 \le x \le 1 \implies\)
+                    \[
+                    U_{1,3} = u\!\left(\frac{1}{3}, 1\right) = 0, \qquad U_{2,3} = u\!\left(\frac{2}{3}, 1\right) = 0
+                    \]
+                </li>
+                <li><strong>Left boundary (\(x = 0\), \(i = 0\)):</strong> \(u(0, y) = 0\) for \(0 \le y \le 1 \implies\)
+                    \[
+                    U_{0,1} = u\!\left(0, \frac{1}{3}\right) = 0, \qquad U_{0,2} = u\!\left(0, \frac{2}{3}\right) = 0
+                    \]
+                </li>
+                <li><strong>Right boundary (\(x = 1\), \(i = 3\)):</strong> \(u(1, y) = 0\) for \(0 \le y \le 1 \implies\)
+                    \[
+                    U_{3,1} = u\!\left(1, \frac{1}{3}\right) = 0, \qquad U_{3,2} = u\!\left(1, \frac{2}{3}\right) = 0
+                    \]
+                </li>
+            </ul>
+
+            <h3>2. Five-Point Central Difference Discretization</h3>
+            <p>At each interior grid node \((x_i, y_j)\), we approximate the second-order partial derivatives using second-order central difference formulas:</p>
+            \[
+            \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i, y_j)} \approx \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}, \qquad \left.\frac{\partial^2 u}{\partial y^2}\right|_{(x_i, y_j)} \approx \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta y)^2}
+            \]
+            <p>Substituting these approximations into the 2D Laplace equation \(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0\) gives:</p>
+            \[
+            \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2} + \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta y)^2} = 0
+            \]
+            <p>Since \(\Delta x = \Delta y = h = \frac{1}{3}\), multiplying both sides by \(h^2 = \frac{1}{9}\) yields the standard <strong>5-point finite difference stencil</strong>:</p>
+            \[
+            U_{i+1,j} + U_{i-1,j} + U_{i,j+1} + U_{i,j-1} - 4U_{i,j} = 0, \quad i, j \in \{1, 2\}
+            \]
+
+            <h3>3. Setting Up Equations at Each Interior Node</h3>
+            <p>Applying the 5-point difference stencil at each of the four interior nodes and moving known boundary values to the right-hand side:</p>
+
+            <p><strong>1. At node \((i = 1, j = 1)\):</strong></p>
+            \[
+            U_{2,1} + U_{0,1} + U_{1,2} + U_{1,0} - 4U_{1,1} = 0
+            \]
+            \[
+            -4U_{1,1} + U_{2,1} + U_{1,2} = -U_{0,1} - U_{1,0} = -0 - \frac{1}{3} = -\frac{1}{3} \tag{1}
+            \]
+
+            <p><strong>2. At node \((i = 2, j = 1)\):</strong></p>
+            \[
+            U_{3,1} + U_{1,1} + U_{2,2} + U_{2,0} - 4U_{2,1} = 0
+            \]
+            \[
+            U_{1,1} - 4U_{2,1} + U_{2,2} = -U_{3,1} - U_{2,0} = -0 - \frac{2}{3} = -\frac{2}{3} \tag{2}
+            \]
+
+            <p><strong>3. At node \((i = 1, j = 2)\):</strong></p>
+            \[
+            U_{2,2} + U_{0,2} + U_{1,3} + U_{1,1} - 4U_{1,2} = 0
+            \]
+            \[
+            U_{1,1} - 4U_{1,2} + U_{2,2} = -U_{0,2} - U_{1,3} = -0 - 0 = 0 \tag{3}
+            \]
+
+            <p><strong>4. At node \((i = 2, j = 2)\):</strong></p>
+            \[
+            U_{3,2} + U_{1,2} + U_{2,3} + U_{2,1} - 4U_{2,2} = 0
+            \]
+            \[
+            U_{2,1} + U_{1,2} - 4U_{2,2} = -U_{3,2} - U_{2,3} = -0 - 0 = 0 \tag{4}
+            \]
+
+            <h3>4. System of Linear Equations in Matrix Form (\(AU = b\))</h3>
+            <p>Ordering the unknown vector as \(U = \begin{bmatrix} U_{1,1} & U_{2,1} & U_{1,2} & U_{2,2} \end{bmatrix}^T\), equations (1)–(4) take the matrix form \(AU = b\):</p>
+            \[
+            \begin{bmatrix}
+            -4 & 1 & 1 & 0 \\[6pt]
+            1 & -4 & 0 & 1 \\[6pt]
+            1 & 0 & -4 & 1 \\[6pt]
+            0 & 1 & 1 & -4
+            \end{bmatrix}
+            \begin{bmatrix}
+            U_{1,1} \\[6pt]
+            U_{2,1} \\[6pt]
+            U_{1,2} \\[6pt]
+            U_{2,2}
+            \end{bmatrix}
+            =
+            \begin{bmatrix}
+            -\dfrac{1}{3} \\[10pt]
+            -\dfrac{2}{3} \\[8pt]
+            0 \\[6pt]
+            0
+            \end{bmatrix}
+            \]
+            <p><em>(Remark: Solving this diagonally dominant linear system gives \(U_{1,1} = \frac{11}{72}\), \(U_{2,1} = \frac{2}{9}\), \(U_{1,2} = \frac{1}{18}\), and \(U_{2,2} = \frac{5}{72}\).)</em></p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 3</p>
+    <p>Perform two iterations using FTCS scheme for solving the following 1D heat equation, with \(r = 0.4, \Delta x = \frac{1}{4}\)</p>
+    \[
+    \frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0,
+    \]
+    \[
+    u(0,t) = u(1,t) = 0, \quad t > 0 \text{ and } u(x,0) = \sin(\pi x), \quad 0 < x < 1.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. FTCS Scheme Formulation</h3>
+            <p>Consider the 1D heat equation \(\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}\) with thermal diffusivity \(\alpha = 1\). Let \(U_{i,j} \approx u(x_i, t_j)\) denote the numerical approximation at spatial grid node \(x_i = i\Delta x\) and time level \(t_j = j\Delta t\).</p>
+
+            <p>Using the <strong>Forward-Time Central-Space (FTCS)</strong> finite difference approximations at \((x_i, t_j)\):</p>
+            \[
+            \left.\frac{\partial u}{\partial t}\right|_{(x_i, t_j)} \approx \frac{U_{i,j+1} - U_{i,j}}{\Delta t}, \qquad \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i, t_j)} \approx \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}
+            \]
+            <p>Substituting these into the PDE \(\frac{\partial u}{\partial t} = \frac{\partial^2 u}{\partial x^2}\) yields:</p>
+            \[
+            \frac{U_{i,j+1} - U_{i,j}}{\Delta t} = \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}
+            \]
+
+            <p>Defining the dimensionless mesh ratio \(r = \frac{\alpha \Delta t}{(\Delta x)^2} = \frac{\Delta t}{(\Delta x)^2}\) and multiplying both sides by \(\Delta t\):</p>
+            \[
+            U_{i,j+1} - U_{i,j} = r\left(U_{i+1,j} - 2U_{i,j} + U_{i-1,j}\right)
+            \]
+            <p>Solving explicitly for \(U_{i,j+1}\) gives the standard FTCS recurrence relation:</p>
+            \[
+            U_{i,j+1} = r U_{i+1,j} + (1 - 2r) U_{i,j} + r U_{i-1,j}
+            \]
+
+            <p><strong>Stability Check &amp; Coefficients:</strong><br>
+            For the 1D heat equation, the FTCS scheme is stable under the CFL condition \(0 < r \le \frac{1}{2}\). Since \(r = 0.4 \le 0.5\), the scheme is stable. Substituting \(r = 0.4\) (so \(1 - 2r = 1 - 2(0.4) = 0.2\)), the update equation becomes:</p>
+            \[
+            U_{i,j+1} = 0.4\, U_{i+1,j} + 0.2\, U_{i,j} + 0.4\, U_{i-1,j} \tag{1}
+            \]
+
+            <h3>2. Grid Setup, Boundary Conditions &amp; Initial Values</h3>
+            <p>Partitioning the spatial interval \([0, 1]\) with step size \(\Delta x = \frac{1}{4} = 0.25\) produces \(N = \frac{1 - 0}{1/4} = 4\) subintervals with grid nodes:</p>
+            \[
+            x_0 = 0, \qquad x_1 = \frac{1}{4} = 0.25, \qquad x_2 = \frac{1}{2} = 0.50, \qquad x_3 = \frac{3}{4} = 0.75, \qquad x_4 = 1
+            \]
+
+            <p>From \(r = \frac{\Delta t}{(\Delta x)^2} = 0.4\) with \(\Delta x = \frac{1}{4}\), the time step size is:</p>
+            \[
+            \Delta t = r(\Delta x)^2 = 0.4 \times \left(\frac{1}{4}\right)^2 = \frac{0.4}{16} = 0.025
+            \]
+            <p>Thus, the first two iterations advance the solution from \(t_0 = 0\) (\(j = 0\)) to \(t_1 = 0.025\) (\(j = 1\), Iteration 1) and \(t_2 = 0.050\) (\(j = 2\), Iteration 2).</p>
+
+            <ul>
+                <li><strong>Dirichlet Boundary Conditions (\(u(0,t) = u(1,t) = 0\) for \(t > 0\)):</strong>
+                    \[
+                    U_{0,0} = U_{0,1} = U_{0,2} = 0, \qquad U_{4,0} = U_{4,1} = U_{4,2} = 0
+                    \]
+                </li>
+                <li><strong>Initial Condition Values at \(t_0 = 0\) (\(u(x,0) = \sin(\pi x)\) for \(0 < x < 1\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,0} &= u\!\left(\frac{1}{4}, 0\right) = \sin\!\left(\frac{\pi}{4}\right) = \frac{\sqrt{2}}{2} \approx 0.707107 \\[4pt]
+                    U_{2,0} &= u\!\left(\frac{1}{2}, 0\right) = \sin\!\left(\frac{\pi}{2}\right) = 1 \\[4pt]
+                    U_{3,0} &= u\!\left(\frac{3}{4}, 0\right) = \sin\!\left(\frac{3\pi}{4}\right) = \frac{\sqrt{2}}{2} \approx 0.707107
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>3. Iteration 1 (\(j = 0 \to j = 1\), at \(t_1 = 0.025\))</h3>
+            <p>Setting \(j = 0\) in equation (1) for the interior grid nodes \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = 0.25\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,1} &= 0.4\, U_{2,0} + 0.2\, U_{1,0} + 0.4\, U_{0,0} \\
+                    &= 0.4(1) + 0.2\left(\frac{\sqrt{2}}{2}\right) + 0.4(0) \\
+                    &= 0.4 + 0.1\sqrt{2} \approx 0.4 + 0.141421 = 0.541421
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = 0.50\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{2,1} &= 0.4\, U_{3,0} + 0.2\, U_{2,0} + 0.4\, U_{1,0} \\
+                    &= 0.4\left(\frac{\sqrt{2}}{2}\right) + 0.2(1) + 0.4\left(\frac{\sqrt{2}}{2}\right) \\
+                    &= 0.2 + 0.4\sqrt{2} \approx 0.2 + 0.565685 = 0.765685
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = 0.75\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{3,1} &= 0.4\, U_{4,0} + 0.2\, U_{3,0} + 0.4\, U_{2,0} \\
+                    &= 0.4(0) + 0.2\left(\frac{\sqrt{2}}{2}\right) + 0.4(1) \\
+                    &= 0.4 + 0.1\sqrt{2} \approx 0.541421
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>4. Iteration 2 (\(j = 1 \to j = 2\), at \(t_2 = 0.050\))</h3>
+            <p>Setting \(j = 1\) in equation (1) for the interior grid nodes \(i = 1, 2, 3\):</p>
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = 0.25\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,2} &= 0.4\, U_{2,1} + 0.2\, U_{1,1} + 0.4\, U_{0,1} \\
+                    &= 0.4(0.2 + 0.4\sqrt{2}) + 0.2(0.4 + 0.1\sqrt{2}) + 0.4(0) \\
+                    &= (0.08 + 0.16\sqrt{2}) + (0.08 + 0.02\sqrt{2}) \\
+                    &= 0.16 + 0.18\sqrt{2} \approx 0.16 + 0.254558 = 0.414558
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = 0.50\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{2,2} &= 0.4\, U_{3,1} + 0.2\, U_{2,1} + 0.4\, U_{1,1} \\
+                    &= 0.4(0.4 + 0.1\sqrt{2}) + 0.2(0.2 + 0.4\sqrt{2}) + 0.4(0.4 + 0.1\sqrt{2}) \\
+                    &= (0.16 + 0.04\sqrt{2}) + (0.04 + 0.08\sqrt{2}) + (0.16 + 0.04\sqrt{2}) \\
+                    &= 0.36 + 0.16\sqrt{2} \approx 0.36 + 0.226274 = 0.586274
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = 0.75\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{3,2} &= 0.4\, U_{4,1} + 0.2\, U_{3,1} + 0.4\, U_{2,1} \\
+                    &= 0.4(0) + 0.2(0.4 + 0.1\sqrt{2}) + 0.4(0.2 + 0.4\sqrt{2}) \\
+                    &= 0.16 + 0.18\sqrt{2} \approx 0.414558
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>5. Summary Table of Computed Nodal Values</h3>
+            <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; text-align: center;">
+                <thead>
+                    <tr>
+                        <th>Time Level</th>
+                        <th>\(x_0 = 0\)</th>
+                        <th>\(x_1 = 0.25\)</th>
+                        <th>\(x_2 = 0.50\)</th>
+                        <th>\(x_3 = 0.75\)</th>
+                        <th>\(x_4 = 1\)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>\(t_0 = 0.000\) (\(j = 0\), IC)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.7071\)</td>
+                        <td>\(1.0000\)</td>
+                        <td>\(0.7071\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(t_1 = 0.025\) (\(j = 1\), Iter 1)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.5414\)</td>
+                        <td>\(0.7657\)</td>
+                        <td>\(0.5414\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(t_2 = 0.050\) (\(j = 2\), Iter 2)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.4146\)</td>
+                        <td>\(0.5863\)</td>
+                        <td>\(0.4146\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 4</p>
+    <p>The following PDE</p>
+    \[
+    \alpha \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} = f(x,t), \quad \alpha \in \mathbb{R}
+    \]
+    <p>is discretized using following finite difference scheme,</p>
+    \[
+    \frac{\alpha\big(U_{i,j+1} - 0.5(U_{i+1,j} + U_{i-1,j})\big)}{\Delta t} + \frac{U_{i+1,j} - U_{i-1,j}}{2\Delta x} = f_{i,j},
+    \]
+    <p>Then investigate the consistency of this scheme for \((a) \;\; \Delta t = r(\Delta x)\), and \((b) \;\; \Delta t = r(\Delta x)^2\), \(r > 0\).</p>
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. Local Truncation Error (LTE) &amp; Consistency Definition</h3>
+            <p>Let \(u(x,t)\) be a sufficiently smooth exact solution of the given PDE at the grid point \((x_i, t_j)\), where \(x_i = i\Delta x\), \(t_j = j\Delta t\), and \(f_{i,j} = f(x_i, t_j)\).</p>
+            <p>Replacing the discrete approximations \(U_{i,j}\) in the Lax–Friedrichs finite difference scheme with the exact solution values \(u(x_i, t_j)\), we define the <strong>Local Truncation Error</strong> \(\tau_{i,j}\) at \((x_i, t_j)\) as:</p>
+            \[
+            \tau_{i,j} = \frac{\alpha\Big[u(x_i, t_j + \Delta t) - 0.5\big(u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j)\big)\Big]}{\Delta t} + \frac{u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j)}{2\Delta x} - f(x_i, t_j)
+            \]
+
+            <p><strong>Condition for Consistency:</strong><br>
+            A finite difference scheme is said to be <em>consistent</em> with the PDE if, as the mesh refines (\(\Delta x \to 0\) and \(\Delta t \to 0\)), the local truncation error tends to zero:</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = 0
+            \]
+
+            <h3>2. Taylor Series Expansions</h3>
+            <p>Expanding each grid function value about \((x_i, t_j)\) using Taylor's theorem (with all partial derivatives evaluated at \((x_i, t_j)\)):</p>
+
+            <p><strong>1. Forward expansion in time \(t\):</strong></p>
+            \[
+            u(x_i, t_j + \Delta t) = u(x_i, t_j) + \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!} \frac{\partial^2 u}{\partial t^2} + \frac{(\Delta t)^3}{3!} \frac{\partial^3 u}{\partial t^3} + \cdots
+            \]
+
+            <p><strong>2. Forward and backward expansions in space \(x\):</strong></p>
+            \[
+            u(x_i + \Delta x, t_j) = u(x_i, t_j) + \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+            \[
+            u(x_i - \Delta x, t_j) = u(x_i, t_j) - \Delta x \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!} \frac{\partial^2 u}{\partial x^2} - \frac{(\Delta x)^3}{3!} \frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!} \frac{\partial^4 u}{\partial x^4} - \cdots
+            \]
+
+            <p><strong>Combining the spatial terms:</strong></p>
+            <ul>
+                <li>Adding the two spatial expansions and multiplying by \(0.5 = \frac{1}{2}\):
+                    \[
+                    0.5\big(u(x_i + \Delta x, t_j) + u(x_i - \Delta x, t_j)\big) = u(x_i, t_j) + \frac{(\Delta x)^2}{2} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^4}{24} \frac{\partial^4 u}{\partial x^4} + \cdots
+                    \]
+                </li>
+                <li>Subtracting the two spatial expansions and dividing by \(2\Delta x\):
+                    \[
+                    \frac{u(x_i + \Delta x, t_j) - u(x_i - \Delta x, t_j)}{2\Delta x} = \frac{1}{2\Delta x}\left[2\Delta x \frac{\partial u}{\partial x} + \frac{2(\Delta x)^3}{6} \frac{\partial^3 u}{\partial x^3} + \cdots\right] = \frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} + \cdots
+                    \]
+                </li>
+            </ul>
+
+            <h3>3. General Expression for \(\tau_{i,j}\)</h3>
+            <p>Substituting these expansions into the local truncation error \(\tau_{i,j}\):</p>
+            \[
+            \begin{aligned}
+            \tau_{i,j} &= \frac{\alpha}{\Delta t}\left[\left(u(x_i, t_j) + \Delta t \frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2} \frac{\partial^2 u}{\partial t^2} + \cdots\right) - \left(u(x_i, t_j) + \frac{(\Delta x)^2}{2} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^4}{24} \frac{\partial^4 u}{\partial x^4} + \cdots\right)\right] \\
+            &\quad + \left(\frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} + \cdots\right) - f(x_i, t_j)
+            \end{aligned}
+            \]
+            <p>Simplifying and grouping terms:</p>
+            \[
+            \tau_{i,j} = \underbrace{\left(\alpha \frac{\partial u}{\partial t} + \frac{\partial u}{\partial x} - f(x_i, t_j)\right)}_{=\, 0 \text{ (since } u \text{ satisfies the PDE)}} + \frac{\alpha \Delta t}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 \Delta t} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 \Delta t} \frac{\partial^4 u}{\partial x^4} + \cdots
+            \]
+            <p>Therefore, the local truncation error reduces to:</p>
+            \[
+            \tau_{i,j} = \frac{\alpha \Delta t}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 \Delta t} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 \Delta t} \frac{\partial^4 u}{\partial x^4} + \cdots \tag{1}
+            \]
+
+            <h3>4. Investigation of Consistency for Both Cases</h3>
+
+            <p><strong>Case (a): \(\Delta t = r(\Delta x)\), with \(r > 0\)</strong></p>
+            <p>Note that as \(\Delta x \to 0\), we also have \(\Delta t = r\Delta x \to 0\). Substituting \(\Delta t = r(\Delta x)\) into equation (1):</p>
+            \[
+            \begin{aligned}
+            \tau_{i,j} &= \frac{\alpha r(\Delta x)}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 r(\Delta x)} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 r(\Delta x)} \frac{\partial^4 u}{\partial x^4} + \cdots \\[6pt]
+            &= \Delta x \left(\frac{\alpha r}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha}{2r} \frac{\partial^2 u}{\partial x^2}\right) + (\Delta x)^2 \left(\frac{1}{6} \frac{\partial^3 u}{\partial x^3}\right) - (\Delta x)^3 \left(\frac{\alpha}{24r} \frac{\partial^4 u}{\partial x^4}\right) + \cdots
+            \end{aligned}
+            \]
+            <p>Taking the limit as \((\Delta x, \Delta t) \to (0,0)\) (i.e., \(\Delta x \to 0\)):</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = \lim_{\Delta x \to 0} \tau_{i,j} = 0
+            \]
+            <p><strong>Conclusion for (a):</strong> Since \(\tau_{i,j} = O(\Delta x) \to 0\), the scheme is <strong>consistent</strong> with the given PDE (with first-order accuracy) for all \(\alpha \in \mathbb{R}\).</p>
+
+            <hr>
+
+            <p><strong>Case (b): \(\Delta t = r(\Delta x)^2\), with \(r > 0\)</strong></p>
+            <p>Again, as \(\Delta x \to 0\), we have \(\Delta t = r(\Delta x)^2 \to 0\). Substituting \(\Delta t = r(\Delta x)^2\) into equation (1):</p>
+            \[
+            \begin{aligned}
+            \tau_{i,j} &= \frac{\alpha r(\Delta x)^2}{2} \frac{\partial^2 u}{\partial t^2} - \frac{\alpha (\Delta x)^2}{2 r(\Delta x)^2} \frac{\partial^2 u}{\partial x^2} + \frac{(\Delta x)^2}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha (\Delta x)^4}{24 r(\Delta x)^2} \frac{\partial^4 u}{\partial x^4} + \cdots \\[6pt]
+            &= -\frac{\alpha}{2r} \frac{\partial^2 u}{\partial x^2} + (\Delta x)^2 \left(\frac{\alpha r}{2} \frac{\partial^2 u}{\partial t^2} + \frac{1}{6} \frac{\partial^3 u}{\partial x^3} - \frac{\alpha}{24r} \frac{\partial^4 u}{\partial x^4}\right) + \cdots
+            \end{aligned}
+            \]
+            <p>Taking the limit as \((\Delta x, \Delta t) \to (0,0)\) (i.e., \(\Delta x \to 0\)):</p>
+            \[
+            \lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = \lim_{\Delta x \to 0} \tau_{i,j} = -\frac{\alpha}{2r} \frac{\partial^2 u}{\partial x^2}
+            \]
+            <ul>
+                <li>For any \(\alpha \neq 0\), \(\lim_{(\Delta x, \Delta t) \to (0,0)} \tau_{i,j} = -\frac{\alpha}{2r}\frac{\partial^2 u}{\partial x^2} \neq 0\) in general. Instead of approximating the original first-order PDE, the scheme actually approximates the modified advection–diffusion equation \(\alpha u_t + u_x - \frac{\alpha}{2r}u_{xx} = f(x,t)\).</li>
+                <li><em>(Note: Only in the trivial degenerate case \(\alpha = 0\), where the PDE reduces to \(u_x = f(x,t)\), does this limit vanish.)</em></li>
+            </ul>
+            <p><strong>Conclusion for (b):</strong> For \(\alpha \neq 0\), the scheme is <strong>not consistent</strong> (inconsistent) with the given PDE when \(\Delta t = r(\Delta x)^2\).</p>
+
+        </div>
+    </details>
+</div>
+
+<div class="problem">
+    <p class="problem-tag">Problem 5</p>
+    <p>Perform two iterations using CTCS scheme for solving the following 1D wave equation, with \(r = 0.4, \Delta x = \frac{1}{4}\)</p>
+    \[
+    \frac{\partial^2 u}{\partial t^2} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0,
+    \]
+    \[
+    u(0,t) = u(1,t) = 0, \quad t > 0; \quad u(x,0) = x(1-x)/2, \quad 0 \le x \le 1 \text{ and } \frac{\partial u}{\partial t} = 0, \quad 0 \le x \le 1, \text{ when } t = 0.
+    \]
+
+    <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+
+            <h3>1. CTCS Scheme Formulation &amp; Treatment of Initial Velocity</h3>
+            <p>Consider the 1D wave equation \(\frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}\) with wave speed \(c = 1\). Let \(U_{i,j} \approx u(x_i, t_j)\) denote the numerical approximation at spatial grid node \(x_i = i\Delta x\) and time level \(t_j = j\Delta t\).</p>
+
+            <p>Using second-order central differences in both time and space (the <strong>Central-Time Central-Space (CTCS)</strong> scheme) at \((x_i, t_j)\):</p>
+            \[
+            \frac{U_{i,j+1} - 2U_{i,j} + U_{i,j-1}}{(\Delta t)^2} = c^2 \frac{U_{i+1,j} - 2U_{i,j} + U_{i-1,j}}{(\Delta x)^2}
+            \]
+            <p>Defining the Courant number \(r = \frac{c\Delta t}{\Delta x}\) and multiplying through by \((\Delta t)^2\), we obtain the three-level explicit recurrence relation:</p>
+            \[
+            U_{i,j+1} = r^2 U_{i+1,j} + 2(1 - r^2)U_{i,j} + r^2 U_{i-1,j} - U_{i,j-1}, \quad j \ge 1 \tag{1}
+            \]
+
+            <p><strong>Starting Formula for Iteration 1 (\(j = 0\)):</strong><br>
+            Setting \(j = 0\) in equation (1) introduces a fictitious ghost level \(j = -1\):</p>
+            \[
+            U_{i,1} = r^2 U_{i+1,0} + 2(1 - r^2)U_{i,0} + r^2 U_{i-1,0} - U_{i,-1}
+            \]
+            <p>To eliminate \(U_{i,-1}\), we discretize the initial velocity condition \(\left.\frac{\partial u}{\partial t}\right|_{(x_i, 0)} = \psi(x_i)\) using a central difference in time at \(j = 0\):</p>
+            \[
+            \frac{U_{i,1} - U_{i,-1}}{2\Delta t} = \psi(x_i) \implies U_{i,-1} = U_{i,1} - 2\Delta t\,\psi(x_i)
+            \]
+            <p>Substituting \(U_{i,-1}\) into the \(j = 0\) equation gives:</p>
+            \[
+            2U_{i,1} = r^2 U_{i+1,0} + 2(1 - r^2)U_{i,0} + r^2 U_{i-1,0} + 2\Delta t\,\psi(x_i)
+            \]
+            \[
+            U_{i,1} = \frac{1}{2}\Big[ r^2 U_{i+1,0} + 2(1 - r^2)U_{i,0} + r^2 U_{i-1,0} + 2\Delta t\,\psi(x_i) \Big] \tag{2}
+            \]
+
+            <h3>2. Grid Setup, Parameters &amp; Initial/Boundary Values</h3>
+            <p>We are given \(c = 1\), \(\Delta x = \frac{1}{4} = 0.25\), and \(r = 0.4\). Since \(|r| = 0.4 < 1\), the CFL stability condition is satisfied. The time step size is:</p>
+            \[
+            \Delta t = \frac{r\Delta x}{c} = \frac{0.4 \times 0.25}{1} = 0.1
+            \]
+
+            <ul>
+                <li><strong>Spatial grid nodes (\(x_i = i\Delta x\), \(i = 0, 1, 2, 3, 4\)):</strong>
+                    \[
+                    x_0 = 0, \qquad x_1 = \frac{1}{4} = 0.25, \qquad x_2 = \frac{1}{2} = 0.50, \qquad x_3 = \frac{3}{4} = 0.75, \qquad x_4 = 1
+                    \]
+                </li>
+                <li><strong>Time levels (\(t_j = j\Delta t\)):</strong> \(t_0 = 0\) (\(j = 0\)), \(t_1 = 0.1\) (\(j = 1\), Iteration 1), and \(t_2 = 0.2\) (\(j = 2\), Iteration 2).</li>
+                <li><strong>Dirichlet Boundary Conditions (\(u(0,t) = u(1,t) = 0\)):</strong>
+                    \[
+                    U_{0,0} = U_{0,1} = U_{0,2} = 0, \qquad U_{4,0} = U_{4,1} = U_{4,2} = 0
+                    \]
+                </li>
+                <li><strong>Initial Displacement Values at \(t_0 = 0\) (\(u(x,0) = \frac{x(1-x)}{2}\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,0} &= u(0.25, 0) = \frac{0.25(1 - 0.25)}{2} = \frac{3}{32} = 0.09375 \\[4pt]
+                    U_{2,0} &= u(0.50, 0) = \frac{0.50(1 - 0.50)}{2} = \frac{1}{8} = 0.12500 \\[4pt]
+                    U_{3,0} &= u(0.75, 0) = \frac{0.75(1 - 0.75)}{2} = \frac{3}{32} = 0.09375
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>Initial Velocity Values at \(t_0 = 0\):</strong> \(\psi(x_i) = \left.\frac{\partial u}{\partial t}\right|_{(x_i, 0)} = 0\) for \(i = 1, 2, 3\).</li>
+            </ul>
+
+            <p><strong>Scheme Weights for \(r = 0.4\):</strong></p>
+            \[
+            r^2 = (0.4)^2 = 0.16, \qquad 1 - r^2 = 0.84, \qquad 2(1 - r^2) = 1.68, \qquad \frac{r^2}{2} = 0.08
+            \]
+
+            <h3>3. Iteration 1 (\(j = 0 \to j = 1\), at \(t_1 = 0.1\))</h3>
+            <p>Substituting \(\psi(x_i) = 0\) and \(r = 0.4\) into equation (2) yields the first-step formula:</p>
+            \[
+            U_{i,1} = 0.08\, U_{i+1,0} + 0.84\, U_{i,0} + 0.08\, U_{i-1,0}
+            \]
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = 0.25\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,1} &= 0.08\, U_{2,0} + 0.84\, U_{1,0} + 0.08\, U_{0,0} \\
+                    &= 0.08(0.125) + 0.84(0.09375) + 0.08(0) \\
+                    &= 0.01 + 0.07875 + 0 = 0.08875
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = 0.50\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{2,1} &= 0.08\, U_{3,0} + 0.84\, U_{2,0} + 0.08\, U_{1,0} \\
+                    &= 0.08(0.09375) + 0.84(0.125) + 0.08(0.09375) \\
+                    &= 0.0075 + 0.105 + 0.0075 = 0.12000
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = 0.75\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{3,1} &= 0.08\, U_{4,0} + 0.84\, U_{3,0} + 0.08\, U_{2,0} \\
+                    &= 0.08(0) + 0.84(0.09375) + 0.08(0.125) \\
+                    &= 0 + 0.07875 + 0.01 = 0.08875
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>4. Iteration 2 (\(j = 1 \to j = 2\), at \(t_2 = 0.2\))</h3>
+            <p>Setting \(j = 1\) in equation (1) with \(r^2 = 0.16\) and \(2(1 - r^2) = 1.68\):</p>
+            \[
+            U_{i,2} = 0.16\, U_{i+1,1} + 1.68\, U_{i,1} + 0.16\, U_{i-1,1} - U_{i,0}
+            \]
+            <ul>
+                <li><strong>For \(i = 1\) (\(x_1 = 0.25\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{1,2} &= 0.16\, U_{2,1} + 1.68\, U_{1,1} + 0.16\, U_{0,1} - U_{1,0} \\
+                    &= 0.16(0.12000) + 1.68(0.08875) + 0.16(0) - 0.09375 \\
+                    &= 0.0192 + 0.1491 + 0 - 0.09375 = 0.07455
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 2\) (\(x_2 = 0.50\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{2,2} &= 0.16\, U_{3,1} + 1.68\, U_{2,1} + 0.16\, U_{1,1} - U_{2,0} \\
+                    &= 0.16(0.08875) + 1.68(0.12000) + 0.16(0.08875) - 0.12500 \\
+                    &= 0.0142 + 0.2016 + 0.0142 - 0.12500 = 0.10500
+                    \end{aligned}
+                    \]
+                </li>
+                <li><strong>For \(i = 3\) (\(x_3 = 0.75\)):</strong>
+                    \[
+                    \begin{aligned}
+                    U_{3,2} &= 0.16\, U_{4,1} + 1.68\, U_{3,1} + 0.16\, U_{2,1} - U_{3,0} \\
+                    &= 0.16(0) + 1.68(0.08875) + 0.16(0.12000) - 0.09375 \\
+                    &= 0 + 0.1491 + 0.0192 - 0.09375 = 0.07455
+                    \end{aligned}
+                    \]
+                </li>
+            </ul>
+
+            <h3>5. Summary Table of Computed Nodal Values</h3>
+            <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; text-align: center;">
+                <thead>
+                    <tr>
+                        <th>Time Level</th>
+                        <th>\(x_0 = 0\)</th>
+                        <th>\(x_1 = 0.25\)</th>
+                        <th>\(x_2 = 0.50\)</th>
+                        <th>\(x_3 = 0.75\)</th>
+                        <th>\(x_4 = 1\)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>\(t_0 = 0.0\) (\(j = 0\), IC)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.09375\)</td>
+                        <td>\(0.12500\)</td>
+                        <td>\(0.09375\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(t_1 = 0.1\) (\(j = 1\), Iter 1)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.08875\)</td>
+                        <td>\(0.12000\)</td>
+                        <td>\(0.08875\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                    <tr>
+                        <td>\(t_2 = 0.2\) (\(j = 2\), Iter 2)</td>
+                        <td>\(0\)</td>
+                        <td>\(0.07455\)</td>
+                        <td>\(0.10500\)</td>
+                        <td>\(0.07455\)</td>
+                        <td>\(0\)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </details>
+</div>
+
+        <hr>  
+    </div>
+</body>
+</html>

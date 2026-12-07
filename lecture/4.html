@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Classification of Second-Order PDEs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="3.html" rel="prev">\(\leftarrow\) Finite Difference Schemes for Advection Equations</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="5.html" rel="next">One-Dimensional Wave Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Classification of Second-Order PDEs</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <h3>CLASSIFICATION OF SECOND-ORDER LINEAR PDEs</h3>
+
+        <h4>CONIC SECTIONS</h4>
+        <p>The classification copies the classification of conics. A general conic is</p>
+        \[
+        Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0 \tag{1}
+        \]
+        <p>and it is an <strong>ellipse</strong>, <strong>parabola</strong> or <strong>hyperbola</strong> according to the sign of \(B^2 - 4AC\). We do the same for a second-order linear PDE, with \(\partial_x^2,\ \partial_x\partial_y,\ \partial_y^2\) in place of \(x^2,\ xy,\ y^2\):</p>
+        \[
+        A\,\frac{\partial^2 u}{\partial x^2} + B\,\frac{\partial^2 u}{\partial x\,\partial y} + C\,\frac{\partial^2 u}{\partial y^2} + D\,\frac{\partial u}{\partial x} + E\,\frac{\partial u}{\partial y} + F(x,y)\,u = 0 \tag{2}
+        \]
+        <p>Only the highest-order coefficients \(A, B, C\) decide the type. The lower-order terms do not matter.</p>
+
+        <h4>DEFINITION</h4>
+        <p>Let \((x_0, y_0) \in \mathbb{R}^2\) and define the discriminant</p>
+        \[
+        \Delta(x_0, y_0) = \left. \left( B^2 - 4AC \right) \right|_{(x_0, y_0)}
+        \]
+        <p>Then the PDE (2) is, at \((x_0, y_0)\):</p>
+        <ul>
+        <li><strong>Hyperbolic</strong> if \(\Delta > 0\),</li>
+        <li><strong>Elliptic</strong> if \(\Delta < 0\),</li>
+        <li><strong>Parabolic</strong> if \(\Delta = 0\).</li>
+        </ul>
+        <p>Since \(A, B, C\) may depend on \((x,y)\), the type can change from point to point.</p>
+
+        <h4>EXAMPLES</h4>
+        <ul>
+        <li><strong>Laplace equation:</strong> \(\dfrac{\partial^2 u}{\partial x^2} + \dfrac{\partial^2 u}{\partial y^2} = 0\). Here \(A = 1,\ B = 0,\ C = 1\), so \(\Delta = B^2 - 4AC = -4 < 0\). The PDE is <strong>elliptic</strong>.</li>
+        <li><strong>Heat equation:</strong> \(\dfrac{\partial u}{\partial t} = K\,\dfrac{\partial^2 u}{\partial x^2}\), that is, \(K\,\dfrac{\partial^2 u}{\partial x^2} - \dfrac{\partial u}{\partial t} = 0\), with \(K > 0\). Here \(t\) plays the role of \(y\). There is no \(\partial_t^2\) term, so \(A = K,\ B = 0,\ C = 0\) and \(\Delta = 0\). The PDE is <strong>parabolic</strong>.</li>
+        <li><strong>Wave equation:</strong> \(\dfrac{\partial^2 u}{\partial t^2} = c^2\,\dfrac{\partial^2 u}{\partial x^2}\), that is, \(c^2\,\dfrac{\partial^2 u}{\partial x^2} - \dfrac{\partial^2 u}{\partial t^2} = 0\). Here \(A = c^2,\ B = 0,\ C = -1\), so \(\Delta = 4c^2 > 0\). The PDE is <strong>hyperbolic</strong>.</li>
+        <li><strong>Variable coefficient:</strong> \(\dfrac{\partial^2 u}{\partial x^2} + x^2\,\dfrac{\partial^2 u}{\partial y^2} = 0\). Here \(A = 1,\ B = 0,\ C = x^2\), so \(\Delta(x,y) = -4x^2\).
+            <ul>
+            <li>If \(x = 0\), then \(\Delta = 0\) and the PDE is <strong>parabolic</strong>.</li>
+            <li>If \(x \neq 0\), then \(\Delta < 0\) and the PDE is <strong>elliptic</strong>.</li>
+            </ul>
+            So one PDE can have different types in different regions of the plane.</li>
+        </ul>
+
+        <h3>CANONICAL FORM</h3>
+
+        <p>Collect all lower-order terms into one function \(g\), so that the PDE reads</p>
+        \[
+        A\,\frac{\partial^2 u}{\partial x^2} + B\,\frac{\partial^2 u}{\partial x\,\partial y} + C\,\frac{\partial^2 u}{\partial y^2} + g\!\left(x, y, u, \frac{\partial u}{\partial x}, \frac{\partial u}{\partial y}\right) = 0 \tag{3}
+        \]
+        <p>The idea is to change from \((x,y)\) to new coordinates \((\xi, \eta)\) so that the second-order part becomes as simple as possible. This simple form is called the <strong>canonical form</strong>.</p>
+
+        <h4>CHANGE OF VARIABLES</h4>
+        <p>Let the new coordinates be \(\xi = \xi(x,y)\) and \(\eta = \eta(x,y)\). The change is valid if the Jacobian is non-zero:</p>
+        \[
+        J = \begin{vmatrix} \dfrac{\partial \xi}{\partial x} & \dfrac{\partial \xi}{\partial y} \\[2mm] \dfrac{\partial \eta}{\partial x} & \dfrac{\partial \eta}{\partial y} \end{vmatrix} \neq 0
+        \]
+        <p>In the \((\xi, \eta)\) plane the chain rule gives an equation of the same shape:</p>
+        \[
+        A^*\,\frac{\partial^2 u}{\partial \xi^2} + B^*\,\frac{\partial^2 u}{\partial \xi\,\partial \eta} + C^*\,\frac{\partial^2 u}{\partial \eta^2} + g^*\!\left(\xi, \eta, u, \frac{\partial u}{\partial \xi}, \frac{\partial u}{\partial \eta}\right) = 0 \tag{4}
+        \]
+        <p>where the new coefficients are</p>
+        \[
+        \begin{aligned}
+            A^* &= A\left(\frac{\partial \xi}{\partial x}\right)^2 + B\,\frac{\partial \xi}{\partial x}\frac{\partial \xi}{\partial y} + C\left(\frac{\partial \xi}{\partial y}\right)^2 \\
+            B^* &= 2A\,\xi_x\eta_x + B\left(\xi_x\eta_y + \xi_y\eta_x\right) + 2C\,\xi_y\eta_y \\
+            C^* &= A\left(\frac{\partial \eta}{\partial x}\right)^2 + B\,\frac{\partial \eta}{\partial x}\frac{\partial \eta}{\partial y} + C\left(\frac{\partial \eta}{\partial y}\right)^2
+        \end{aligned}
+        \]
+        <p>Note that \(C^*\) has the same form as \(A^*\), with \(\eta\) in place of \(\xi\).</p>
+
+        <h4>THE TYPE DOES NOT CHANGE</h4>
+        <p>The new discriminant is \(\Delta^* = (B^*)^2 - 4A^*C^*\). A direct calculation gives</p>
+        \[
+        \Delta^* = |J|^2\,\Delta
+        \]
+        <ul>
+        <li>Since \(|J|^2 > 0\), \(\Delta^*\) has the same sign as \(\Delta\). So the type (hyperbolic, elliptic, parabolic) is <strong>invariant</strong> under a change of variables.</li>
+        <li>This is why the classification is meaningful. It is a property of the PDE, not of the coordinates.</li>
+        </ul>
+        <p>For the <strong>hyperbolic</strong> case, \(\Delta = B^2 - 4AC > 0\), there are two standard canonical forms:</p>
+        <ul>
+        <li>\(A^* = 0,\ C^* = 0,\ B^* \neq 0\), which gives \(u_{\xi\eta} + \cdots = 0\).</li>
+        <li>\(B^* = 0,\ A^*C^* < 0\), which gives \(u_{\xi\xi} - u_{\eta\eta} + \cdots = 0\) after scaling.</li>
+        </ul>
+
+        <h4>CHOOSING \(\xi\): THE CHARACTERISTIC EQUATION</h4>
+        <p>To make the \(u_{\xi\xi}\) term disappear, require \(A^* = 0\):</p>
+        \[
+        A\left(\frac{\partial \xi}{\partial x}\right)^2 + B\,\frac{\partial \xi}{\partial x}\frac{\partial \xi}{\partial y} + C\left(\frac{\partial \xi}{\partial y}\right)^2 = 0
+        \]
+        <p>Divide by \(\xi_y^2\) (assuming \(\xi_y \neq 0\)):</p>
+        \[
+        A\left(\frac{\xi_x}{\xi_y}\right)^2 + B\left(\frac{\xi_x}{\xi_y}\right) + C = 0 \tag{5}
+        \]
+        <p>Now look at a curve \(\xi(x,y) = c_1\) in the \((x,y)\) plane. Along it, \(\xi\) is constant, so</p>
+        \[
+        d\xi = \frac{\partial \xi}{\partial x}\,dx + \frac{\partial \xi}{\partial y}\,dy = 0
+        \;\Rightarrow\;
+        \frac{\xi_x}{\xi_y} = -\frac{dy}{dx} \tag{6}
+        \]
+        <p>Substituting (6) into (5):</p>
+        \[
+        A\left(\frac{dy}{dx}\right)^2 - B\,\frac{dy}{dx} + C = 0 \tag{7}
+        \]
+        <p>This is a quadratic in \(dy/dx\), so</p>
+        \[
+        \boxed{\;\frac{dy}{dx} = \frac{B \pm \sqrt{B^2 - 4AC}}{2A}\;} \tag{8}
+        \]
+        <ul>
+        <li>Equation (7) is the <strong>characteristic equation</strong>, and its solution curves are the <strong>characteristics</strong> of the PDE.</li>
+        <li>The discriminant under the root is exactly \(\Delta = B^2 - 4AC\), so the type decides how many real characteristic families exist.</li>
+        <li><strong>Hyperbolic</strong> (\(\Delta > 0\)): two distinct real families of characteristics.</li>
+        <li><strong>Parabolic</strong> (\(\Delta = 0\)): one real family.</li>
+        <li><strong>Elliptic</strong> (\(\Delta < 0\)): no real characteristics, only complex conjugate ones.</li>
+        <li>Integrating (8) gives curves \(\varphi(x,y) = \text{const}\), and we take \(\xi = \varphi\). The same equation for \(\eta\) (with the other root) makes \(C^* = 0\).</li>
+        </ul>
+
+        <h3>CLASSIFICATION &amp; CANONICAL FORM OF SECOND-ORDER LINEAR PDEs</h3>
+
+        <p>A general second-order linear partial differential equation in two independent variables \((x, y)\) has the principal part</p>
+        \[
+        A\frac{\partial^2 u}{\partial x^2} + B\frac{\partial^2 u}{\partial x \partial y} + C\frac{\partial^2 u}{\partial y^2} + \text{lower-order terms} = 0
+        \]
+        <p>Its mathematical type and the nature of its real characteristic curves—is determined by the sign of the <strong>discriminant</strong> \(\Delta = B^2 - 4AC\):</p>
+        <ul>
+        <li><strong>Hyperbolic (\(\Delta &gt; 0\)):</strong> Two distinct families of real characteristic curves exist; the PDE reduces to the canonical wave form \(\frac{\partial^2 u}{\partial \xi \partial \eta} = \Phi(\xi, \eta, u, u_\xi, u_\eta)\).</li>
+        <li><strong>Parabolic (\(\Delta = 0\)):</strong> One repeated family of real characteristic curves exists; the PDE reduces to \(\frac{\partial^2 u}{\partial \eta^2} = \Phi(\xi, \eta, u, u_\xi, u_\eta)\).</li>
+        <li><strong>Elliptic (\(\Delta &lt; 0\)):</strong> No real characteristic curves exist; complex conjugate coordinates reduce the PDE to Laplace's canonical form \(\frac{\partial^2 u}{\partial \alpha^2} + \frac{\partial^2 u}{\partial \beta^2} = \Phi\).</li>
+        </ul>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Classify the second-order linear partial differential equation</p>
+        \[
+            \frac{\partial^2 u}{\partial x^2} - 2\frac{\partial^2 u}{\partial x \partial y} - 3\frac{\partial^2 u}{\partial y^2} = 0
+        \]
+        <p>and find its general solution by reducing it to canonical form.</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Compute \(\Delta = B^2 - 4AC\) to classify the PDE, solve the characteristic quadratic equation \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\) to construct canonical coordinates \((\xi, \eta)\), transform the second-order partial derivatives via the chain rule, and integrate the resulting canonical equation twice.</p>
+
+            <p><strong>1. Classification:</strong> Comparing the given PDE with \(A\frac{\partial^2 u}{\partial x^2} + B\frac{\partial^2 u}{\partial x \partial y} + C\frac{\partial^2 u}{\partial y^2} = 0\), we identify:</p>
+            \[
+                A = 1, \qquad B = -2, \qquad C = -3
+            \]
+            <p>Evaluating the discriminant \(\Delta = B^2 - 4AC\):</p>
+            \[
+                \Delta = (-2)^2 - 4(1)(-3) = 4 + 12 = 16 &gt; 0
+            \]
+            <p>Since \(\Delta &gt; 0\), the <strong>PDE is hyperbolic</strong>.</p>
+
+            <p><strong>2. Characteristic Equations &amp; Canonical Coordinates:</strong> The slopes of the two real characteristic families satisfy the quadratic equation \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\):</p>
+            \[
+                \frac{dy}{dx} = \frac{B \pm \sqrt{B^2 - 4AC}}{2A} = \frac{-2 \pm \sqrt{16}}{2(1)} = \frac{-2 \pm 4}{2} \implies \frac{dy}{dx} = -3, \; 1
+            \]
+            <p>Integrating each characteristic ODE yields the two families of straight characteristic lines:</p>
+            <ul>
+                <li><strong>First family (\(\frac{dy}{dx} = -3\)):</strong>
+                \[
+                    dy = -3\,dx \implies y = -3x + c_1 \implies y + 3x = c_1 \implies \xi = y + 3x
+                \]
+                </li>
+                <li><strong>Second family (\(\frac{dy}{dx} = 1\)):</strong>
+                \[
+                    dy = dx \implies y = x + c_2 \implies y - x = c_2 \implies \eta = y - x
+                \]
+                </li>
+            </ul>
+
+            <p><strong>3. Jacobian Invertibility Check:</strong> Verify that \((\xi, \eta)\) defines a non-singular coordinate transformation (\(J \neq 0\)):</p>
+            \[
+                J = \begin{vmatrix}
+                \frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+                \frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+                \end{vmatrix}
+                = \begin{vmatrix}
+                3 & 1 \\
+                -1 & 1
+                \end{vmatrix} = 3 - (-1) = 4 \neq 0
+            \]
+
+            <p><strong>4. Transforming First &amp; Second Partial Derivatives:</strong> Applying the chain rule gives the first-order differential operators:</p>
+            \[
+                \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = 3\frac{\partial u}{\partial \xi} - \frac{\partial u}{\partial \eta}
+                \implies \frac{\partial}{\partial x} \equiv 3\frac{\partial}{\partial \xi} - \frac{\partial}{\partial \eta}
+            \]
+            \[
+                \frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+                \implies \frac{\partial}{\partial y} \equiv \frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}
+            \]
+            <p>Applying these operators a second time (assuming mixed partials are equal, \(\frac{\partial^2 u}{\partial \xi \partial \eta} = \frac{\partial^2 u}{\partial \eta \partial \xi}\)):</p>
+            \[
+                \begin{aligned}
+                \frac{\partial^2 u}{\partial x^2} &= \left(3\frac{\partial}{\partial \xi} - \frac{\partial}{\partial \eta}\right)\left(3\frac{\partial u}{\partial \xi} - \frac{\partial u}{\partial \eta}\right) = 9\frac{\partial^2 u}{\partial \xi^2} - 6\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2} \\[6pt]
+                \frac{\partial^2 u}{\partial y^2} &= \left(\frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}\right)\left(\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}\right) = \frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2} \\[6pt]
+                \frac{\partial^2 u}{\partial x \partial y} &= \left(3\frac{\partial}{\partial \xi} - \frac{\partial}{\partial \eta}\right)\left(\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}\right) = 3\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} - \frac{\partial^2 u}{\partial \eta^2}
+                \end{aligned}
+            \]
+
+            <p><strong>5. Reduction to Canonical Form &amp; Integration:</strong> Substituting the transformed second derivatives into \(\frac{\partial^2 u}{\partial x^2} - 2\frac{\partial^2 u}{\partial x \partial y} - 3\frac{\partial^2 u}{\partial y^2} = 0\):</p>
+            \[
+                \begin{aligned}
+                \left(9\frac{\partial^2 u}{\partial \xi^2} - 6\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2}\right)
+                &- 2\left(3\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} - \frac{\partial^2 u}{\partial \eta^2}\right) \\
+                &- 3\left(\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2}\right) = 0
+                \end{aligned}
+            \]
+            <p>All pure \(\frac{\partial^2 u}{\partial \xi^2}\) and \(\frac{\partial^2 u}{\partial \eta^2}\) terms cancel out (\(9 - 6 - 3 = 0\) and \(1 + 2 - 3 = 0\)), leaving the <strong>canonical form</strong>:</p>
+            \[
+                -16\frac{\partial^2 u}{\partial \xi \partial \eta} = 0 \implies \frac{\partial^2 u}{\partial \xi \partial \eta} = 0
+            \]
+            <p>Integrating first with respect to \(\xi\) treats any function of \(\eta\) as an integration constant:</p>
+            \[
+                \frac{\partial u}{\partial \eta} = f(\eta)
+            \]
+            <p>Integrating next with respect to \(\eta\) introduces an arbitrary function \(g(\xi)\):</p>
+            \[
+                u(\xi, \eta) = \int f(\eta)\,d\eta + g(\xi) = F(\eta) + g(\xi)
+            \]
+            <p>Substituting back \(\eta = y - x\) and \(\xi = y + 3x\) yields the general solution as a superposition of two waves traveling along the two characteristic families:</p>
+            \[
+                u(x,y) = F(y - x) + g(y + 3x)
+            \]
+
+            <p><strong>6. Characteristic Coordinate Net Plot:</strong> The plot below shows the two intersecting families of straight characteristic lines—\(\xi = y + 3x = c_1\) (slope \(-3\), blue) and \(\eta = y - x = c_2\) (slope \(+1\), green)—which form the natural oblique coordinate mesh \((\xi, \eta)\) of this hyperbolic PDE:</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="415" height="275" viewBox="0 0 415 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="207" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Intersecting Characteristic Grid: ξ = y + 3x &amp; η = y − x</text>
+
+                <!-- Axes -->
+                <line x1="35" y1="145" x2="375" y2="145" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="375,145 368,141 368,149" fill="#334155"/>
+                <text x="382" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="205" y1="264" x2="205" y2="28" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="205,28 201,35 209,35" fill="#334155"/>
+                <text x="194" y="27" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Family 2: eta = y - x = c2 (slope +1, green) -->
+                <line x1="45" y1="235" x2="245" y2="35" stroke="#16a34a" stroke-width="1.8"/>
+                <line x1="95" y1="255" x2="315" y2="35" stroke="#16a34a" stroke-width="2.2"/>
+                <line x1="165" y1="255" x2="365" y2="55" stroke="#16a34a" stroke-width="1.8"/>
+
+                <!-- Family 1: xi = y + 3x = c1 (slope -3, blue) -->
+                <line x1="133.3" y1="35" x2="206.7" y2="255" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="168.3" y1="35" x2="241.7" y2="255" stroke="#2563eb" stroke-width="2.2"/>
+                <line x1="203.3" y1="35" x2="276.7" y2="255" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="238.3" y1="35" x2="311.7" y2="255" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Origin marker -->
+                <circle cx="205" cy="145" r="3.5" fill="#1e293b"/>
+
+                <!-- Slope & Line Annotations -->
+                <text x="319" y="45" font-size="10" font-weight="bold" fill="#15803d">η = 0 (y = x)</text>
+                <text x="163" y="47" text-anchor="end" font-size="10" font-weight="bold" fill="#1d4ed8">ξ = 0 (y = −3x)</text>
+
+                <!-- Legend -->
+                <rect x="14" y="212" width="166" height="46" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="21" y1="226" x2="41" y2="226" stroke="#2563eb" stroke-width="2.2"/>
+                <text x="46" y="230" font-size="9.5" fill="#1e293b">ξ = y + 3x = c₁ (slope −3)</text>
+                <line x1="21" y1="243" x2="41" y2="243" stroke="#16a34a" stroke-width="2.2"/>
+                <text x="46" y="247" font-size="9.5" fill="#1e293b">η = y − x = c₂ (slope +1)</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> Because \(\Delta = 16 &gt; 0\), the PDE is <strong>hyperbolic</strong>. Its canonical form is \(\dfrac{\partial^2 u}{\partial \xi \partial \eta} = 0\) (with \(\xi = y + 3x\) and \(\eta = y - x\)), yielding the general solution \(u(x,y) = F(y - x) + g(y + 3x)\) for arbitrary twice-differentiable functions \(F\) and \(g\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>PARABOLIC SECOND-ORDER LINEAR PDEs (CANONICAL FORM)</h3>
+
+        <p>When the discriminant \(\Delta = B^2 - 4AC = 0\), a second-order linear PDE is classified as <strong>parabolic</strong> and possesses only <strong>one repeated family of real characteristic curves</strong>. Because a single characteristic family supplies only one canonical coordinate \(\xi(x,y) = c_1\), we choose a second arbitrary, independent coordinate \(\eta(x,y)\) (such as \(\eta = y\) or \(\eta = x\)) such that the Jacobian determinant \(J \neq 0\). Applying this transformation eliminates all mixed and \(\xi\)-derivatives from the principal part, reducing the equation to the canonical heat-type form \(\frac{\partial^2 u}{\partial \eta^2} = \Phi(\xi, \eta, u, u_\xi, u_\eta)\).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 2</p>
+        <p>Classify the second-order linear partial differential equation</p>
+        \[
+            \frac{\partial^2 u}{\partial x^2} - 4\frac{\partial^2 u}{\partial x \partial y} + 4\frac{\partial^2 u}{\partial y^2} = 0
+        \]
+        <p>and obtain its general solution by reducing it to canonical form.</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Evaluate \(\Delta = B^2 - 4AC\) to verify the PDE is parabolic, find the single characteristic coordinate \(\xi\) from \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\), pair it with an independent transverse coordinate \(\eta = y\), transform the second partial derivatives, and integrate twice with respect to \(\eta\).</p>
+
+            <p><strong>1. Classification:</strong> Comparing the given PDE with \(A\frac{\partial^2 u}{\partial x^2} + B\frac{\partial^2 u}{\partial x \partial y} + C\frac{\partial^2 u}{\partial y^2} = 0\), we identify:</p>
+            \[
+                A = 1, \qquad B = -4, \qquad C = 4
+            \]
+            <p>Computing the discriminant \(\Delta = B^2 - 4AC\):</p>
+            \[
+                \Delta = (-4)^2 - 4(1)(4) = 16 - 16 = 0
+            \]
+            <p>Since \(\Delta = 0\), the <strong>PDE is parabolic</strong>.</p>
+
+            <p><strong>2. Characteristic Equation &amp; Canonical Coordinates:</strong> The characteristic slope satisfies the repeated-root quadratic \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\):</p>
+            \[
+                \frac{dy}{dx} = \frac{B \pm \sqrt{B^2 - 4AC}}{2A} = \frac{-4 \pm \sqrt{16 - 16}}{2(1)} = -2
+            \]
+            <p>Integrating \(\frac{dy}{dx} = -2\) yields the single family of parallel characteristic lines:</p>
+            \[
+                dy = -2\,dx \implies y = -2x + c_1 \implies y + 2x = c_1
+            \]
+            <p>Thus we set the characteristic coordinate to \(\xi = y + 2x\). To complete the coordinate system, we choose a simple independent function for \(\eta\) (such as \(\eta = y\), \(\eta = x\), or \(\eta = y - 2x\)); taking \(\eta = y\):</p>
+            \[
+                \xi = y + 2x, \qquad \eta = y
+            \]
+
+            <p><strong>3. Jacobian Invertibility Check:</strong> Verify that the transformation \((\xi, \eta)\) is invertible (\(J \neq 0\)):</p>
+            \[
+                J = \begin{vmatrix}
+                \frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+                \frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+                \end{vmatrix}
+                = \begin{vmatrix}
+                2 & 1 \\
+                0 & 1
+                \end{vmatrix} = 2 - 0 = 2 \neq 0
+            \]
+
+            <p><strong>4. Transforming First &amp; Second Partial Derivatives:</strong> Applying the chain rule gives the first-order differential operators:</p>
+            \[
+                \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = 2\frac{\partial u}{\partial \xi} + 0 = 2\frac{\partial u}{\partial \xi}
+                \implies \frac{\partial}{\partial x} \equiv 2\frac{\partial}{\partial \xi}
+            \]
+            \[
+                \frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+                \implies \frac{\partial}{\partial y} \equiv \frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}
+            \]
+            <p>Applying these operators a second time gives the second-order derivatives:</p>
+            \[
+                \begin{aligned}
+                \frac{\partial^2 u}{\partial x^2} &= \frac{\partial}{\partial x}\left(\frac{\partial u}{\partial x}\right) = 2\frac{\partial}{\partial \xi}\left(2\frac{\partial u}{\partial \xi}\right) = 4\frac{\partial^2 u}{\partial \xi^2} \\[6pt]
+                \frac{\partial^2 u}{\partial y^2} &= \frac{\partial}{\partial y}\left(\frac{\partial u}{\partial y}\right) = \left(\frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}\right)\left(\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}\right) = \frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2} \\[6pt]
+                \frac{\partial^2 u}{\partial x \partial y} &= \frac{\partial}{\partial x}\left(\frac{\partial u}{\partial y}\right) = 2\frac{\partial}{\partial \xi}\left(\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}\right) = 2\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta}
+                \end{aligned}
+            \]
+
+            <p><strong>5. Reduction to Canonical Form &amp; Integration:</strong> Substituting into \(\frac{\partial^2 u}{\partial x^2} - 4\frac{\partial^2 u}{\partial x \partial y} + 4\frac{\partial^2 u}{\partial y^2} = 0\):</p>
+            \[
+                4\frac{\partial^2 u}{\partial \xi^2} - 4\left(2\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta}\right) + 4\left(\frac{\partial^2 u}{\partial \xi^2} + 2\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2}\right) = 0
+            \]
+            <p>Expanding and canceling like terms (\(4 - 8 + 4 = 0\) and \(-8 + 8 = 0\)):</p>
+            \[
+                4\frac{\partial^2 u}{\partial \xi^2} - 8\frac{\partial^2 u}{\partial \xi^2} - 8\frac{\partial^2 u}{\partial \xi \partial \eta} + 4\frac{\partial^2 u}{\partial \xi^2} + 8\frac{\partial^2 u}{\partial \xi \partial \eta} + 4\frac{\partial^2 u}{\partial \eta^2} = 0
+                \implies 4\frac{\partial^2 u}{\partial \eta^2} = 0
+            \]
+            <p>Dividing by \(4\) gives the <strong>canonical form</strong>:</p>
+            \[
+                \frac{\partial^2 u}{\partial \eta^2} = 0
+            \]
+            <p>Integrating twice with respect to \(\eta\) (treating functions of \(\xi\) as integration constants):</p>
+            \[
+                \frac{\partial u}{\partial \eta} = f(\xi) \implies u(\xi, \eta) = f(\xi)\eta + g(\xi)
+            \]
+            <p>Substituting back \(\xi = y + 2x\) and \(\eta = y\) gives the general solution:</p>
+            \[
+                u(x,y) = y\,f(y + 2x) + g(y + 2x)
+            \]
+
+            <p><strong>6. Parabolic Coordinate Grid Plot:</strong> Unlike hyperbolic PDEs (which possess two characteristic families), a parabolic PDE has only a single characteristic family \(\xi = y + 2x = c_1\) (solid blue, slope \(-2\)), paired here with horizontal transverse lines \(\eta = y = c_2\) (dashed green):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="415" height="275" viewBox="0 0 415 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="207" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Parabolic Coordinates: Characteristic ξ = y + 2x &amp; Transverse η = y</text>
+
+                <!-- Transverse coordinate lines: eta = y = c2 (horizontal dashed green) -->
+                <line x1="45" y1="77.5" x2="365" y2="77.5" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+                <line x1="45" y1="111.25" x2="365" y2="111.25" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+                <line x1="45" y1="178.75" x2="365" y2="178.75" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+                <line x1="45" y1="212.5" x2="365" y2="212.5" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="145" x2="375" y2="145" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="375,145 368,141 368,149" fill="#334155"/>
+                <text x="382" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="205" y1="264" x2="205" y2="28" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="205,28 201,35 209,35" fill="#334155"/>
+                <text x="194" y="27" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Single Characteristic Family: xi = y + 2x = c1 (slope -2, solid blue) -->
+                <line x1="65.5" y1="46" x2="164.5" y2="244" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="110.5" y1="46" x2="209.5" y2="244" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="155.5" y1="46" x2="254.5" y2="244" stroke="#2563eb" stroke-width="2.3"/>
+                <line x1="200.5" y1="46" x2="299.5" y2="244" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="245.5" y1="46" x2="344.5" y2="244" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Origin dot -->
+                <circle cx="205" cy="145" r="3.5" fill="#1e293b"/>
+
+                <!-- Line Annotations -->
+                <text x="150" y="45" text-anchor="end" font-size="10" font-weight="bold" fill="#1d4ed8">ξ = 0 (y = −2x)</text>
+                <text x="363" y="72" text-anchor="end" font-size="9.5" font-weight="bold" fill="#15803d">η = const.</text>
+
+                <!-- Legend -->
+                <rect x="14" y="212" width="176" height="46" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="21" y1="226" x2="41" y2="226" stroke="#2563eb" stroke-width="2.2"/>
+                <text x="46" y="230" font-size="9.5" fill="#1e293b">Characteristic: ξ = y + 2x = c₁</text>
+                <line x1="21" y1="243" x2="41" y2="243" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4,2"/>
+                <text x="46" y="247" font-size="9.5" fill="#1e293b">Chosen transverse: η = y = c₂</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> Since \(\Delta = 0\), the PDE is <strong>parabolic</strong>. With \(\xi = y + 2x\) and \(\eta = y\), its canonical form is \(\dfrac{\partial^2 u}{\partial \eta^2} = 0\), giving the general solution \(u(x,y) = y\,f(y + 2x) + g(y + 2x)\) for arbitrary twice-differentiable functions \(f\) and \(g\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>ELLIPTIC SECOND-ORDER LINEAR PDEs (CANONICAL FORM)</h3>
+
+        <p>When the discriminant \(\Delta = B^2 - 4AC &lt; 0\), a second-order linear PDE is classified as <strong>elliptic</strong> and possesses <strong>no real characteristic curves</strong>. Solving the characteristic quadratic equation \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\) instead yields a pair of complex conjugate coordinates \((\xi, \eta)\). Taking their real and imaginary parts via</p>
+        \[
+        \alpha = \frac{1}{2}(\xi + \eta), \qquad \beta = \frac{1}{2i}(\xi - \eta)
+        \]
+        <p>defines a real, invertible coordinate system \((\alpha, \beta)\) that transforms the principal part of the PDE into the canonical Laplacian form \(\frac{\partial^2 u}{\partial \alpha^2} + \frac{\partial^2 u}{\partial \beta^2} = \Phi(\alpha, \beta, u, u_\alpha, u_\beta)\).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 3</p>
+        <p>Classify the variable-coefficient second-order linear partial differential equation</p>
+        \[
+            \frac{\partial^2 u}{\partial x^2} + x^2\frac{\partial^2 u}{\partial y^2} = 0 \quad (x \neq 0)
+        \]
+        <p>and reduce it to its canonical form.</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Evaluate \(\Delta = B^2 - 4AC\) to classify the PDE away from \(x = 0\), integrate the complex characteristic ODEs \(\frac{dy}{dx} = \pm i x\), construct real canonical coordinates \((\alpha, \beta)\), compute the second derivatives carefully using the product and chain rules, and express all coefficients in terms of \((\alpha, \beta)\).</p>
+
+            <p><strong>1. Classification:</strong> Comparing \(\frac{\partial^2 u}{\partial x^2} + x^2\frac{\partial^2 u}{\partial y^2} = 0\) with \(A\frac{\partial^2 u}{\partial x^2} + B\frac{\partial^2 u}{\partial x \partial y} + C\frac{\partial^2 u}{\partial y^2} = 0\), we identify:</p>
+            \[
+                A = 1, \qquad B = 0, \qquad C = x^2
+            \]
+            <p>Computing the discriminant \(\Delta = B^2 - 4AC\):</p>
+            \[
+                \Delta = 0^2 - 4(1)(x^2) = -4x^2 &lt; 0 \quad \text{for } x \neq 0
+            \]
+            <p>Since \(\Delta &lt; 0\) everywhere off the \(y\)-axis, the <strong>PDE is elliptic</strong> for \(x \neq 0\) (and degenerates to parabolic on the line \(x = 0\)).</p>
+
+            <p><strong>2. Complex Characteristics &amp; Real Canonical Coordinates:</strong> Solving the characteristic equation \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\):</p>
+            \[
+                \frac{dy}{dx} = \frac{0 \pm \sqrt{-4x^2}}{2(1)} = \pm x i
+            \]
+            <p>Integrating both complex branches gives the complex conjugate characteristic coordinates \((\xi, \eta)\):</p>
+            <ul>
+                <li><strong>Branch 1 (\(\frac{dy}{dx} = x i\)):</strong>
+                \[
+                    dy = i x\,dx \implies y = \frac{i x^2}{2} + c_1 \implies \xi = y - \frac{i x^2}{2}
+                \]
+                </li>
+                <li><strong>Branch 2 (\(\frac{dy}{dx} = -x i\)):</strong>
+                \[
+                    dy = -i x\,dx \implies y = -\frac{i x^2}{2} + c_2 \implies \eta = y + \frac{i x^2}{2}
+                \]
+                </li>
+            </ul>
+            <p>Extracting real coordinates \(\alpha = \frac{1}{2}(\xi + \eta)\) and \(\beta = \frac{1}{2i}(\xi - \eta)\):</p>
+            \[
+                \alpha = \frac{1}{2}\left[\left(y - \frac{i x^2}{2}\right) + \left(y + \frac{i x^2}{2}\right)\right] = y
+            \]
+            \[
+                \beta = \frac{1}{2i}\left[\left(y - \frac{i x^2}{2}\right) - \left(y + \frac{i x^2}{2}\right)\right] = \frac{-i x^2}{2i} = -\frac{x^2}{2}
+            \]
+
+            <p><strong>3. Jacobian Invertibility Check:</strong> Verify that \((\alpha, \beta)\) forms a non-singular real transformation for \(x \neq 0\):</p>
+            \[
+                J = \begin{vmatrix}
+                \frac{\partial \alpha}{\partial x} & \frac{\partial \alpha}{\partial y} \\
+                \frac{\partial \beta}{\partial x} & \frac{\partial \beta}{\partial y}
+                \end{vmatrix}
+                = \begin{vmatrix}
+                0 & 1 \\
+                -x & 0
+                \end{vmatrix} = 0 - (-x) = x \neq 0
+            \]
+
+            <p><strong>4. First &amp; Second Partial Derivatives:</strong> Applying the chain rule gives the first partial derivatives:</p>
+            \[
+                \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \alpha}\frac{\partial \alpha}{\partial x} + \frac{\partial u}{\partial \beta}\frac{\partial \beta}{\partial x} = -x\frac{\partial u}{\partial \beta}
+                \implies \frac{\partial}{\partial x} \equiv -x\frac{\partial}{\partial \beta}
+            \]
+            \[
+                \frac{\partial u}{\partial y} = \frac{\partial u}{\partial \alpha}\frac{\partial \alpha}{\partial y} + \frac{\partial u}{\partial \beta}\frac{\partial \beta}{\partial y} = \frac{\partial u}{\partial \alpha}
+                \implies \frac{\partial}{\partial y} \equiv \frac{\partial}{\partial \alpha}
+            \]
+            <p>Because the coefficient \(-x\) in \(\frac{\partial u}{\partial x}\) depends on \(x\), computing \(\frac{\partial^2 u}{\partial x^2}\) requires the <strong>product rule</strong>:</p>
+            \[
+                \begin{aligned}
+                \frac{\partial^2 u}{\partial x^2} = \frac{\partial}{\partial x}\left(-x\frac{\partial u}{\partial \beta}\right)
+                &= (-1)\frac{\partial u}{\partial \beta} + (-x)\frac{\partial}{\partial x}\left(\frac{\partial u}{\partial \beta}\right) \\
+                &= -\frac{\partial u}{\partial \beta} - x\left(-x\frac{\partial^2 u}{\partial \beta^2}\right) \\
+                &= -\frac{\partial u}{\partial \beta} + x^2\frac{\partial^2 u}{\partial \beta^2}
+                \end{aligned}
+            \]
+            <p>Similarly, differentiating with respect to \(y\) gives:</p>
+            \[
+                \frac{\partial^2 u}{\partial y^2} = \frac{\partial}{\partial y}\left(\frac{\partial u}{\partial y}\right) = \frac{\partial^2 u}{\partial \alpha^2}
+            \]
+
+            <p><strong>5. Reduction to Canonical Form:</strong> Substituting \(\frac{\partial^2 u}{\partial x^2}\) and \(\frac{\partial^2 u}{\partial y^2}\) back into \(\frac{\partial^2 u}{\partial x^2} + x^2\frac{\partial^2 u}{\partial y^2} = 0\):</p>
+            \[
+                -\frac{\partial u}{\partial \beta} + x^2\frac{\partial^2 u}{\partial \beta^2} + x^2\frac{\partial^2 u}{\partial \alpha^2} = 0
+            \]
+            <p>Dividing through by \(x^2\) (\(x \neq 0\)) yields:</p>
+            \[
+                \frac{\partial^2 u}{\partial \alpha^2} + \frac{\partial^2 u}{\partial \beta^2} - \frac{1}{x^2}\frac{\partial u}{\partial \beta} = 0
+            \]
+            <p>Finally, since \(\beta = -\frac{x^2}{2} \implies x^2 = -2\beta\), replacing \(-\frac{1}{x^2}\) with \(+\frac{1}{2\beta}\) gives the canonical form entirely in terms of \((\alpha, \beta)\):</p>
+            \[
+                \frac{\partial^2 u}{\partial \alpha^2} + \frac{\partial^2 u}{\partial \beta^2} + \frac{1}{2\beta}\frac{\partial u}{\partial \beta} = 0
+            \]
+
+            <p><strong>6. Canonical Coordinate Grid Plot:</strong> In the \(x\)–\(y\) plane, the equation is elliptic in both half-planes \(x &lt; 0\) and \(x &gt; 0\) (\(\Delta = -4x^2 &lt; 0\)) and degenerates along \(x = 0\). The real canonical coordinate net consists of horizontal lines \(\alpha = y = \text{const.}\) (green) and vertical lines \(\beta = -\frac{x^2}{2} = \text{const.}\) (blue), which compress quadratically as \(|x|\) grows:</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="425" height="280" viewBox="0 0 425 280" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="212" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Elliptic Domain (x ≠ 0) &amp; Real Canonical Grid (α = y, β = −x²/2)</text>
+
+                <!-- Elliptic Half-Plane Shading -->
+                <rect x="46" y="38" width="164" height="214" fill="#eff6ff" opacity="0.7"/>
+                <rect x="214" y="38" width="164" height="214" fill="#eff6ff" opacity="0.7"/>
+
+                <!-- Constant alpha lines: y = alpha = const (horizontal dashed green) -->
+                <line x1="46" y1="75" x2="378" y2="75" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="46" y1="110" x2="378" y2="110" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="46" y1="180" x2="378" y2="180" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="46" y1="215" x2="378" y2="215" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+
+                <!-- Constant beta lines: beta = -0.5, -1.0, -2.0, -3.0 (vertical solid blue) -->
+                <!-- Right half (x > 0) -->
+                <line x1="260" y1="38" x2="260" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="279.9" y1="38" x2="279.9" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="308" y1="38" x2="308" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="329.6" y1="38" x2="329.6" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+
+                <!-- Left half (x < 0) -->
+                <line x1="164" y1="38" x2="164" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="144.1" y1="38" x2="144.1" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="116" y1="38" x2="116" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+                <line x1="94.4" y1="38" x2="94.4" y2="252" stroke="#2563eb" stroke-width="1.7"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="145" x2="388" y2="145" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="388,145 381,141 381,149" fill="#334155"/>
+                <text x="394" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="212" y1="266" x2="212" y2="28" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="212,28 208,35 216,35" fill="#334155"/>
+                <text x="201" y="27" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Degeneracy / Parabolic Line x = 0 (beta = 0, Delta = 0) -->
+                <line x1="212" y1="38" x2="212" y2="252" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+
+                <!-- Region & Coordinate Callouts -->
+                <rect x="220" y="42" width="124" height="24" rx="3" fill="#ffffff" fill-opacity="0.9" stroke="#dc2626" stroke-width="0.9"/>
+                <text x="282" y="57" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#dc2626">x = 0: β = 0 (Δ = 0)</text>
+
+                <text x="355" y="70" text-anchor="end" font-size="9.5" font-weight="bold" fill="#15803d">α = y = const.</text>
+                <text x="260" y="263" text-anchor="middle" font-size="9" font-weight="bold" fill="#1d4ed8">β=−0.5</text>
+                <text x="308" y="263" text-anchor="middle" font-size="9" font-weight="bold" fill="#1d4ed8">β=−2</text>
+
+                <!-- Legend -->
+                <rect x="46" y="204" width="160" height="46" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="53" y1="218" x2="73" y2="218" stroke="#2563eb" stroke-width="2"/>
+                <text x="78" y="222" font-size="9.5" fill="#1e293b">β = −x²/2 = const. (&lt; 0)</text>
+                <line x1="53" y1="235" x2="73" y2="235" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4,2"/>
+                <text x="78" y="239" font-size="9.5" fill="#1e293b">α = y = const.</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> For \(x \neq 0\), \(\Delta = -4x^2 &lt; 0\), so the PDE is <strong>elliptic</strong>. Under the canonical coordinates \(\alpha = y\) and \(\beta = -\dfrac{x^2}{2}\), its canonical form is \(\dfrac{\partial^2 u}{\partial \alpha^2} + \dfrac{\partial^2 u}{\partial \beta^2} + \dfrac{1}{2\beta}\dfrac{\partial u}{\partial \beta} = 0\).</p>
+            </div>
+        </details>
+        </div>
+
+
+        <h3>VARIABLE-COEFFICIENT PARABOLIC PDEs (CANONICAL FORM)</h3>
+
+        <p>When the coefficients \(A(x,y)\), \(B(x,y)\), and \(C(x,y)\) of a second-order linear PDE vary with \((x,y)\) and satisfy \(\Delta = B^2 - 4AC = 0\), the equation is <strong>parabolic</strong> and admits a single family of curved characteristics \(\xi(x,y) = c_1\). Pairing \(\xi\) with a linearly independent transverse coordinate \(\eta(x,y)\) (chosen so that \(J \neq 0\)) reduces the principal part to a single pure second derivative \(\frac{\partial^2 u}{\partial \eta^2}\), while lower-order terms arise from the product rule when differentiating variable coefficients.</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 4</p>
+        <p>Classify the variable-coefficient second-order linear partial differential equation</p>
+        \[
+            x^2\frac{\partial^2 u}{\partial x^2} - 2xy\frac{\partial^2 u}{\partial x \partial y} + y^2\frac{\partial^2 u}{\partial y^2} = e^x \quad (x \neq 0)
+        \]
+        <p>and reduce it to canonical form.</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Compute \(\Delta = B^2 - 4AC\) to verify the PDE is parabolic, integrate the separable characteristic ODE \(\frac{dy}{dx} = -\frac{y}{x}\) to obtain \(\xi = xy\), pair it with \(\eta = x\), apply the chain and product rules carefully to compute all second partial derivatives, and rewrite every remaining \((x,y)\) coefficient in terms of \((\xi, \eta)\).</p>
+
+            <p><strong>1. Classification:</strong> Comparing the given PDE with \(A\frac{\partial^2 u}{\partial x^2} + B\frac{\partial^2 u}{\partial x \partial y} + C\frac{\partial^2 u}{\partial y^2} = \Phi\), we identify:</p>
+            \[
+                A = x^2, \qquad B = -2xy, \qquad C = y^2
+            \]
+            <p>Computing the discriminant \(\Delta = B^2 - 4AC\):</p>
+            \[
+                \Delta = (-2xy)^2 - 4(x^2)(y^2) = 4x^2 y^2 - 4x^2 y^2 = 0
+            \]
+            <p>Since \(\Delta = 0\), the <strong>PDE is parabolic</strong>.</p>
+
+            <p><strong>2. Characteristic Equation &amp; Canonical Coordinates:</strong> Solving \(A\left(\frac{dy}{dx}\right)^2 - B\frac{dy}{dx} + C = 0\) gives a single repeated characteristic slope:</p>
+            \[
+                \frac{dy}{dx} = \frac{-2xy \pm \sqrt{4x^2 y^2 - 4x^2 y^2}}{2x^2} = -\frac{y}{x}
+            \]
+            <p>Separating variables and integrating yields a family of rectangular hyperbolas:</p>
+            \[
+                \frac{dy}{y} = -\frac{dx}{x} \implies \ln|y| = -\ln|x| + \ln|c| \implies y = c x^{-1} \implies xy = c
+            \]
+            <p>We set the characteristic coordinate to \(\xi = xy\) and choose \(\eta = x\) as the independent transverse coordinate (so \(y = \frac{\xi}{\eta}\)):</p>
+            \[
+                \xi = xy, \qquad \eta = x
+            \]
+
+            <p><strong>3. Jacobian Invertibility Check:</strong> Verify that the coordinate transformation \((\xi, \eta)\) is invertible for \(x \neq 0\):</p>
+            \[
+                J = \begin{vmatrix}
+                \frac{\partial \xi}{\partial x} & \frac{\partial \xi}{\partial y} \\
+                \frac{\partial \eta}{\partial x} & \frac{\partial \eta}{\partial y}
+                \end{vmatrix}
+                = \begin{vmatrix}
+                y & x \\
+                1 & 0
+                \end{vmatrix} = 0 - x = -x \neq 0
+            \]
+
+            <p><strong>4. First &amp; Second Partial Derivatives:</strong> Applying the chain rule gives the first partial derivatives:</p>
+            \[
+                \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = y\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+            \]
+            \[
+                \frac{\partial u}{\partial y} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial y} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial y} = x\frac{\partial u}{\partial \xi}
+            \]
+            <p>Now compute the second-order partial derivatives, applying the product rule whenever a variable coefficient is differentiated with respect to its own variable:</p>
+            <ul>
+                <li><strong>Second derivative with respect to \(x\) (\(\frac{\partial y}{\partial x} = 0\)):</strong>
+                \[
+                    \begin{aligned}
+                    \frac{\partial^2 u}{\partial x^2} = \frac{\partial}{\partial x}\left(y\frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}\right)
+                    &= y\left(y\frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}\right)\left(\frac{\partial u}{\partial \xi}\right) + \left(y\frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta}\right)\left(\frac{\partial u}{\partial \eta}\right) \\
+                    &= y^2\frac{\partial^2 u}{\partial \xi^2} + 2y\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2}
+                    \end{aligned}
+                \]
+                </li>
+                <li><strong>Second derivative with respect to \(y\) (\(\frac{\partial x}{\partial y} = 0\)):</strong>
+                \[
+                    \frac{\partial^2 u}{\partial y^2} = \frac{\partial}{\partial y}\left(x\frac{\partial u}{\partial \xi}\right) = x\left(x\frac{\partial}{\partial \xi}\right)\left(\frac{\partial u}{\partial \xi}\right) = x^2\frac{\partial^2 u}{\partial \xi^2}
+                \]
+                </li>
+                <li><strong>Mixed second derivative \(\frac{\partial^2 u}{\partial x \partial y}\) (product rule on \(x\)):</strong>
+                \[
+                    \begin{aligned}
+                    \frac{\partial^2 u}{\partial x \partial y} = \frac{\partial}{\partial x}\left(x\frac{\partial u}{\partial \xi}\right)
+                    &= (1)\frac{\partial u}{\partial \xi} + x\frac{\partial}{\partial x}\left(\frac{\partial u}{\partial \xi}\right) \\
+                    &= \frac{\partial u}{\partial \xi} + x\left(y\frac{\partial^2 u}{\partial \xi^2} + \frac{\partial^2 u}{\partial \xi \partial \eta}\right) \\
+                    &= \frac{\partial u}{\partial \xi} + xy\frac{\partial^2 u}{\partial \xi^2} + x\frac{\partial^2 u}{\partial \xi \partial \eta}
+                    \end{aligned}
+                \]
+                </li>
+            </ul>
+
+            <p><strong>5. Reduction to Canonical Form:</strong> Substituting all second derivatives into \(x^2\frac{\partial^2 u}{\partial x^2} - 2xy\frac{\partial^2 u}{\partial x \partial y} + y^2\frac{\partial^2 u}{\partial y^2} = e^x\):</p>
+            \[
+                \begin{aligned}
+                x^2\left(y^2\frac{\partial^2 u}{\partial \xi^2} + 2y\frac{\partial^2 u}{\partial \xi \partial \eta} + \frac{\partial^2 u}{\partial \eta^2}\right)
+                &- 2xy\left(\frac{\partial u}{\partial \xi} + xy\frac{\partial^2 u}{\partial \xi^2} + x\frac{\partial^2 u}{\partial \xi \partial \eta}\right) \\
+                &+ y^2\left(x^2\frac{\partial^2 u}{\partial \xi^2}\right) = e^x
+                \end{aligned}
+            \]
+            <p>Expanding and canceling the \(\frac{\partial^2 u}{\partial \xi^2}\) terms (\(x^2 y^2 - 2x^2 y^2 + x^2 y^2 = 0\)) and \(\frac{\partial^2 u}{\partial \xi \partial \eta}\) terms (\(2x^2 y - 2x^2 y = 0\)) leaves:</p>
+            \[
+                x^2\frac{\partial^2 u}{\partial \eta^2} - 2xy\frac{\partial u}{\partial \xi} = e^x
+            \]
+            <p>Substituting \(x = \eta\) and \(xy = \xi\) expresses the <strong>canonical form</strong> entirely in terms of \((\xi, \eta)\):</p>
+            \[
+                \eta^2\frac{\partial^2 u}{\partial \eta^2} - 2\xi\frac{\partial u}{\partial \xi} = e^\eta
+                \qquad \left(\text{or} \quad \frac{\partial^2 u}{\partial \eta^2} - \frac{2\xi}{\eta^2}\frac{\partial u}{\partial \xi} = \frac{e^\eta}{\eta^2}\right)
+            \]
+
+            <p><strong>6. Parabolic Characteristic Grid Plot:</strong> In the \(x\)–\(y\) plane, the single characteristic family consists of the rectangular hyperbolas \(\xi = xy = c_1\) (solid blue), paired with vertical transverse coordinate lines \(\eta = x = c_2\) (dashed green) everywhere off the singular line \(x = \eta = 0\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="425" height="280" viewBox="0 0 425 280" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="212" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Parabolic Coordinates: Hyperbolas ξ = xy &amp; Vertical Lines η = x</text>
+
+                <!-- Transverse vertical lines: eta = x = c2 (dashed green) -->
+                <line x1="122" y1="36" x2="122" y2="254" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="167" y1="36" x2="167" y2="254" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="257" y1="36" x2="257" y2="254" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+                <line x1="302" y1="36" x2="302" y2="254" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="5,3"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="145" x2="388" y2="145" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="388,145 381,141 381,149" fill="#334155"/>
+                <text x="394" y="149" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="212" y1="264" x2="212" y2="28" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="212,28 208,35 216,35" fill="#334155"/>
+                <text x="201" y="27" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Degeneracy line x = eta = 0 (J = 0) -->
+                <line x1="212" y1="36" x2="212" y2="254" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+
+                <!-- Characteristic Hyperbolas: xi = xy = c1 (solid blue) -->
+                <!-- Quadrant I (c1 = 0.8 and c1 = 2.0) -->
+                <path d="M 227.8,42.1 L 234.5,73.0 L 252.2,104.8 L 284.0,122.5 L 356.0,133.8" fill="none" stroke="#2563eb" stroke-width="2"/>
+                <path d="M 251.2,41.5 L 257.0,55.0 L 275.6,81.4 L 302.0,100.0 L 356.0,116.9" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Quadrant III (c1 = 0.8 and c1 = 2.0) -->
+                <path d="M 196.2,247.9 L 189.5,217.0 L 171.8,185.2 L 140.0,167.5 L 68.0,156.2" fill="none" stroke="#2563eb" stroke-width="2"/>
+                <path d="M 172.8,248.5 L 167.0,235.0 L 148.4,208.6 L 122.0,190.0 L 68.0,173.1" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Quadrant II (c1 = -0.8 and c1 = -2.0) -->
+                <path d="M 196.2,42.1 L 189.5,73.0 L 171.8,104.8 L 140.0,122.5 L 68.0,133.8" fill="none" stroke="#2563eb" stroke-width="2"/>
+                <path d="M 172.8,41.5 L 167.0,55.0 L 148.4,81.4 L 122.0,100.0 L 68.0,116.9" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Quadrant IV (c1 = -0.8 and c1 = -2.0) -->
+                <path d="M 227.8,247.9 L 234.5,217.0 L 252.2,185.2 L 284.0,167.5 L 356.0,156.2" fill="none" stroke="#2563eb" stroke-width="2"/>
+                <path d="M 251.2,248.5 L 257.0,235.0 L 275.6,208.6 L 302.0,190.0 L 356.0,173.1" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+
+                <!-- Callouts -->
+                <text x="332" y="95" font-size="9.5" font-weight="bold" fill="#1d4ed8">ξ = xy = c₁</text>
+                <text x="302" y="264" text-anchor="middle" font-size="9" font-weight="bold" fill="#15803d">η = x</text>
+                <text x="219" y="45" font-size="9" font-weight="bold" fill="#dc2626">x = 0 (J = 0)</text>
+
+                <!-- Legend -->
+                <rect x="14" y="212" width="154" height="46" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="21" y1="226" x2="41" y2="226" stroke="#2563eb" stroke-width="2"/>
+                <text x="46" y="230" font-size="9.5" fill="#1e293b">Characteristics: ξ = xy = c₁</text>
+                <line x1="21" y1="243" x2="41" y2="243" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,2"/>
+                <text x="46" y="247" font-size="9.5" fill="#1e293b">Transverse: η = x = c₂</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> Since \(\Delta = 0\), the PDE is <strong>parabolic</strong>. Under the canonical transformation \(\xi = xy\) and \(\eta = x\) (\(x \neq 0\)), its canonical form is \(\eta^2\dfrac{\partial^2 u}{\partial \eta^2} - 2\xi\dfrac{\partial u}{\partial \xi} = e^\eta\).</p>
+            </div>
+        </details>
+        </div>
+
+
+
+        <hr>
+    </div>
+</body>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>One-Dimensional Wave Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="4.html" rel="prev">\(\leftarrow\) Classification of Second-Order PDEs</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="6.html" rel="next">Fourier Series \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>One-Dimensional Wave Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <h3>1D WAVE EQUATION ON AN INFINITE INTERVAL</h3>
+
+        <p>We solve the wave equation on the whole real line, with the initial displacement and initial velocity given:</p>
+        \[
+        \frac{\partial^2 u}{\partial t^2} = c^2\,\frac{\partial^2 u}{\partial x^2}, \qquad x \in \mathbb{R}
+        \]
+        \[
+        u(x,0) = \phi(x), \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \psi(x)
+        \]
+        <p>The plan is the one from the classification page. Find the characteristics, change to characteristic coordinates, and the equation becomes easy to integrate.</p>
+
+        <h4>CLASSIFICATION</h4>
+        <p>Rewrite the equation in the standard form, with \(t\) playing the role of \(y\):</p>
+        \[
+        c^2\,\frac{\partial^2 u}{\partial x^2} - \frac{\partial^2 u}{\partial t^2} = 0, \qquad A = c^2,\quad B = 0,\quad C = -1
+        \]
+        \[
+        \Delta = B^2 - 4AC = 4c^2 > 0
+        \]
+        <p>Since \(\Delta > 0\), the equation is <strong>hyperbolic</strong>, so there are two real families of characteristics.</p>
+
+        <h4>CHARACTERISTICS</h4>
+        \[
+        \frac{dt}{dx} = \frac{0 \pm \sqrt{4c^2}}{2c^2} = \pm\frac{1}{c}
+        \]
+        <ul>
+        <li><strong>Case \(dt/dx = -1/c\):</strong> \(c\,dt = -dx \;\Rightarrow\; ct = -x + c_1 \;\Rightarrow\; c_1 = x + ct\).</li>
+        <li><strong>Case \(dt/dx = +1/c\):</strong> \(c\,dt = dx \;\Rightarrow\; ct = x + c_2 \;\Rightarrow\; c_2 = x - ct\).</li>
+        </ul>
+        <p>Use the two constants as the new coordinates:</p>
+        \[
+        \xi = x + ct, \qquad \eta = x - ct
+        \]
+        <p>The change of variables is valid because the Jacobian is non-zero:</p>
+        \[
+        J = \begin{vmatrix} \dfrac{\partial \xi}{\partial x} & \dfrac{\partial \xi}{\partial t} \\[2mm] \dfrac{\partial \eta}{\partial x} & \dfrac{\partial \eta}{\partial t} \end{vmatrix}
+            = \begin{vmatrix} 1 & c \\ 1 & -c \end{vmatrix} = -2c \neq 0
+        \]
+
+        <h4>CHAIN RULE</h4>
+        <p>First derivatives:</p>
+        \[
+        \frac{\partial u}{\partial x} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial x} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial x} = \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta}
+        \]
+        \[
+        \frac{\partial u}{\partial t} = \frac{\partial u}{\partial \xi}\frac{\partial \xi}{\partial t} + \frac{\partial u}{\partial \eta}\frac{\partial \eta}{\partial t} = c\,\frac{\partial u}{\partial \xi} - c\,\frac{\partial u}{\partial \eta}
+        \]
+        <p>Second derivatives. Apply the operator \(\partial_x = \partial_\xi + \partial_\eta\) twice, and \(\partial_t = c\,(\partial_\xi - \partial_\eta)\) twice:</p>
+        \[
+        \frac{\partial^2 u}{\partial x^2} = \left( \frac{\partial}{\partial \xi} + \frac{\partial}{\partial \eta} \right)\left( \frac{\partial u}{\partial \xi} + \frac{\partial u}{\partial \eta} \right) = \frac{\partial^2 u}{\partial \xi^2} + 2\,\frac{\partial^2 u}{\partial \xi\,\partial \eta} + \frac{\partial^2 u}{\partial \eta^2} \tag{1}
+        \]
+        \[
+        \frac{\partial^2 u}{\partial t^2} = c^2\,\frac{\partial^2 u}{\partial \xi^2} + c^2\,\frac{\partial^2 u}{\partial \eta^2} - 2c^2\,\frac{\partial^2 u}{\partial \xi\,\partial \eta} \tag{2}
+        \]
+
+        <h4>CANONICAL FORM</h4>
+        <p>Substitute (1) and (2) into \(c^2 u_{xx} - u_{tt} = 0\):</p>
+        \[
+        c^2\left( u_{\xi\xi} + 2u_{\xi\eta} + u_{\eta\eta} \right) - \left( c^2 u_{\xi\xi} + c^2 u_{\eta\eta} - 2c^2 u_{\xi\eta} \right) = 4c^2\,\frac{\partial^2 u}{\partial \xi\,\partial \eta} = 0
+        \]
+        <p>The \(u_{\xi\xi}\) and \(u_{\eta\eta}\) terms cancel, and since \(c \neq 0\),</p>
+        \[
+        \frac{\partial^2 u}{\partial \xi\,\partial \eta} = 0 \tag{3}
+        \]
+
+        <h4>GENERAL SOLUTION</h4>
+        <p>Equation (3) says that \(\partial u/\partial \eta\) does not depend on \(\xi\), so it is a function of \(\eta\) alone:</p>
+        \[
+        \frac{\partial u}{\partial \eta} = f(\eta)
+        \]
+        <p>Integrate with respect to \(\eta\). The "constant" of integration may depend on \(\xi\):</p>
+        \[
+        u(\xi,\eta) = \int f(\eta)\,d\eta + G(\xi) = F(\eta) + G(\xi)
+        \]
+        <p>Going back to \(x\) and \(t\):</p>
+        \[
+        \boxed{\;u(x,t) = F(x - ct) + G(x + ct)\;} \tag{4}
+        \]
+        <ul>
+        <li>\(F(x - ct)\) is a profile moving to the <strong>right</strong> with speed \(c\), and \(G(x + ct)\) is a profile moving to the <strong>left</strong> with speed \(c\).</li>
+        <li>Each piece is constant along a characteristic, as in the advection equation.</li>
+        <li>\(F\) and \(G\) are arbitrary twice-differentiable functions. The initial conditions fix them.</li>
+        </ul>
+
+        <h4>APPLYING THE INITIAL CONDITIONS</h4>
+        <p><strong>Case 1: initial displacement.</strong> At \(t = 0\), \(u(x,0) = \phi(x)\), so</p>
+        \[
+        F(x) + G(x) = \phi(x) \tag{5}
+        \]
+        <p><strong>Case 2: initial velocity.</strong> Differentiate (4) in \(t\):</p>
+        \[
+        \frac{\partial u}{\partial t} = c\,\frac{\partial u}{\partial \xi} - c\,\frac{\partial u}{\partial \eta} = c\,G'(x + ct) - c\,F'(x - ct)
+        \]
+        <p>At \(t = 0\), this must equal \(\psi(x)\):</p>
+        \[
+        c\,G'(x) - c\,F'(x) = \psi(x) \tag{6}
+        \]
+        <p>Integrate (6) from a fixed point \(x_0\) to \(x\):</p>
+        \[
+        c\left[ G(x) - G(x_0) \right] - c\left[ F(x) - F(x_0) \right] = \int_{x_0}^{x} \psi(s)\,ds
+        \]
+        \[
+        c\,G(x) - c\,F(x) = c\,G(x_0) - c\,F(x_0) + \int_{x_0}^{x} \psi(s)\,ds \tag{7}
+        \]
+        <p>Multiply (5) by \(c\):</p>
+        \[
+        c\,G(x) + c\,F(x) = c\,\phi(x)
+        \]
+
+        <h4>SOLVING FOR \(F\) AND \(G\)</h4>
+        <p>Add this to (7) to get \(G\), and subtract (7) from it to get \(F\):</p>
+        \[
+        2c\,G(x) = c\,G(x_0) - c\,F(x_0) + c\,\phi(x) + \int_{x_0}^{x} \psi(s)\,ds
+        \]
+        \[
+        2c\,F(x) = c\,\phi(x) - \left[ c\,G(x_0) - c\,F(x_0) \right] - \int_{x_0}^{x} \psi(s)\,ds
+        \]
+        <p>Dividing by \(2c\):</p>
+        \[
+        F(x) = \frac{1}{2}\phi(x) - \frac{1}{2c}\left[ c\,G(x_0) - c\,F(x_0) \right] - \frac{1}{2c}\int_{x_0}^{x} \psi(s)\,ds \tag{8}
+        \]
+        \[
+        G(x) = \frac{1}{2}\phi(x) + \frac{1}{2c}\left[ c\,G(x_0) - c\,F(x_0) \right] + \frac{1}{2c}\int_{x_0}^{x} \psi(s)\,ds \tag{9}
+        \]
+
+        <h4>d'ALEMBERT'S FORMULA</h4>
+        <p>Put \(x \to x - ct\) in (8) and \(x \to x + ct\) in (9), then add, as in (4):</p>
+        \[
+        u(x,t) = \frac{1}{2}\phi(x - ct) - \frac{1}{2c}\int_{x_0}^{x - ct} \psi(s)\,ds + \frac{1}{2}\phi(x + ct) + \frac{1}{2c}\int_{x_0}^{x + ct} \psi(s)\,ds
+        \]
+        <p>The constant terms \(\pm\frac{1}{2c}[cG(x_0) - cF(x_0)]\) cancel. The two integrals combine into one, because \(\int_{x_0}^{x+ct} - \int_{x_0}^{x-ct} = \int_{x-ct}^{x+ct}\), so the arbitrary point \(x_0\) drops out:</p>
+        \[
+        \boxed{\;u(x,t) = \frac{1}{2}\Big[ \phi(x - ct) + \phi(x + ct) \Big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds\;}
+        \]
+
+        <h4>INTERPRETATION</h4>
+        <ul>
+        <li><strong>Zero initial velocity</strong> (\(\psi = 0\)): \(u = \tfrac{1}{2}\left[\phi(x - ct) + \phi(x + ct)\right]\). The initial shape splits into two halves, one moving right and one moving left, each at speed \(c\).</li>
+        <li>The value \(u(x,t)\) depends only on \(\phi\) at the two points \(x \pm ct\) and on \(\psi\) over the interval \([x - ct,\; x + ct]\). This interval is the <strong>domain of dependence</strong> of the point \((x,t)\).</li>
+        <li>Information travels at speed \(c\), the speed of the characteristics. This is the typical behaviour of a hyperbolic equation.</li>
+        </ul>
+
+        <h3>1D WAVE EQUATION: D'ALEMBERT'S FORMULA</h3>
+
+        <p>Consider the Cauchy (initial value) problem for the one-dimensional homogeneous wave equation on an infinite domain \(-\infty &lt; x &lt; \infty, \, t &gt; 0\):</p>
+        \[
+        \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}
+        \]
+        <p>subject to a prescribed <strong>initial displacement</strong> \(\phi(x)\) and <strong>initial velocity</strong> \(\psi(x)\) at \(t = 0\):</p>
+        \[
+        u(x,0) = \phi(x), \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \psi(x)
+        \]
+
+        <h4>D'ALEMBERT'S SOLUTION</h4>
+        <p>Factoring the wave operator \(\left(\frac{\partial}{\partial t} - c\frac{\partial}{\partial x}\right)\left(\frac{\partial}{\partial t} + c\frac{\partial}{\partial x}\right)u = 0\) and applying the initial conditions yields <strong>d'Alembert's formula</strong>:</p>
+        \[
+        u(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds
+        \]
+        <ul>
+        <li><strong>Displacement term \(\frac{1}{2}[\phi(x + ct) + \phi(x - ct)]\):</strong> Splits the initial profile \(\phi(x)\) into two half-amplitude waves propagating without distortion to the left (\(x + ct = \text{const.}\)) and right (\(x - ct = \text{const.}\)) at wave speed \(c\).</li>
+        <li><strong>Velocity term \(\frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds\):</strong> Accumulates the contribution of the initial velocity \(\psi(s)\) across the spatial interval \([x - ct, x + ct]\).</li>
+        </ul>
+
+        <h4>CHARACTERISTIC LINES &amp; DOMAIN OF DEPENDENCE</h4>
+        <p>Information in the \(x\)–\(t\) plane travels strictly along two families of straight <strong>characteristic lines</strong>:</p>
+        \[
+        \begin{aligned}
+            x + ct &= c_1 \implies t = -\frac{x}{c} + \frac{c_1}{c} \quad (\text{left-moving, slope } -1/c) \\
+            x - ct &= c_2 \implies t = \frac{x}{c} - \frac{c_2}{c} \quad (\text{right-moving, slope } +1/c)
+        \end{aligned}
+        \]
+        <p>To determine the wave displacement at a specific target point \(P(x_0, t_0)\), we trace the two characteristics passing through \(P\) backward in time to the initial line \(t = 0\):</p>
+        <ul>
+        <li>Along \(x + ct = x_0 + ct_0\), setting \(t = 0\) gives the right endpoint \(B(x_0 + ct_0, 0)\).</li>
+        <li>Along \(x - ct = x_0 - ct_0\), setting \(t = 0\) gives the left endpoint \(A(x_0 - ct_0, 0)\).</li>
+        </ul>
+        <p>Evaluating d'Alembert's formula at \((x_0, t_0)\) shows that \(u(x_0, t_0)\) depends <em>only</em> on the initial data inside the closed interval \([x_0 - ct_0, x_0 + ct_0]\) (the <strong>domain of dependence</strong> of \(P\)):</p>
+        \[
+        u(x_0, t_0) = \frac{1}{2}\big[\phi(x_0 + ct_0) + \phi(x_0 - ct_0)\big] + \frac{1}{2c}\int_{x_0 - ct_0}^{x_0 + ct_0} \psi(s)\,ds
+        \]
+
+        <h4>CHARACTERISTIC TRIANGLE PLOT</h4>
+        <p>The diagram below illustrates the characteristic grid \(x \pm ct = \text{const.}\) and the shaded characteristic triangle \(\triangle PAB\) connecting the observation point \(P(x_0, t_0)\) to its domain of dependence \([x_0 - ct_0, x_0 + ct_0]\) along \(t = 0\):</p>
+
+        <div style="display: flex; justify-content: center; margin: 16px 0;">
+        <svg width="435" height="285" viewBox="0 0 435 285" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="217" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Characteristic Grid &amp; Domain of Dependence of P(x₀, t₀)</text>
+
+            <!-- Background Characteristic Mesh (faint slate lines) -->
+            <!-- Slope +1 in math (-1 in SVG: x - ct = const) -->
+            <line x1="75" y1="130" x2="170" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="75" y1="195" x2="235" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="170" y1="225" x2="360" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="235" y1="225" x2="385" y2="75" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="300" y1="225" x2="385" y2="140" stroke="#e2e8f0" stroke-width="1.1"/>
+
+            <!-- Slope -1 in math (+1 in SVG: x + ct = const) -->
+            <line x1="170" y1="225" x2="75" y2="130" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="235" y1="225" x2="75" y2="65" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="300" y1="225" x2="110" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="385" y1="180" x2="240" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+            <line x1="385" y1="115" x2="305" y2="35" stroke="#e2e8f0" stroke-width="1.1"/>
+
+            <!-- Shaded Characteristic Triangle PAB (Domain of Dependence) -->
+            <polygon points="235,95 105,225 365,225" fill="#eff6ff" opacity="0.85"/>
+
+            <!-- Axes -->
+            <line x1="42" y1="225" x2="398" y2="225" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="398,225 391,221 391,229" fill="#334155"/>
+            <text x="405" y="229" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+            <line x1="75" y1="244" x2="75" y2="28" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="75,28 71,35 79,35" fill="#334155"/>
+            <text x="64" y="27" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+            <!-- Highlighted Domain of Dependence Interval [x0 - ct0, x0 + ct0] on t = 0 -->
+            <line x1="105" y1="225" x2="365" y2="225" stroke="#16a34a" stroke-width="3.2"/>
+
+            <!-- Bounding Characteristic Rays PA and PB -->
+            <line x1="235" y1="95" x2="105" y2="225" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+            <line x1="235" y1="95" x2="365" y2="225" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+            <!-- Characteristic Equations along the triangle sides -->
+            <text x="155" y="150" text-anchor="end" font-size="10" font-weight="bold" fill="#1d4ed8" transform="rotate(-45 155,150)">x − ct = x₀ − ct₀</text>
+            <text x="315" y="150" text-anchor="start" font-size="10" font-weight="bold" fill="#1d4ed8" transform="rotate(45 315,150)">x + ct = x₀ + ct₀</text>
+
+            <!-- Key Nodes: P, A, B -->
+            <circle cx="235" cy="95" r="4.8" fill="#ea580c"/>
+            <text x="235" y="83" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c">P(x₀, t₀)</text>
+
+            <circle cx="105" cy="225" r="4.2" fill="#16a34a"/>
+            <text x="105" y="242" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">A(x₀ − ct₀, 0)</text>
+
+            <circle cx="365" cy="225" r="4.2" fill="#16a34a"/>
+            <text x="365" y="242" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">B(x₀ + ct₀, 0)</text>
+
+            <!-- Interior Region Label -->
+            <text x="235" y="182" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">Domain of Dependence</text>
+            <text x="235" y="197" text-anchor="middle" font-size="9.5" fill="#1e3a8a">φ(x₀ ± ct₀) &amp; ∫ ψ(s) ds</text>
+
+            <!-- Legend -->
+            <rect x="262" y="32" width="158" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="269" y1="45" x2="289" y2="45" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="294" y="49" font-size="9.5" fill="#1e293b">Characteristics (x ± ct)</text>
+            <line x1="269" y1="62" x2="289" y2="62" stroke="#16a34a" stroke-width="3"/>
+            <text x="294" y="66" font-size="9.5" fill="#15803d">Initial interval [A, B]</text>
+        </svg>
+        </div>
+
+        <h3>D'ALEMBERT'S FORMULA: WORKED INITIAL VALUE PROBLEM</h3>
+
+        <p>To evaluate the wave displacement \(u(x,t)\) for a Cauchy problem on the infinite line \(x \in \mathbb{R}\), we substitute the initial displacement \(\phi(x) = u(x,0)\) and initial velocity \(\psi(x) = u_t(x,0)\) directly into d'Alembert's formula:</p>
+        \[
+        u(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds
+        \]
+
+        <div class="problem">
+        <p class="problem-tag">Example</p>
+        <p>Solve the one-dimensional wave equation on \(x \in \mathbb{R}, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}
+        \]
+        <p>subject to the initial conditions</p>
+        \[
+            u(x,0) = e^x, \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \cos(x)
+        \]
+        <p>Then, taking wave speed \(c = 8\), evaluate \(u\left(\frac{\pi}{4}, \frac{1}{8}\right)\).</p>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Identify \(\phi(x) = e^x\) and \(\psi(x) = \cos(x)\), substitute them into d'Alembert's formula to find the general solution \(u(x,t)\), and then evaluate at \((x, t) = \left(\frac{\pi}{4}, \frac{1}{8}\right)\) with \(c = 8\).</p>
+
+            <p><strong>1. General Solution via d'Alembert's Formula:</strong> Substituting \(\phi(x \pm ct) = e^{x \pm ct}\) and \(\psi(s) = \cos(s)\) into d'Alembert's formula gives:</p>
+            \[
+                \begin{aligned}
+                u(x,t) &= \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds \\[6pt]
+                &= \frac{1}{2}\left[e^{x + ct} + e^{x - ct}\right] + \frac{1}{2c}\int_{x - ct}^{x + ct} \cos(s)\,ds \\[6pt]
+                &= \frac{1}{2}\left[e^{x + ct} + e^{x - ct}\right] + \frac{1}{2c}\Big[\sin(s)\Big]_{x - ct}^{x + ct} \\[6pt]
+                &= \frac{1}{2}\left[e^{x + ct} + e^{x - ct}\right] + \frac{1}{2c}\big[\sin(x + ct) - \sin(x - ct)\big]
+                \end{aligned}
+            \]
+
+            <p><strong>2. Evaluating at \(c = 8\), \(x = \frac{\pi}{4}\), and \(t = \frac{1}{8}\):</strong> First compute the characteristic shift \(ct\):</p>
+            \[
+                ct = 8 \cdot \frac{1}{8} = 1 \implies x + ct = \frac{\pi}{4} + 1, \quad x - ct = \frac{\pi}{4} - 1
+            \]
+            <p>Substituting these endpoints and \(2c = 16\) into \(u(x,t)\):</p>
+            \[
+                u\left(\frac{\pi}{4}, \frac{1}{8}\right) = \frac{1}{2}\left[e^{\frac{\pi}{4} + 1} + e^{\frac{\pi}{4} - 1}\right] + \frac{1}{16}\left[\sin\left(\frac{\pi}{4} + 1\right) - \sin\left(\frac{\pi}{4} - 1\right)\right]
+            \]
+            <p>Using \(\frac{1}{2}(e^1 + e^{-1}) = \cosh(1)\) and the trigonometric identity \(\sin(A + B) - \sin(A - B) = 2\cos(A)\sin(B)\) with \(A = \frac{\pi}{4}\) and \(B = 1\):</p>
+            \[
+                \begin{aligned}
+                u\left(\frac{\pi}{4}, \frac{1}{8}\right) &= e^{\pi/4}\cosh(1) + \frac{1}{16}\left[2\cos\left(\frac{\pi}{4}\right)\sin(1)\right] \\[6pt]
+                &= e^{\pi/4}\cosh(1) + \frac{\sqrt{2}}{16}\sin(1) \approx 3.3844 + 0.0744 = 3.4588
+                \end{aligned}
+            \]
+
+            <p><strong>3. Domain of Dependence Plot:</strong> With wave speed \(c = 8\), the two characteristic lines \(x \pm 8t = \text{const.}\) passing backward from \(P\left(\frac{\pi}{4}, \frac{1}{8}\right)\) intersect the initial line \(t = 0\) at \(A\left(\frac{\pi}{4} - 1, 0\right)\) and \(B\left(\frac{\pi}{4} + 1, 0\right)\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="435" height="275" viewBox="0 0 435 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="217" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Domain of Dependence at P(π/4, 1/8) for c = 8</text>
+
+                <!-- Shaded Characteristic Triangle PAB -->
+                <polygon points="231,105 121,215 341,215" fill="#eff6ff" opacity="0.85"/>
+
+                <!-- Axes -->
+                <line x1="38" y1="215" x2="398" y2="215" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="398,215 391,211 391,219" fill="#334155"/>
+                <text x="405" y="219" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="145" y1="238" x2="145" y2="28" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="145,28 141,35 149,35" fill="#334155"/>
+                <text x="134" y="27" font-size="12" font-style="italic" fill="#1e293b">t</text>
+
+                <!-- Dashed coordinate guides for P(pi/4, 1/8) -->
+                <line x1="145" y1="105" x2="231" y2="105" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <line x1="231" y1="105" x2="231" y2="215" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <text x="139" y="109" text-anchor="end" font-size="9.5" font-weight="bold" fill="#475569">1/8</text>
+                <text x="231" y="233" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#475569">π/4</text>
+
+                <!-- Highlighted Initial Interval [pi/4 - 1, pi/4 + 1] -->
+                <line x1="121" y1="215" x2="341" y2="215" stroke="#16a34a" stroke-width="3.2"/>
+
+                <!-- Bounding Characteristic Rays PA and PB -->
+                <line x1="231" y1="105" x2="121" y2="215" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <line x1="231" y1="105" x2="341" y2="215" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Characteristic Equations along the triangle sides -->
+                <text x="168" y="154" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8" transform="rotate(-45 168,154)">x − 8t = π/4 − 1</text>
+                <text x="294" y="154" text-anchor="start" font-size="9.5" font-weight="bold" fill="#1d4ed8" transform="rotate(45 294,154)">x + 8t = π/4 + 1</text>
+
+                <!-- Key Nodes: P, A, B -->
+                <circle cx="231" cy="105" r="4.8" fill="#ea580c"/>
+                <text x="231" y="92" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#c2410c">P(π/4, 1/8)</text>
+
+                <circle cx="121" cy="215" r="4.2" fill="#16a34a"/>
+                <text x="95" y="233" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">A(π/4 − 1, 0)</text>
+
+                <circle cx="341" cy="215" r="4.2" fill="#16a34a"/>
+                <text x="341" y="233" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">B(π/4 + 1, 0)</text>
+
+                <!-- Interior Region Label -->
+                <text x="231" y="196" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">∫ cos(s) ds over [A, B]</text>
+
+                <!-- Legend -->
+                <rect x="266" y="32" width="154" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="273" y1="45" x2="293" y2="45" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="298" y="49" font-size="9.5" fill="#1e293b">Characteristics (c = 8)</text>
+                <line x1="273" y1="62" x2="293" y2="62" stroke="#16a34a" stroke-width="3"/>
+                <text x="298" y="66" font-size="9.5" fill="#15803d">Interval [π/4 − 1, π/4 + 1]</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = \dfrac{1}{2}\left[e^{x + ct} + e^{x - ct}\right] + \dfrac{1}{2c}\big[\sin(x + ct) - \sin(x - ct)\big]\). For \(c = 8\), \(u\left(\dfrac{\pi}{4}, \dfrac{1}{8}\right) = \dfrac{1}{2}\left(e^{\frac{\pi}{4}+1} + e^{\frac{\pi}{4}-1}\right) + \dfrac{1}{16}\left[\sin\left(\dfrac{\pi}{4}+1\right) - \sin\left(\dfrac{\pi}{4}-1\right)\right] = e^{\pi/4}\cosh(1) + \dfrac{\sqrt{2}}{16}\sin(1) \approx 3.4588\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>D'ALEMBERT'S FORMULA: PROPAGATION OF A RECTANGULAR PULSE</h3>
+
+        <p>When an infinite string or medium (\(x \in \mathbb{R}\)) is released from rest with initial displacement \(u(x,0) = \phi(x)\) and zero initial velocity \(u_t(x,0) = \psi(x) = 0\), the integral term in d'Alembert's formula vanishes, reducing the solution to a symmetric superposition of two half-amplitude traveling waves:</p>
+        \[
+        u(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big]
+        \]
+        <p>Here \(\phi(x + ct)\) translates the initial profile \(\phi(x)\) to the <strong>left</strong> by distance \(ct\), while \(\phi(x - ct)\) translates it to the <strong>right</strong> by \(ct\). Wherever the two shifted pulses overlap, their half-amplitudes add constructively; once \(ct\) exceeds the half-width of the initial pulse, the two waves separate completely into two independent pulses of half the original height.</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 2</p>
+        <p>Solve the one-dimensional homogeneous wave equation on \(x \in \mathbb{R}, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}
+        \]
+        <p>subject to the rectangular initial displacement and zero initial velocity</p>
+        \[
+            u(x,0) = \phi(x) = \begin{cases}
+            1, & -1 \le x \le 1 \\
+            0, & \text{else}
+            \end{cases},
+            \qquad
+            \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = 0 \quad (\forall x \in \mathbb{R})
+        \]
+        <p>Sketch and determine the exact piecewise wave profile \(u(x,t)\) for \(c = 2\) at:</p>
+        <ul>
+            <li><strong>Case 1:</strong> \(t = 0.125 = \frac{1}{8}\)</li>
+            <li><strong>Case 2:</strong> \(t = \frac{1}{4}\)</li>
+        </ul>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Apply d'Alembert's formula with \(\psi(s) = 0\) to express \(u(x,t)\) as \(\frac{1}{2}[\phi(x + ct) + \phi(x - ct)]\), determine the shifted support intervals of \(\phi(x + ct)\) and \(\phi(x - ct)\) for each time \(t\), and sum their values across the overlapping and non-overlapping spatial subintervals.</p>
+
+            <p><strong>1. General Shifted Wave Expressions:</strong> Substituting \(\psi(s) = 0\) into d'Alembert's formula gives:</p>
+            \[
+                u(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} 0\,ds = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big]
+            \]
+            <p>Rewriting the inequalities \(-1 \le x \pm ct \le 1\) in terms of \(x\) defines the support of each traveling rectangular pulse:</p>
+            \[
+                \phi(x + ct) = \begin{cases}
+                1, & -1 - ct \le x \le 1 - ct \\
+                0, & \text{else}
+                \end{cases},
+                \qquad
+                \phi(x - ct) = \begin{cases}
+                1, & ct - 1 \le x \le 1 + ct \\
+                0, & \text{else}
+                \end{cases}
+            \]
+
+            <p><strong>2. Case 1 (\(c = 2, \; t = 0.125 = \frac{1}{8}\)):</strong> The wave shift is \(ct = 2 \cdot \frac{1}{8} = \frac{1}{4}\). Substituting \(ct = \frac{1}{4}\) yields:</p>
+            \[
+                \phi\left(x + \frac{1}{4}\right) = \begin{cases}
+                1, & -\frac{5}{4} \le x \le \frac{3}{4} \\
+                0, & \text{else}
+                \end{cases},
+                \qquad
+                \phi\left(x - \frac{1}{4}\right) = \begin{cases}
+                1, & -\frac{3}{4} \le x \le \frac{5}{4} \\
+                0, & \text{else}
+                \end{cases}
+            \]
+            <p>Adding the two pulses and multiplying by \(\frac{1}{2}\) gives a three-step profile where the central overlap region \([-\frac{3}{4}, \frac{3}{4}]\) retains full height \(u = \frac{1}{2}(1 + 1) = 1\), flanked by two shoulders of height \(u = \frac{1}{2}(1 + 0) = \frac{1}{2}\):</p>
+            \[
+                u\left(x, \frac{1}{8}\right) = \begin{cases}
+                \frac{1}{2}, & -\frac{5}{4} \le x &lt; -\frac{3}{4} \\[4pt]
+                1, & -\frac{3}{4} \le x \le \frac{3}{4} \\[4pt]
+                \frac{1}{2}, & \frac{3}{4} &lt; x \le \frac{5}{4} \\[4pt]
+                0, & \text{else}
+                \end{cases}
+            \]
+
+            <p><strong>3. Case 2 (\(c = 2, \; t = \frac{1}{4}\)):</strong> The wave shift increases to \(ct = 2 \cdot \frac{1}{4} = \frac{1}{2}\), giving:</p>
+            \[
+                \phi\left(x + \frac{1}{2}\right) = \begin{cases}
+                1, & -\frac{3}{2} \le x \le \frac{1}{2} \\
+                0, & \text{else}
+                \end{cases},
+                \qquad
+                \phi\left(x - \frac{1}{2}\right) = \begin{cases}
+                1, & -\frac{1}{2} \le x \le \frac{3}{2} \\
+                0, & \text{else}
+                \end{cases}
+            \]
+            <p>Superposing both pulses narrows the central overlap plateau to \([-\frac{1}{2}, \frac{1}{2}]\) (height \(1\)) and widens each outer shoulder to length \(1\) (height \(\frac{1}{2}\)):</p>
+            \[
+                u\left(x, \frac{1}{4}\right) = \begin{cases}
+                \frac{1}{2}, & -\frac{3}{2} \le x &lt; -\frac{1}{2} \\[4pt]
+                1, & -\frac{1}{2} \le x \le \frac{1}{2} \\[4pt]
+                \frac{1}{2}, & \frac{1}{2} &lt; x \le \frac{3}{2} \\[4pt]
+                0, & \text{else}
+                \end{cases}
+            \]
+
+            <p><strong>4. Wave Splitting &amp; Superposition Plots:</strong> The plots below show the stepped profiles \(u(x, \frac{1}{8})\) and \(u(x, \frac{1}{4})\) formed by the overlapping left-moving and right-moving half-pulses:</p>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 14px 0;">
+                <!-- Plot 1: Case 1 (t = 1/8, ct = 1/4) -->
+                <svg width="420" height="260" viewBox="0 0 420 260" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Case 1: Wave Profile u(x, 1/8) with ct = 1/4</text>
+
+                <!-- Shaded area under u(x, 1/8) -->
+                <polygon points="85,200 85,140 135,140 135,80 285,80 285,140 335,140 335,200" fill="#eff6ff" opacity="0.9"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="200" x2="385" y2="200" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="385,200 378,196 378,204" fill="#334155"/>
+                <text x="392" y="204" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="210" y1="225" x2="210" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="210,34 206,41 214,41" fill="#334155"/>
+                <text x="199" y="33" font-size="12" font-style="italic" fill="#1e293b">u</text>
+
+                <!-- Initial pulse phi(x) at t = 0 (dashed slate) -->
+                <polyline points="110,200 110,80 310,80 310,200" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                <!-- Stepped wave profile u(x, 1/8) (solid blue) -->
+                <polyline points="45,200 85,200 85,140 135,140 135,80 285,80 285,140 335,140 335,200 372,200"
+                            fill="none" stroke="#2563eb" stroke-width="2.4"/>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="206" y1="140" x2="214" y2="140" stroke="#334155" stroke-width="1.2"/>
+                <text x="203" y="136" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1/2</text>
+
+                <line x1="206" y1="80" x2="214" y2="80" stroke="#334155" stroke-width="1.2"/>
+                <text x="203" y="75" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+
+                <!-- Plateau value callouts -->
+                <text x="248" y="72" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">u = 1</text>
+                <text x="110" y="133" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">1/2</text>
+                <text x="310" y="133" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">1/2</text>
+
+                <!-- X-axis ticks & labels -->
+                <line x1="85" y1="196" x2="85" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="85" y="216" text-anchor="middle" font-size="9" fill="#334155">−5/4</text>
+
+                <line x1="135" y1="196" x2="135" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="135" y="216" text-anchor="middle" font-size="9" fill="#334155">−3/4</text>
+
+                <line x1="185" y1="196" x2="185" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="185" y="216" text-anchor="middle" font-size="9" fill="#334155">−1/4</text>
+
+                <line x1="235" y1="196" x2="235" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="235" y="216" text-anchor="middle" font-size="9" fill="#334155">1/4</text>
+
+                <line x1="285" y1="196" x2="285" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="285" y="216" text-anchor="middle" font-size="9" fill="#334155">3/4</text>
+
+                <line x1="335" y1="196" x2="335" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="335" y="216" text-anchor="middle" font-size="9" fill="#334155">5/4</text>
+
+                <!-- Legend -->
+                <rect x="266" y="30" width="142" height="40" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="272" y1="43" x2="290" y2="43" stroke="#2563eb" stroke-width="2.4"/>
+                <text x="295" y="47" font-size="9.5" fill="#1e293b">u(x, 1/8) sum</text>
+                <line x1="272" y1="59" x2="290" y2="59" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,2"/>
+                <text x="295" y="63" font-size="9.5" fill="#475569">φ(x) at t = 0</text>
+                </svg>
+
+                <!-- Plot 2: Case 2 (t = 1/4, ct = 1/2) -->
+                <svg width="420" height="260" viewBox="0 0 420 260" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="210" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Case 2: Wave Profile u(x, 1/4) with ct = 1/2</text>
+
+                <!-- Shaded area under u(x, 1/4) -->
+                <polygon points="75,200 75,140 165,140 165,80 255,80 255,140 345,140 345,200" fill="#eff6ff" opacity="0.9"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="200" x2="385" y2="200" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="385,200 378,196 378,204" fill="#334155"/>
+                <text x="392" y="204" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="210" y1="225" x2="210" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="210,34 206,41 214,41" fill="#334155"/>
+                <text x="199" y="33" font-size="12" font-style="italic" fill="#1e293b">u</text>
+
+                <!-- Vertical guide lines at overlap edges x = -1/2 and x = 1/2 -->
+                <line x1="165" y1="140" x2="165" y2="200" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="255" y1="140" x2="255" y2="200" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Stepped wave profile u(x, 1/4) (solid blue) -->
+                <polyline points="45,200 75,200 75,140 165,140 165,80 255,80 255,140 345,140 345,200 372,200"
+                            fill="none" stroke="#2563eb" stroke-width="2.4"/>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="206" y1="140" x2="214" y2="140" stroke="#334155" stroke-width="1.2"/>
+                <text x="203" y="136" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1/2</text>
+
+                <line x1="206" y1="80" x2="214" y2="80" stroke="#334155" stroke-width="1.2"/>
+                <text x="203" y="75" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+
+                <!-- Plateau value callouts -->
+                <text x="233" y="72" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">u = 1</text>
+                <text x="120" y="133" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">1/2</text>
+                <text x="300" y="133" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">1/2</text>
+
+                <!-- X-axis ticks & labels -->
+                <line x1="75" y1="196" x2="75" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="75" y="216" text-anchor="middle" font-size="9.5" fill="#334155">−3/2</text>
+
+                <line x1="165" y1="196" x2="165" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="165" y="216" text-anchor="middle" font-size="9.5" fill="#334155">−1/2</text>
+
+                <line x1="255" y1="196" x2="255" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="255" y="216" text-anchor="middle" font-size="9.5" fill="#334155">1/2</text>
+
+                <line x1="345" y1="196" x2="345" y2="204" stroke="#334155" stroke-width="1.1"/>
+                <text x="345" y="216" text-anchor="middle" font-size="9.5" fill="#334155">3/2</text>
+
+                <!-- Legend -->
+                <rect x="262" y="30" width="146" height="40" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="268" y1="43" x2="286" y2="43" stroke="#2563eb" stroke-width="2.4"/>
+                <text x="291" y="47" font-size="9.5" fill="#1e293b">u(x, 1/4) sum</text>
+                <text x="268" y="62" font-size="9" fill="#475569">Overlap: [−1/2, 1/2]</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = \dfrac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big]\). For \(c = 2\), at \(t = \dfrac{1}{8}\), \(u\left(x, \dfrac{1}{8}\right) = 1\) on \(\left[-\dfrac{3}{4}, \dfrac{3}{4}\right]\), \(\dfrac{1}{2}\) on \(\left[-\dfrac{5}{4}, -\dfrac{3}{4}\right) \cup \left(\dfrac{3}{4}, \dfrac{5}{4}\right]\), and \(0\) elsewhere; at \(t = \dfrac{1}{4}\), \(u\left(x, \dfrac{1}{4}\right) = 1\) on \(\left[-\dfrac{1}{2}, \dfrac{1}{2}\right]\), \(\dfrac{1}{2}\) on \(\left[-\dfrac{3}{2}, -\dfrac{1}{2}\right) \cup \left(\dfrac{1}{2}, \dfrac{3}{2}\right]\), and \(0\) elsewhere.</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>DUHAMEL'S PRINCIPLE</h3>
+
+        <p>Duhamel's principle solves an <strong>inhomogeneous</strong> equation (with a source term) by using the solution of the <strong>homogeneous</strong> equation. Here we apply it to the wave equation with a forcing term \(f(x,t)\):</p>
+        \[
+        \frac{\partial^2 u}{\partial t^2} - c^2\,\frac{\partial^2 u}{\partial x^2} = f(x,t), \qquad x \in \mathbb{R},\; t > 0 \tag{I}
+        \]
+        \[
+        u(x,0) = \phi(x), \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \psi(x), \qquad x \in \mathbb{R}
+        \]
+
+        <h4>SPLITTING THE PROBLEM</h4>
+        <p>The equation is linear, so we split \(u\) into two simpler parts. One part carries the initial data and the other carries the source.</p>
+
+        <p><strong>Case 1: initial data, no source.</strong></p>
+        \[
+        \frac{\partial^2 v}{\partial t^2} = c^2\,\frac{\partial^2 v}{\partial x^2}, \qquad x \in \mathbb{R},\; t > 0 \tag{II}
+        \]
+        \[
+        v(x,0) = \phi(x), \qquad \left.\frac{\partial v}{\partial t}\right|_{(x,0)} = \psi(x)
+        \]
+
+        <p><strong>Case 2: source, zero initial data.</strong></p>
+        \[
+        \frac{\partial^2 w}{\partial t^2} - c^2\,\frac{\partial^2 w}{\partial x^2} = f(x,t) \tag{III}
+        \]
+        \[
+        w(x,0) = 0, \qquad \left.\frac{\partial w}{\partial t}\right|_{(x,0)} = 0
+        \]
+
+        <p>Then the solution of (I) is</p>
+        \[
+        u = v + w
+        \]
+        <p>Adding the two problems gives the PDE with source \(f\) and the initial data \(\phi, \psi\), because the zero data of \(w\) add nothing.</p>
+
+        <h4>SOLUTION OF (II)</h4>
+        <p>This is the homogeneous wave equation, solved by d'Alembert's formula:</p>
+        \[
+        v(x,t) = \frac{1}{2}\Big[ \phi(x + ct) + \phi(x - ct) \Big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds
+        \]
+
+        <h4>SOLUTION OF (III)</h4>
+        <p>The idea is to think of the source as a series of small impulses. The impulse applied at time \(s\) acts as a "fresh start" at \(t = s\), with zero displacement and initial velocity \(f(x,s)\).</p>
+
+        <p><strong>Step 1: a homogeneous problem with the source as initial velocity.</strong> For each fixed \(s\), let \(q(x,t;s)\) solve</p>
+        \[
+        \frac{\partial^2 q}{\partial t^2} = c^2\,\frac{\partial^2 q}{\partial x^2}, \quad t > 0, \qquad q(x,0;s) = 0, \qquad \left.\frac{\partial q}{\partial t}\right|_{t=0} = f(x,s) \tag{IV}
+        \]
+        <p>This is d'Alembert's formula with \(\phi = 0\) and \(\psi = f(\cdot, s)\):</p>
+        \[
+        q(x,t;s) = \frac{1}{2c}\int_{x - ct}^{x + ct} f(y,s)\,dy \tag{V}
+        \]
+
+        <p><strong>Step 2: shift the start time to \(t = s\).</strong> Let \(h(x,t;s)\) solve</p>
+        \[
+        \frac{\partial^2 h}{\partial t^2} = c^2\,\frac{\partial^2 h}{\partial x^2}, \quad t > s, \qquad h(x,s;s) = 0, \qquad \left.\frac{\partial h}{\partial t}\right|_{t=s} = f(x,s) \tag{VI}
+        \]
+        <p>This is the same problem as (IV), but the clock starts at \(t = s\) instead of \(t = 0\). So we replace \(t\) by \(t - s\) in (V):</p>
+        \[
+        h(x,t;s) = q(x, t - s; s) = \frac{1}{2c}\int_{x - c(t-s)}^{x + c(t-s)} f(y,s)\,dy
+        \]
+
+        <p><strong>Step 3: add up the impulses.</strong> Sum the responses to all impulses applied between time \(0\) and time \(t\):</p>
+        \[
+        w(x,t) = \int_0^t h(x,t;s)\,ds
+        \]
+        \[
+        \boxed{\;w(x,t) = \frac{1}{2c}\int_0^t \left[ \int_{x - c(t-s)}^{x + c(t-s)} f(y,s)\,dy \right] ds\;}
+        \]
+
+        <h4>WHY THIS WORKS</h4>
+        <p>Differentiate \(w = \int_0^t h(x,t;s)\,ds\) in \(t\), using the Leibniz rule:</p>
+        \[
+        \frac{\partial w}{\partial t} = h(x,t;t) + \int_0^t \frac{\partial h}{\partial t}\,ds = \int_0^t \frac{\partial h}{\partial t}\,ds
+        \qquad\text{since } h(x,t;t) = 0
+        \]
+        \[
+        \frac{\partial^2 w}{\partial t^2} = \left.\frac{\partial h}{\partial t}\right|_{s=t} + \int_0^t \frac{\partial^2 h}{\partial t^2}\,ds = f(x,t) + c^2\int_0^t \frac{\partial^2 h}{\partial x^2}\,ds = f(x,t) + c^2\,\frac{\partial^2 w}{\partial x^2}
+        \]
+        <ul>
+        <li>So \(w_{tt} - c^2 w_{xx} = f(x,t)\), which is (III).</li>
+        <li>Also \(w(x,0) = 0\), because the integral runs over an interval of length zero. And \(w_t(x,0) = 0\), by the first line above at \(t = 0\).</li>
+        <li>So \(w\) satisfies the PDE and both zero initial conditions.</li>
+        </ul>
+
+        <h4>FINAL SOLUTION OF (I)</h4>
+        <p>Adding \(v\) and \(w\):</p>
+        \[
+        u(x,t) = \frac{1}{2}\Big[ \phi(x + ct) + \phi(x - ct) \Big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds + \frac{1}{2c}\int_0^t \int_{x - c(t-s)}^{x + c(t-s)} f(y,s)\,dy\,ds
+        \]
+        <ul>
+        <li>The first two terms come from the initial data, and the last term comes from the source.</li>
+        <li>The source term at \((x,t)\) depends on \(f\) over the triangle \(\{(y,s) : 0 \le s \le t,\ |y - x| \le c(t-s)\}\). This triangle is the <strong>domain of dependence</strong> of \((x,t)\).</li>
+        </ul>
+
+        <h3>INHOMOGENEOUS 1D WAVE EQUATION: DUHAMEL'S PRINCIPLE</h3>
+
+        <p>Consider the forced (inhomogeneous) one-dimensional wave equation on the infinite line \(x \in \mathbb{R}, \, t &gt; 0\) with external source term \(f(x,t)\):</p>
+        \[
+        \frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2} = f(x,t)
+        \]
+        <p>subject to initial displacement \(u(x,0) = \phi(x)\) and initial velocity \(u_t(x,0) = \psi(x)\). By the <strong>principle of linear superposition</strong>, the solution decomposes into \(u(x,t) = v(x,t) + w(x,t)\):</p>
+        <ul>
+        <li><strong>Homogeneous initial-value component \(v(x,t)\):</strong> Solves \(\partial_{tt} v - c^2 \partial_{xx} v = 0\) with the prescribed initial data \(v(x,0) = \phi(x)\) and \(v_t(x,0) = \psi(x)\) via <strong>d'Alembert's formula</strong>.</li>
+        <li><strong>Inhomogeneous forced component \(w(x,t)\):</strong> Solves \(\partial_{tt} w - c^2 \partial_{xx} w = f(x,t)\) with zero initial data \(w(x,0) = 0\) and \(w_t(x,0) = 0\) via <strong>Duhamel's principle</strong>, integrating the forcing function over the backward characteristic triangle \(\Delta(x,t)\):
+            \[
+            w(x,t) = \frac{1}{2c}\int_0^t \left[\int_{x - c(t-s)}^{x + c(t-s)} f(y,s)\,dy\right] ds
+            \]
+        </li>
+        </ul>
+
+        <div class="problem">
+        <p class="problem-tag">Example</p>
+        <p>Solve the inhomogeneous one-dimensional wave equation on \(x \in \mathbb{R}, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2} = x e^t
+        \]
+        <p>subject to the initial conditions</p>
+        \[
+            u(x,0) = \sin(x), \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = 0 \quad (\forall x \in \mathbb{R})
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Split the problem into \(u(x,t) = v(x,t) + w(x,t)\), evaluate the unforced wave \(v(x,t)\) using d'Alembert's formula, evaluate the forced response \(w(x,t)\) by integrating \(f(y,s) = y e^s\) over the characteristic triangle \(0 \le s \le t\), \(x - c(t-s) \le y \le x + c(t-s)\), and sum both contributions.</p>
+
+            <p><strong>1. Superposition Decomposition:</strong> Write \(u(x,t) = v(x,t) + w(x,t)\), where \(v\) and \(w\) satisfy the two subproblems:</p>
+            <ul>
+                <li><strong>Case I (Homogeneous PDE, Inhomogeneous ICs):</strong>
+                \[
+                    \frac{\partial^2 v}{\partial t^2} = c^2 \frac{\partial^2 v}{\partial x^2}, \qquad v(x,0) = \sin(x), \quad \left.\frac{\partial v}{\partial t}\right|_{(x,0)} = 0
+                \]
+                </li>
+                <li><strong>Case II (Inhomogeneous PDE, Homogeneous ICs):</strong>
+                \[
+                    \frac{\partial^2 w}{\partial t^2} - c^2 \frac{\partial^2 w}{\partial x^2} = x e^t, \qquad w(x,0) = 0, \quad \left.\frac{\partial w}{\partial t}\right|_{(x,0)} = 0
+                \]
+                </li>
+            </ul>
+
+            <p><strong>2. Solution of Case I (\(v(x,t)\) via d'Alembert's Formula):</strong> With \(\phi(x) = \sin(x)\) and \(\psi(x) = 0\):</p>
+            \[
+                \begin{aligned}
+                v(x,t) &= \frac{1}{2}\big[\sin(x + ct) + \sin(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} 0\,ds \\[6pt]
+                &= \frac{1}{2}\big[\sin(x + ct) + \sin(x - ct)\big]
+                \end{aligned}
+            \]
+
+            <p><strong>3. Solution of Case II (\(w(x,t)\) via Duhamel's Principle):</strong> Substituting \(f(y,s) = y e^s\) into the characteristic triangle integral:</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \frac{1}{2c}\int_0^t \left[\int_{x - c(t-s)}^{x + c(t-s)} f(y,s)\,dy\right] ds \\[6pt]
+                &= \frac{1}{2c}\int_0^t \left[\int_{x - c(t-s)}^{x + c(t-s)} y e^s\,dy\right] ds \\[6pt]
+                &= \frac{1}{2c}\int_0^t e^s \left[\frac{y^2}{2}\right]_{x - c(t-s)}^{x + c(t-s)} ds
+                \end{aligned}
+            \]
+            <p>Applying the identity \((A + B)^2 - (A - B)^2 = 4AB\) with \(A = x\) and \(B = c(t - s)\) simplifies the inner bracket to \(\frac{1}{2}\big[4cx(t - s)\big] = 2cx(t - s)\):</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \frac{1}{2c}\int_0^t e^s \cdot 2cx(t - s)\,ds \\[6pt]
+                &= \int_0^t x e^s (t - s)\,ds
+                \end{aligned}
+            \]
+            <p>Integrating by parts with respect to \(s\):</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \Big[x t e^s - x(s e^s - e^s)\Big]_0^t \\[6pt]
+                &= \Big(x t e^t - x t e^t + x e^t\Big) - \Big(x t e^0 - x(0 - e^0)\Big) \\[6pt]
+                &= x e^t - (x t + x) = x(e^t - t - 1)
+                \end{aligned}
+            \]
+
+            <p><strong>4. Total Solution &amp; Characteristic Integration Triangle Plot:</strong> Summing \(v(x,t)\) and \(w(x,t)\) gives \(u(x,t) = \frac{1}{2}\big[\sin(x + ct) + \sin(x - ct)\big] + x(e^t - t - 1)\). The diagram below illustrates the backward characteristic triangle \(\Delta(x,t)\) in the \((y,s)\)-plane over which the forcing function \(f(y,s) = y e^s\) is integrated:</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="285" viewBox="0 0 440 285" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Characteristic Triangle Δ(x, t) for Duhamel's Integral</text>
+
+                <!-- Shaded Characteristic Triangle -->
+                <polygon points="235,85 95,225 375,225" fill="#eff6ff" opacity="0.9"/>
+
+                <!-- Axes -->
+                <line x1="40" y1="225" x2="402" y2="225" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="402,225 395,221 395,229" fill="#334155"/>
+                <text x="409" y="229" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <line x1="75" y1="244" x2="75" y2="28" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="75,28 71,35 79,35" fill="#334155"/>
+                <text x="64" y="27" font-size="12" font-style="italic" fill="#1e293b">s</text>
+
+                <!-- Horizontal time guide lines for s = t and intermediate level s -->
+                <line x1="75" y1="85" x2="235" y2="85" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <text x="68" y="89" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">t</text>
+
+                <line x1="75" y1="155" x2="165" y2="155" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <text x="68" y="159" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">s</text>
+                <text x="68" y="228" text-anchor="end" font-size="10" fill="#334155">0</text>
+
+                <!-- Center vertical line y = x -->
+                <line x1="235" y1="85" x2="235" y2="225" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Bounding Characteristic Rays -->
+                <line x1="235" y1="85" x2="95" y2="225" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <line x1="235" y1="85" x2="375" y2="225" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Slanted Characteristic Boundary Labels -->
+                <text x="150" y="140" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8" transform="rotate(-45 150,140)">y = x − c(t − s)</text>
+                <text x="320" y="140" text-anchor="start" font-size="9.5" font-weight="bold" fill="#1d4ed8" transform="rotate(45 320,140)">y = x + c(t − s)</text>
+
+                <!-- Horizontal Inner Integration Slice at Time s -->
+                <line x1="165" y1="155" x2="305" y2="155" stroke="#ea580c" stroke-width="2.6"/>
+                <circle cx="165" cy="155" r="3.8" fill="#ea580c"/>
+                <circle cx="305" cy="155" r="3.8" fill="#ea580c"/>
+                <text x="235" y="146" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">∫ f(y, s) dy</text>
+
+                <!-- Base Interval & Apex Nodes -->
+                <line x1="95" y1="225" x2="375" y2="225" stroke="#16a34a" stroke-width="3"/>
+                <circle cx="235" cy="85" r="4.6" fill="#2563eb"/>
+                <text x="235" y="73" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">(x, t)</text>
+
+                <circle cx="95" cy="225" r="4" fill="#16a34a"/>
+                <text x="95" y="242" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">x − ct</text>
+
+                <text x="235" y="242" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#475569">x</text>
+
+                <circle cx="375" cy="225" r="4" fill="#16a34a"/>
+                <text x="375" y="242" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">x + ct</text>
+
+                <!-- Region Label -->
+                <text x="235" y="198" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Forcing Domain: 0 ≤ s ≤ t</text>
+
+                <!-- Legend -->
+                <rect x="266" y="30" width="160" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="273" y1="43" x2="293" y2="43" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="298" y="47" font-size="9.5" fill="#1e293b">Characteristic boundary</text>
+                <line x1="273" y1="60" x2="293" y2="60" stroke="#ea580c" stroke-width="2.6"/>
+                <text x="298" y="64" font-size="9.5" fill="#c2410c">Inner y-slice at level s</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = \dfrac{1}{2}\big[\sin(x + ct) + \sin(x - ct)\big] + x(e^t - t - 1)\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>CHARACTERISTIC RESONANCE IN THE INHOMOGENEOUS 1D WAVE EQUATION</h3>
+
+        <p>When an inhomogeneous 1D wave equation \(\partial_{tt} u - c^2 \partial_{xx} u = f(x,t)\) is driven by a traveling-wave forcing term \(f(x,t) = g(x \pm ct)\) whose propagation speed matches the medium's natural wave speed \(c\), the forcing phase remains constant along one family of characteristic lines. Evaluating Duhamel's integral over the backward characteristic triangle \(\Delta(x,t)\) therefore produces a <strong>secular (linear-in-\(t\)) resonance term</strong> proportional to \(t\,g(x \pm ct)\), superimposed on the unforced d'Alembert waves.</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Solve the inhomogeneous one-dimensional wave equation with unit wave speed (\(c = 1\)) on \(x \in \mathbb{R}, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} - \frac{\partial^2 u}{\partial x^2} = \cos(x + t)
+        \]
+        <p>subject to the initial conditions</p>
+        \[
+            u(x,0) = x, \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \sin(x) \quad (x \in \mathbb{R})
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Decompose the solution by linear superposition into \(u(x,t) = v(x,t) + w(x,t)\), find the unforced wave \(v(x,t)\) using d'Alembert's formula with \(c = 1\), evaluate the forced response \(w(x,t)\) via Duhamel's integral over the characteristic triangle \(0 \le s \le t\), \(x - (t - s) \le y \le x + (t - s)\), and combine both parts.</p>
+
+            <p><strong>1. Superposition Decomposition:</strong> Split \(u(x,t) = v(x,t) + w(x,t)\) into two subproblems:</p>
+            <ul>
+                <li><strong>Case I (Homogeneous PDE, Inhomogeneous ICs):</strong>
+                \[
+                    \frac{\partial^2 v}{\partial t^2} - \frac{\partial^2 v}{\partial x^2} = 0, \qquad v(x,0) = x, \quad \left.\frac{\partial v}{\partial t}\right|_{(x,0)} = \sin(x)
+                \]
+                </li>
+                <li><strong>Case II (Inhomogeneous PDE, Homogeneous ICs):</strong>
+                \[
+                    \frac{\partial^2 w}{\partial t^2} - \frac{\partial^2 w}{\partial x^2} = \cos(x + t), \qquad w(x,0) = 0, \quad \left.\frac{\partial w}{\partial t}\right|_{(x,0)} = 0
+                \]
+                </li>
+            </ul>
+
+            <p><strong>2. Solution of Case I (\(v(x,t)\) via d'Alembert's Formula):</strong> Setting \(c = 1\), \(\phi(x) = x\), and \(\psi(x) = \sin(x)\) in d'Alembert's formula gives:</p>
+            \[
+                \begin{aligned}
+                v(x,t) &= \frac{1}{2}\big[(x + t) + (x - t)\big] + \frac{1}{2}\int_{x - t}^{x + t} \sin(s)\,ds \\[6pt]
+                &= \frac{1}{2}(2x) + \frac{1}{2}\Big[-\cos(s)\Big]_{x - t}^{x + t} \\[6pt]
+                &= x + \frac{1}{2}\big[-\cos(x + t) + \cos(x - t)\big] = x + \frac{1}{2}\big[\cos(x - t) - \cos(x + t)\big]
+                \end{aligned}
+            \]
+
+            <p><strong>3. Solution of Case II (\(w(x,t)\) via Duhamel's Principle):</strong> Substituting \(c = 1\) and \(f(y,s) = \cos(y + s)\) into Duhamel's integral:</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \frac{1}{2}\int_0^t \left[\int_{x - (t - s)}^{x + (t - s)} f(y,s)\,dy\right] ds \\[6pt]
+                &= \frac{1}{2}\int_0^t \left[\int_{x - (t - s)}^{x + (t - s)} \cos(y + s)\,dy\right] ds \\[6pt]
+                &= \frac{1}{2}\int_0^t \Big[\sin(y + s)\Big]_{y = x - (t - s)}^{y = x + (t - s)} ds
+                \end{aligned}
+            \]
+            <p>Evaluating the inner limits reveals that along the upper boundary \(y = x + t - s\), the \(s\)-dependence cancels (\(y + s = x + t\)), whereas along the lower boundary \(y = x - t + s\), the phase becomes \(x - t + 2s\):</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \frac{1}{2}\int_0^t \big[\sin(x + t - s + s) - \sin(x - t + s + s)\big]\,ds \\[6pt]
+                &= \frac{1}{2}\sin(x + t)\int_0^t ds - \frac{1}{2}\int_0^t \sin(x - t + 2s)\,ds
+                \end{aligned}
+            \]
+            <p>Integrating each term with respect to \(s\) from \(0\) to \(t\):</p>
+            \[
+                \begin{aligned}
+                w(x,t) &= \frac{1}{2}t\sin(x + t) - \frac{1}{2}\left[-\frac{1}{2}\cos(x - t + 2s)\right]_0^t \\[6pt]
+                &= \frac{1}{2}t\sin(x + t) + \frac{1}{4}\big[\cos(x + t) - \cos(x - t)\big] \\[6pt]
+                &= \frac{1}{2}t\sin(x + t) - \frac{1}{4}\big[\cos(x - t) - \cos(x + t)\big]
+                \end{aligned}
+            \]
+
+            <p><strong>4. Total Solution &amp; Characteristic Resonance Plot:</strong> Combining \(u(x,t) = v(x,t) + w(x,t)\) merges the \(\frac{1}{2}\) and \(-\frac{1}{4}\) cosine differences into \(+\frac{1}{4}[\cos(x - t) - \cos(x + t)]\). The diagram below shows the characteristic triangle \(\Delta(x,t)\) for \(c = 1\) and highlights how the constant-phase lines of \(f(y,s) = \cos(y + s)\) run parallel to the right characteristic edge \(y + s = x + t\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="285" viewBox="0 0 440 285" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Characteristic Resonance along y + s = x + t (c = 1)</text>
+
+                <!-- Shaded Characteristic Triangle -->
+                <polygon points="235,85 95,225 375,225" fill="#eff6ff" opacity="0.9"/>
+
+                <!-- Constant phase lines of forcing cos(y + s) parallel to right characteristic (slope -1 in math, +1 in SVG) -->
+                <line x1="190" y1="130" x2="285" y2="225" stroke="#fdba74" stroke-width="1.3" stroke-dasharray="3,3"/>
+                <line x1="145" y1="175" x2="195" y2="225" stroke="#fdba74" stroke-width="1.3" stroke-dasharray="3,3"/>
+
+                <!-- Axes -->
+                <line x1="40" y1="225" x2="402" y2="225" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="402,225 395,221 395,229" fill="#334155"/>
+                <text x="409" y="229" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <line x1="75" y1="244" x2="75" y2="28" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="75,28 71,35 79,35" fill="#334155"/>
+                <text x="64" y="27" font-size="12" font-style="italic" fill="#1e293b">s</text>
+
+                <!-- Horizontal time guide lines -->
+                <line x1="75" y1="85" x2="235" y2="85" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <text x="68" y="89" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">t</text>
+                <text x="68" y="228" text-anchor="end" font-size="10" fill="#334155">0</text>
+
+                <!-- Left Bounding Characteristic Ray -->
+                <line x1="235" y1="85" x2="95" y2="225" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Right Bounding Characteristic Ray (Resonant Edge) -->
+                <line x1="235" y1="85" x2="375" y2="225" stroke="#ea580c" stroke-width="2.8"/>
+
+                <!-- Slanted Characteristic Boundary Labels -->
+                <text x="150" y="140" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8" transform="rotate(-45 150,140)">y = x − (t − s)</text>
+                <text x="320" y="140" text-anchor="start" font-size="9.5" font-weight="bold" fill="#c2410c" transform="rotate(45 320,140)">y + s = x + t (resonant)</text>
+
+                <!-- Base Interval & Apex Nodes -->
+                <line x1="95" y1="225" x2="375" y2="225" stroke="#16a34a" stroke-width="3"/>
+                <circle cx="235" cy="85" r="4.6" fill="#2563eb"/>
+                <text x="235" y="73" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">(x, t)</text>
+
+                <circle cx="95" cy="225" r="4" fill="#16a34a"/>
+                <text x="95" y="242" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">x − t</text>
+
+                <circle cx="375" cy="225" r="4" fill="#16a34a"/>
+                <text x="375" y="242" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">x + t</text>
+
+                <!-- Interior Region Label -->
+                <text x="228" y="205" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Secular term: ½ t sin(x + t)</text>
+
+                <!-- Legend -->
+                <rect x="258" y="30" width="168" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="265" y1="43" x2="285" y2="43" stroke="#ea580c" stroke-width="2.6"/>
+                <text x="290" y="47" font-size="9.5" fill="#c2410c">Resonant ray y + s = x + t</text>
+                <line x1="265" y1="60" x2="285" y2="60" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="290" y="64" font-size="9.5" fill="#1e293b">Left ray y − s = x − t</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(u(x,t) = v(x,t) + w(x,t) = x + \dfrac{1}{4}\big[\cos(x - t) - \cos(x + t)\big] + \dfrac{1}{2}t\sin(x + t)\) (equivalently, \(u(x,t) = x + \dfrac{1}{2}\sin(x)\sin(t) + \dfrac{1}{2}t\sin(x + t)\)).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>SEMI-INFINITE 1D WAVE EQUATION (DIRICHLET BOUNDARY)</h3>
+
+        <p>Consider the one-dimensional homogeneous wave equation on the semi-infinite spatial domain \(0 &lt; x &lt; \infty, \, t &gt; 0\) with a prescribed boundary condition at \(x = 0\):</p>
+        \[
+        \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}, \qquad u(0,t) = p(t)
+        \]
+        <p>subject to initial displacement and initial velocity on \(0 &lt; x &lt; \infty\):</p>
+        \[
+        u(x,0) = \phi(x), \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = \psi(x)
+        \]
+
+        <h4>DERIVATION VIA CANONICAL FORM &amp; BOUNDARY REFLECTION</h4>
+        <p>Reducing \(\partial_{tt} u - c^2 \partial_{xx} u = 0\) to canonical form \(\frac{\partial^2 u}{\partial \xi \partial \eta} = 0\) yields the general traveling-wave representation:</p>
+        \[
+        u(x,t) = F(x - ct) + G(x + ct)
+        \]
+        <p>Because \(x &gt; 0\) and \(t &gt; 0\), the right-characteristic argument \(x + ct &gt; 0\) always lands on the positive initial half-line, so \(G(z)\) is determined everywhere for \(z &gt; 0\) by the initial data \(\phi\) and \(\psi\):</p>
+        \[
+        G(z) = \frac{1}{2}\phi(z) + \frac{1}{2c}\int_0^z \psi(s)\,ds + C \quad (z &gt; 0)
+        \]
+        <p>In contrast, the sign of \(x - ct\) divides the quarter-plane \((x &gt; 0, \, t &gt; 0)\) along the dividing characteristic \(x = ct\) into two distinct regions:</p>
+        <ul>
+        <li><strong>Case 2 (\(x &gt; ct\) — Unperturbed d'Alembert Region):</strong> Both \(x + ct &gt; 0\) and \(x - ct &gt; 0\) trace back directly to the initial line \(t = 0\) without hitting the boundary \(x = 0\), yielding the standard d'Alembert formula:
+            \[
+            u(x,t) = \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds \quad (x &gt; ct)
+            \]
+        </li>
+        <li><strong>Case 1 (\(x &lt; ct\) — Boundary-Reflected Region):</strong> Here \(x - ct &lt; 0\), so the backward left-going characteristic strikes the boundary \(x = 0\) at time \(t - \frac{x}{c}\). Enforcing \(u(0,t) = p(t) = F(-ct) + G(ct)\) and setting \(z = ct &gt; 0\) gives \(G(z) = p\left(\frac{z}{c}\right) - F(-z)\), or equivalently \(F(-z) = p\left(\frac{z}{c}\right) - G(z)\). Evaluating at \(z = ct - x &gt; 0\) yields:
+            \[
+            u(x,t) = p\left(t - \frac{x}{c}\right) + \frac{1}{2}\big[\phi(x + ct) - \phi(ct - x)\big] + \frac{1}{2c}\int_{ct - x}^{x + ct} \psi(s)\,ds \quad (x &lt; ct)
+            \]
+        </li>
+        </ul>
+
+        <div class="problem">
+        <p class="problem-tag">Example</p>
+        <p>Solve the semi-infinite wave equation (\(c = 1\)) on \(0 &lt; x &lt; \infty, \, t &gt; 0\):</p>
+        \[
+            \frac{\partial^2 u}{\partial t^2} = \frac{\partial^2 u}{\partial x^2}
+        \]
+        <p>subject to the initial and boundary conditions</p>
+        \[
+            u(x,0) = x^2, \qquad \left.\frac{\partial u}{\partial t}\right|_{(x,0)} = 6x \quad (0 &lt; x &lt; \infty), \qquad u(0,t) = t^2 \quad (t &gt; 0)
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Identify \(c = 1\), \(\phi(x) = x^2\), \(\psi(x) = 6x\), and \(p(t) = t^2\), then evaluate the piecewise semi-infinite d'Alembert solution separately in the boundary-influenced region \(x &lt; t\) (Case 1) and the unperturbed region \(x &gt; t\) (Case 2).</p>
+
+            <p><strong>1. Case 1 (\(x &lt; ct \implies x &lt; t\)):</strong> Applying the boundary-reflected formula with \(c = 1\), \(p(\tau) = \tau^2\), \(\phi(z) = z^2\), and \(\psi(s) = 6s\):</p>
+            \[
+                \begin{aligned}
+                u(x,t) &= p\left(t - \frac{x}{c}\right) + \frac{1}{2}\big[\phi(x + ct) - \phi(ct - x)\big] + \frac{1}{2c}\int_{ct - x}^{ct + x} \psi(s)\,ds \\[6pt]
+                &= (t - x)^2 + \frac{1}{2}\big[(x + t)^2 - (t - x)^2\big] + \frac{1}{2}\int_{t - x}^{t + x} 6s\,ds \\[6pt]
+                &= (t - x)^2 + \frac{1}{2}(4xt) + 3\left[\frac{s^2}{2}\right]_{t - x}^{t + x} \\[6pt]
+                &= (t - x)^2 + 2xt + \frac{3}{2}\big[(t + x)^2 - (t - x)^2\big] \\[6pt]
+                &= (t - x)^2 + 2xt + \frac{3}{2}(4xt) = (t - x)^2 + 8xt
+                \end{aligned}
+            \]
+
+            <p><strong>2. Case 2 (\(x &gt; ct \implies x &gt; t\)):</strong> Applying the standard d'Alembert formula on \(x &gt; t\):</p>
+            \[
+                \begin{aligned}
+                u(x,t) &= \frac{1}{2}\big[\phi(x + ct) + \phi(x - ct)\big] + \frac{1}{2c}\int_{x - ct}^{x + ct} \psi(s)\,ds \\[6pt]
+                &= \frac{1}{2}\big[(x + t)^2 + (x - t)^2\big] + \frac{1}{2}\int_{x - t}^{x + t} 6s\,ds \\[6pt]
+                &= \frac{1}{2}(2x^2 + 2t^2) + \frac{3}{2}\big[(x + t)^2 - (x - t)^2\big] \\[6pt]
+                &= x^2 + t^2 + 6xt
+                \end{aligned}
+            \]
+            <p>Along the dividing characteristic \(x = t\), both branches agree continuously: \(u(t,t) = 0 + 8t^2 = t^2 + t^2 + 6t^2 = 8t^2\).</p>
+
+            <p><strong>3. Semi-Infinite Characteristic Regions Plot:</strong> The diagram below shows the dividing characteristic \(x = ct\) separating <strong>Case 1 (\(x &lt; ct\))</strong>, where the backward characteristic reflects off the boundary \(x = 0\) at \(t - x/c\), from <strong>Case 2 (\(x &gt; ct\))</strong>, where both backward characteristics terminate directly on the initial line \(t = 0\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="285" viewBox="0 0 440 285" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Semi-Infinite Domain: Case 1 (x &lt; ct) vs. Case 2 (x &gt; ct)</text>
+
+                <!-- Shaded Region 1 (x < ct, upper-left wedge) -->
+                <polygon points="75,45 255,45 75,225" fill="#fff7ed" opacity="0.85"/>
+
+                <!-- Shaded Region 2 (x > ct, lower-right wedge) -->
+                <polygon points="255,45 390,45 390,225 75,225" fill="#eff6ff" opacity="0.75"/>
+
+                <!-- Axes -->
+                <line x1="52" y1="225" x2="402" y2="225" stroke="#334155" stroke-width="1.5"/>
+                <polygon points="402,225 395,221 395,229" fill="#334155"/>
+                <text x="409" y="229" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <!-- Boundary line x = 0 (t-axis) -->
+                <line x1="75" y1="244" x2="75" y2="28" stroke="#16a34a" stroke-width="2.4"/>
+                <polygon points="75,28 71,35 79,35" fill="#16a34a"/>
+                <text x="64" y="27" font-size="12" font-style="italic" fill="#15803d">t</text>
+                <text x="68" y="102" text-anchor="end" font-size="9.5" font-weight="bold" fill="#15803d" transform="rotate(-90 68,102)">u(0,t) = p(t)</text>
+
+                <!-- Dividing Characteristic x = ct -->
+                <line x1="75" y1="225" x2="255" y2="45" stroke="#1e293b" stroke-width="2.2"/>
+                <text x="218" y="72" text-anchor="end" font-size="10" font-weight="bold" fill="#1e293b" transform="rotate(-45 218,72)">x = ct</text>
+
+                <!-- Case 1 (x < ct) Point P1(125, 105) and Reflected Characteristics -->
+                <line x1="125" y1="105" x2="245" y2="225" stroke="#ea580c" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <line x1="125" y1="105" x2="75" y2="155" stroke="#ea580c" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <line x1="75" y1="155" x2="145" y2="225" stroke="#ea580c" stroke-width="1.9" stroke-dasharray="4,3"/>
+
+                <circle cx="125" cy="105" r="4.4" fill="#ea580c"/>
+                <text x="125" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">Case 1 (x &lt; ct)</text>
+
+                <circle cx="75" cy="155" r="3.8" fill="#16a34a"/>
+                <text x="68" y="158" text-anchor="end" font-size="9" font-weight="bold" fill="#15803d">t − x/c</text>
+
+                <text x="145" y="239" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">ct − x</text>
+                <text x="245" y="239" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">x + ct</text>
+
+                <!-- Case 2 (x > ct) Point P2(295, 145) and Standard Characteristics -->
+                <line x1="295" y1="145" x2="215" y2="225" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <line x1="295" y1="145" x2="375" y2="225" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="4,3"/>
+
+                <circle cx="295" cy="145" r="4.4" fill="#2563eb"/>
+                <text x="298" y="134" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">Case 2 (x &gt; ct)</text>
+
+                <text x="211" y="239" text-anchor="middle" font-size="9" font-weight="bold" fill="#1d4ed8">x − ct</text>
+                <text x="375" y="239" text-anchor="middle" font-size="9" font-weight="bold" fill="#1d4ed8">x + ct</text>
+
+                <!-- Legend -->
+                <rect x="266" y="30" width="160" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="273" y1="43" x2="293" y2="43" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="298" y="47" font-size="9.5" fill="#c2410c">Reflected rays (x &lt; ct)</text>
+                <line x1="273" y1="60" x2="293" y2="60" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
+                <text x="298" y="64" font-size="9.5" fill="#1d4ed8">Direct rays (x &gt; ct)</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong>
+                \[
+                u(x,t) = \begin{cases}
+                    (t - x)^2 + 8xt, &amp; 0 &lt; x &lt; t \\[4pt]
+                    x^2 + t^2 + 6xt, &amp; x &gt; t
+                \end{cases}
+                \]
+            </p>
+            </div>
+        </details>
+        </div>    
+
+
+        <hr>
+    </div>
+</body>

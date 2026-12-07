@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Fourier Series</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="5.html" rel="prev">\(\leftarrow\) One-Dimensional Wave Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="7.html" rel="next">Separation of Variables: Wave Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Fourier Series</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <h3>FOURIER SERIES: CONVERGENCE, ORTHOGONALITY &amp; COEFFICIENTS</h3>
+
+        <p>A periodic function \(f(x)\) with period \(2l\) (satisfying \(f(x + 2l) = f(x)\) for all \(x \in \mathbb{R}\)) defined on the symmetric interval \((-l, l)\) can be expanded into an infinite trigonometric series using the orthogonal basis \(\left\{1, \; \cos\left(\frac{n\pi x}{l}\right), \; \sin\left(\frac{n\pi x}{l}\right)\right\}_{n=1}^{\infty}\):</p>
+        \[
+        f(x) \sim \frac{A_0}{2} + \sum_{n=1}^{\infty} \left[A_n \cos\left(\frac{n\pi x}{l}\right) + B_n \sin\left(\frac{n\pi x}{l}\right)\right]
+        \]
+
+        <h4>CONVERGENCE PROPERTIES (DIRICHLET CONDITIONS)</h4>
+        <ul>
+        <li><strong>Uniform Convergence:</strong> If \(f(x)\) is continuous on \([-l, l]\) with \(f(-l) = f(l)\) and its derivative \(f'(x)\) is piecewise continuous on \((-l, l)\), then the Fourier series converges <strong>uniformly</strong> to \(f(x)\) everywhere on \([-l, l]\).</li>
+        <li><strong>Convergence at Jump Discontinuities:</strong> If \(f(x)\) is piecewise smooth on \((-l, l)\) and has a jump discontinuity at an interior point \(x = a\), the Fourier series converges to the arithmetic mean of the right-hand and left-hand limits:
+            \[
+            S(a) = \frac{f(a_+) + f(a_-)}{2}
+            \]
+        </li>
+        </ul>
+
+        <h4>ORTHOGONALITY OF BASIS FUNCTIONS</h4>
+        <p>For a set of basis functions \(\{\phi_0(x), \phi_1(x), \dots, \phi_N(x)\}\) defined on \(x \in (-l, l)\), the standard \(L^2\) inner product is \(\langle \phi_i(x), \phi_j(x) \rangle = \int_{-l}^{l} \phi_i(x)\phi_j(x)\,dx\). The basis is <strong>orthogonal</strong> when \(\langle \phi_i, \phi_j \rangle = 0\) for all \(i \neq j\) (and <strong>orthonormal</strong> when normalized so that \(\langle \phi_i, \phi_j \rangle = \delta_{ij} \in \{0, 1\}\)).</p>
+        <p>Applying the trigonometric product-to-sum identities</p>
+        \[
+        \begin{aligned}
+            \sin(A)\cos(B) &= \frac{1}{2}\big[\sin(A + B) + \sin(A - B)\big], &
+            \cos(A)\sin(B) &= \frac{1}{2}\big[\sin(A + B) - \sin(A - B)\big], \\[4pt]
+            \sin(A)\sin(B) &= \frac{1}{2}\big[\cos(A - B) - \cos(A + B)\big], &
+            \cos(A)\cos(B) &= \frac{1}{2}\big[\cos(A - B) + \cos(A + B)\big]
+        \end{aligned}
+        \]
+        <p>yields the fundamental orthogonality relations on \((-l, l)\) for all positive integers \(m, n \ge 1\):</p>
+        \[
+        \begin{aligned}
+            \int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right)\sin\left(\frac{m\pi x}{l}\right) dx &= 0 \quad (\forall m, n \ge 1) \\[6pt]
+            \int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right)\cos\left(\frac{m\pi x}{l}\right) dx &= \begin{cases} 0, &amp; m \neq n \\ l, &amp; m = n \end{cases} \\[6pt]
+            \int_{-l}^{l} \sin\left(\frac{n\pi x}{l}\right)\sin\left(\frac{m\pi x}{l}\right) dx &= \begin{cases} 0, &amp; m \neq n \\ l, &amp; m = n \end{cases}
+        \end{aligned}
+        \]
+
+        <h4>DERIVATION OF EULER–FOURIER COEFFICIENTS</h4>
+        <p>Assuming term-by-term integrability of the Fourier series on \((-l, l)\), each coefficient is isolated by projecting \(f(x)\) onto the corresponding basis function:</p>
+        <ol>
+        <li><strong>Constant Term \(A_0\):</strong> Integrating both sides over \((-l, l)\) eliminates all oscillatory harmonics because \(\int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right) dx = 0\) and \(\int_{-l}^{l} \sin\left(\frac{n\pi x}{l}\right) dx = 0\) for all \(n \ge 1\):
+            \[
+            \int_{-l}^{l} f(x)\,dx = \frac{A_0}{2}\int_{-l}^{l} dx + 0 + 0 = A_0 l \implies A_0 = \frac{1}{l}\int_{-l}^{l} f(x)\,dx
+            \]
+        </li>
+        <li><strong>Cosine Coefficients \(A_n\) (\(n \ge 1\)):</strong> Multiplying the series by \(\cos\left(\frac{m\pi x}{l}\right)\) and integrating over \((-l, l)\) leaves only the \(n = m\) term:
+            \[
+            \int_{-l}^{l} f(x)\cos\left(\frac{m\pi x}{l}\right) dx = 0 + \sum_{n=1}^{\infty} A_n \int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right)\cos\left(\frac{m\pi x}{l}\right) dx + 0 = A_m l
+            \implies A_n = \frac{1}{l}\int_{-l}^{l} f(x)\cos\left(\frac{n\pi x}{l}\right) dx
+            \]
+        </li>
+        <li><strong>Sine Coefficients \(B_n\) (\(n \ge 1\)):</strong> Multiplying the series by \(\sin\left(\frac{m\pi x}{l}\right)\) and integrating over \((-l, l)\) isolates the \(n = m\) sine term:
+            \[
+            \int_{-l}^{l} f(x)\sin\left(\frac{m\pi x}{l}\right) dx = 0 + 0 + \sum_{n=1}^{\infty} B_n \int_{-l}^{l} \sin\left(\frac{n\pi x}{l}\right)\sin\left(\frac{m\pi x}{l}\right) dx = B_m l
+            \implies B_n = \frac{1}{l}\int_{-l}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right) dx
+            \]
+        </li>
+        </ol>
+
+        <h4>PARITY (EVEN &amp; ODD) SIMPLIFICATIONS</h4>
+        <p>Because \(\cos\left(\frac{n\pi x}{l}\right)\) is even and \(\sin\left(\frac{n\pi x}{l}\right)\) is odd, integrating over the symmetric domain \((-l, l)\) simplifies immediately using \(\int_{-l}^{l} g_{\text{even}}(x)\,dx = 2\int_{0}^{l} g_{\text{even}}(x)\,dx\) and \(\int_{-l}^{l} g_{\text{odd}}(x)\,dx = 0\):</p>
+        <ul>
+        <li><strong>If \(f(x)\) is Even (\(f(-x) = f(x)\)):</strong> All sine coefficients vanish (\(B_n = 0\) for all \(n \ge 1\)), yielding a pure <strong>Fourier cosine series</strong> with
+            \[
+            A_0 = \frac{2}{l}\int_{0}^{l} f(x)\,dx, \qquad A_n = \frac{2}{l}\int_{0}^{l} f(x)\cos\left(\frac{n\pi x}{l}\right) dx
+            \]
+        </li>
+        <li><strong>If \(f(x)\) is Odd (\(f(-x) = -f(x)\)):</strong> Both \(A_0 = 0\) and \(A_n = 0\) for all \(n \ge 1\), yielding a pure <strong>Fourier sine series</strong> with
+            \[
+            B_n = \frac{2}{l}\int_{0}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right) dx
+            \]
+        </li>
+        </ul>
+
+        <h4>DISCONTINUITY CONVERGENCE &amp; PERIODICITY PLOT</h4>
+        <p>The figure below illustrates the \(2l\)-periodic extension of \(f(x)\) across \((-l, l)\) and shows how the Fourier series converges to the midpoint \(\frac{1}{2}[f(a_+) + f(a_-)]\) at a jump discontinuity \(x = a\):</p>
+
+        <div style="display: flex; justify-content: center; margin: 16px 0;">
+        <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+            <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Fourier Midpoint Convergence at a Jump Discontinuity</text>
+
+            <!-- Interval boundaries x = -l and x = l -->
+            <line x1="90" y1="40" x2="90" y2="215" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3"/>
+            <line x1="350" y1="40" x2="350" y2="215" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3"/>
+
+            <!-- Axes -->
+            <line x1="35" y1="205" x2="402" y2="205" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="402,205 395,201 395,209" fill="#334155"/>
+            <text x="409" y="209" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+            <line x1="175" y1="228" x2="175" y2="30" stroke="#334155" stroke-width="1.5"/>
+            <polygon points="175,30 171,37 179,37" fill="#334155"/>
+            <text x="163" y="29" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+            <!-- Left piece of f(x) on (-l, a) -->
+            <path d="M 90,168 Q 165,158 245,142" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <!-- Right piece of f(x) on (a, l) -->
+            <path d="M 245,74 Q 298,84 350,104" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+
+            <!-- Periodic extension ghost branches -->
+            <path d="M 42,92 Q 66,97 90,104" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="4,3"/>
+            <path d="M 350,168 Q 374,165 396,161" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+            <!-- Vertical dashed line at discontinuity x = a -->
+            <line x1="245" y1="74" x2="245" y2="205" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+            <!-- Open circles for left and right limits at x = a -->
+            <circle cx="245" cy="142" r="4.2" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+            <circle cx="245" cy="74" r="4.2" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+
+            <!-- Solid orange dot at midpoint convergence value -->
+            <circle cx="245" cy="108" r="4.8" fill="#ea580c"/>
+
+            <!-- Labels for limits and midpoint -->
+            <text x="237" y="138" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8">f(a₋)</text>
+            <text x="237" y="72" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1d4ed8">f(a₊)</text>
+            <text x="254" y="112" font-size="9.5" font-weight="bold" fill="#c2410c">½ [f(a₊) + f(a₋)]</text>
+
+            <!-- X-axis tick labels -->
+            <text x="90" y="220" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">−l</text>
+            <text x="167" y="219" text-anchor="end" font-size="9.5" fill="#334155">0</text>
+            <text x="245" y="220" text-anchor="middle" font-size="10" font-weight="bold" fill="#c2410c">a</text>
+            <text x="350" y="220" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">+l</text>
+
+            <!-- Legend -->
+            <rect x="44" y="34" width="122" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="50" y1="47" x2="68" y2="47" stroke="#2563eb" stroke-width="2.4"/>
+            <text x="73" y="51" font-size="9.5" fill="#1e293b">f(x) on (−l, l)</text>
+            <circle cx="59" cy="64" r="4" fill="#ea580c"/>
+            <text x="73" y="68" font-size="9.5" fill="#c2410c">Fourier limit S(a)</text>
+        </svg>
+        </div>
+
+        <div class="problem">
+        <p class="problem-tag">Example</p>
+        <p>For any positive integer \(n \ge 1\), evaluate the following trigonometric integrals on \((-l, l)\) to verify orthogonality and normalization:</p>
+        <ol>
+            <li>\(I_1 = \displaystyle\int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right)\sin\left(\frac{n\pi x}{l}\right) dx\)</li>
+            <li>\(I_2 = \displaystyle\int_{-l}^{l} \cos^2\left(\frac{n\pi x}{l}\right) dx\)</li>
+        </ol>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Apply the double-angle product-to-sum identities \(\cos(\theta)\sin(\theta) = \frac{1}{2}\sin(2\theta)\) and \(\cos^2(\theta) = \frac{1}{2}[1 + \cos(2\theta)]\) with \(\theta = \frac{n\pi x}{l}\), then integrate over \([-l, l]\).</p>
+
+            <p><strong>1. Mixed Cosine–Sine Integral (\(I_1\)):</strong> Using \(\cos(A)\sin(B) = \frac{1}{2}[\sin(A + B) - \sin(A - B)]\) with \(A = B = \frac{n\pi x}{l}\):</p>
+            \[
+                \begin{aligned}
+                I_1 &= \int_{-l}^{l} \cos\left(\frac{n\pi x}{l}\right)\sin\left(\frac{n\pi x}{l}\right) dx \\[6pt]
+                &= \frac{1}{2}\int_{-l}^{l} \sin\left(\frac{2n\pi x}{l}\right) dx \\[6pt]
+                &= \frac{1}{2}\left[-\frac{l}{2n\pi}\cos\left(\frac{2n\pi x}{l}\right)\right]_{-l}^{l} \\[6pt]
+                &= -\frac{l}{4n\pi}\big[\cos(2n\pi) - \cos(-2n\pi)\big] = 0
+                \end{aligned}
+            \]
+
+            <p><strong>2. Cosine Normalization Integral (\(I_2\)):</strong> Using the half-angle identity \(\cos^2(\theta) = \frac{1}{2}[1 + \cos(2\theta)]\):</p>
+            \[
+                \begin{aligned}
+                I_2 &= \int_{-l}^{l} \cos^2\left(\frac{n\pi x}{l}\right) dx \\[6pt]
+                &= \int_{-l}^{l} \frac{1}{2}\left[1 + \cos\left(\frac{2n\pi x}{l}\right)\right] dx \\[6pt]
+                &= \frac{1}{2}\left[x + \frac{l}{2n\pi}\sin\left(\frac{2n\pi x}{l}\right)\right]_{-l}^{l} \\[6pt]
+                &= \frac{1}{2}\Big[(l - (-l)) + 0\Big] = \frac{1}{2}(2l) = l
+                \end{aligned}
+            \]
+
+            <p class="answer"><strong>Answer:</strong> \(I_1 = 0\) and \(I_2 = l\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>FOURIER SERIES EXPANSIONS: ODD &amp; EVEN PERIODIC FUNCTIONS</h3>
+
+        <p>When a \(2\pi\)-periodic function \(f(x)\) is defined on the symmetric interval \((-\pi, \pi]\) (\(l = \pi\)), its Fourier series takes the trigonometric form</p>
+        \[
+        f(x) \sim \frac{A_0}{2} + \sum_{n=1}^{\infty} \Big[A_n \cos(nx) + B_n \sin(nx)\Big]
+        \]
+        <p>Symmetry immediately eliminates half of the integration work:</p>
+        <ul>
+        <li><strong>Odd functions (\(f(-x) = -f(x)\)):</strong> Both \(A_0 = 0\) and \(A_n = 0\) for all \(n \ge 1\), leaving a pure <strong>Fourier sine series</strong> with \(B_n = \frac{2}{\pi}\int_{0}^{\pi} f(x)\sin(nx)\,dx\).</li>
+        <li><strong>Even functions (\(f(-x) = f(x)\)):</strong> All sine coefficients vanish (\(B_n = 0\) for all \(n \ge 1\)), leaving a pure <strong>Fourier cosine series</strong> with \(A_0 = \frac{2}{\pi}\int_{0}^{\pi} f(x)\,dx\) and \(A_n = \frac{2}{\pi}\int_{0}^{\pi} f(x)\cos(nx)\,dx\).</li>
+        </ul>
+
+        <div class="problem">
+        <p class="problem-tag">Example 1</p>
+        <p>Find the Fourier series expansion of the \(2\pi\)-periodic sawtooth wave defined on \((-\pi, \pi]\) by</p>
+        \[
+            f(x) = \frac{x}{\pi}, \qquad -\pi &lt; x \le \pi, \qquad f(x) = f(x + 2\pi) \quad (\forall x \in \mathbb{R})
+        \]
+        <p>Hence, by substituting a suitable value of \(x\), deduce the sum of the alternating odd reciprocal series</p>
+        \[
+            1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \cdots
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Note that \(f(x) = \frac{x}{\pi}\) is an odd function on \((-\pi, \pi)\) with half-period \(l = \pi\), so \(A_0 = 0\) and \(A_n = 0\). Compute \(B_n\) via tabular integration by parts, write out the sine series on \((-\pi, \pi)\), and evaluate at the continuity point \(x = \frac{\pi}{2}\).</p>
+
+            <p><strong>1. Constant &amp; Cosine Coefficients (\(A_0, A_n\)):</strong> Because \(f(-x) = -\frac{x}{\pi} = -f(x)\) is odd on \((-\pi, \pi)\):</p>
+            \[
+                A_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} \frac{x}{\pi}\,dx = \frac{1}{\pi^2}\left[\frac{x^2}{2}\right]_{-\pi}^{\pi} = \frac{1}{2\pi^2}(\pi^2 - \pi^2) = 0
+            \]
+            <p>Similarly, \(f(x)\cos(nx)\) is odd, and integrating by parts confirms \(A_n = 0\):</p>
+            \[
+                A_n = \frac{1}{\pi}\int_{-\pi}^{\pi} \frac{x}{\pi}\cos(nx)\,dx = \frac{1}{\pi^2}\left[x\frac{\sin(nx)}{n} + \frac{\cos(nx)}{n^2}\right]_{-\pi}^{\pi} = \frac{1}{\pi^2}\left[\left(0 + \frac{(-1)^n}{n^2}\right) - \left(0 + \frac{(-1)^n}{n^2}\right)\right] = 0
+            \]
+
+            <p><strong>2. Sine Coefficients (\(B_n\)):</strong> Using tabular integration by parts (\(D: x \to 1 \to 0\); \(I: \sin(nx) \to -\frac{\cos(nx)}{n} \to -\frac{\sin(nx)}{n^2}\) with alternating signs \(+, -\)):</p>
+            \[
+                \begin{aligned}
+                B_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} \frac{x}{\pi}\sin(nx)\,dx \\[6pt]
+                &= \frac{1}{\pi^2}\left[-x\frac{\cos(nx)}{n} + \frac{\sin(nx)}{n^2}\right]_{-\pi}^{\pi} \\[6pt]
+                &= \frac{1}{\pi^2}\left[\left(-\frac{\pi(-1)^n}{n} + 0\right) - \left(\frac{\pi(-1)^n}{n} + 0\right)\right] \\[6pt]
+                &= \frac{-2\pi(-1)^n}{n\pi^2} = \frac{2(-1)^{n+1}}{n\pi} \quad (n \ge 1)
+                \end{aligned}
+            \]
+
+            <p><strong>3. Fourier Sine Series Expansion:</strong> Substituting \(A_0 = 0\), \(A_n = 0\), and \(B_n = \frac{2(-1)^{n+1}}{n\pi}\) gives, for every \(x \in (-\pi, \pi)\):</p>
+            \[
+                \frac{x}{\pi} = \sum_{n=1}^{\infty} \frac{2(-1)^{n+1}}{n\pi}\sin(nx) = \frac{2}{\pi}\left[\sin(x) - \frac{\sin(2x)}{2} + \frac{\sin(3x)}{3} - \frac{\sin(4x)}{4} + \cdots\right]
+            \]
+            <p>(At the jump discontinuities \(x = \pm\pi, \pm 3\pi, \dots\), the series converges to the midpoint \(\frac{1}{2}[1 + (-1)] = 0\).)</p>
+
+            <p><strong>4. Deduction of the Madhava–Leibniz Series:</strong> Since \(f(x) = \frac{x}{\pi}\) is continuous at \(x = \frac{\pi}{2} \in (-\pi, \pi)\), substituting \(x = \frac{\pi}{2}\) into the expansion gives:</p>
+            \[
+                \begin{aligned}
+                \frac{\pi/2}{\pi} &= \frac{2}{\pi}\left[\sin\left(\frac{\pi}{2}\right) - \frac{\sin(\pi)}{2} + \frac{\sin(3\pi/2)}{3} - \frac{\sin(2\pi)}{4} + \frac{\sin(5\pi/2)}{5} - \cdots\right] \\[6pt]
+                \frac{1}{2} &= \frac{2}{\pi}\left[1 - 0 - \frac{1}{3} - 0 + \frac{1}{5} - \frac{1}{7} + \cdots\right] \\[6pt]
+                \implies 1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \cdots &= \frac{\pi}{4}
+                \end{aligned}
+            \]
+
+            <p><strong>5. Periodic Sawtooth Extension &amp; Evaluation Plot:</strong> The plot below displays the \(2\pi\)-periodic extension of \(f(x) = x/\pi\) on \((-3\pi, 3\pi)\), marking the jump discontinuities at \(x = \pm\pi\) (where the series converges to \(0\)) and the continuity point \(P\left(\frac{\pi}{2}, \frac{1}{2}\right)\) used to evaluate \(\frac{\pi}{4}\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">2π-Periodic Sawtooth Wave f(x) = x/π &amp; Evaluation at x = π/2</text>
+
+                <!-- Axes -->
+                <line x1="35" y1="135" x2="405" y2="135" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="405,135 398,131 398,139" fill="#334155"/>
+                <text x="411" y="139" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="220" y1="235" x2="220" y2="32" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="220,32 216,39 224,39" fill="#334155"/>
+                <text x="208" y="31" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Periodic extension branches on (-3pi, -pi] and (pi, 3pi] -->
+                <line x1="55" y1="190" x2="165" y2="80" stroke="#93c5fd" stroke-width="1.9" stroke-dasharray="5,3"/>
+                <line x1="275" y1="190" x2="385" y2="80" stroke="#93c5fd" stroke-width="1.9" stroke-dasharray="5,3"/>
+
+                <!-- Vertical jump dashed lines at x = -pi and x = pi -->
+                <line x1="165" y1="80" x2="165" y2="190" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="275" y1="80" x2="275" y2="190" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Principal branch on (-pi, pi] -->
+                <line x1="165" y1="190" x2="275" y2="80" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Open and closed endpoint markers -->
+                <circle cx="165" cy="190" r="3.8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                <circle cx="275" cy="80" r="3.8" fill="#2563eb"/>
+                <circle cx="165" cy="80" r="3.5" fill="#93c5fd"/>
+                <circle cx="275" cy="190" r="3.5" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+
+                <!-- Midpoint convergence dots at x = -pi and x = pi -->
+                <circle cx="165" cy="135" r="4" fill="#ea580c"/>
+                <circle cx="275" cy="135" r="4" fill="#ea580c"/>
+
+                <!-- Evaluation point P(pi/2, 1/2) -->
+                <line x1="220" y1="107.5" x2="247.5" y2="107.5" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <line x1="247.5" y1="107.5" x2="247.5" y2="135" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <circle cx="247.5" cy="107.5" r="4.5" fill="#16a34a"/>
+                <text x="234" y="96" text-anchor="end" font-size="9.5" font-weight="bold" fill="#15803d">P(π/2, ½)</text>
+
+                <!-- Y-axis labels -->
+                <line x1="216" y1="80" x2="224" y2="80" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="83" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+                <line x1="216" y1="190" x2="224" y2="190" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="193" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">−1</text>
+
+                <!-- X-axis tick labels -->
+                <text x="55" y="149" text-anchor="middle" font-size="9.5" fill="#334155">−3π</text>
+                <text x="110" y="149" text-anchor="middle" font-size="9.5" fill="#334155">−2π</text>
+                <text x="157" y="149" text-anchor="end" font-size="9.5" font-weight="bold" fill="#c2410c">−π</text>
+                <text x="283" y="149" text-anchor="start" font-size="9.5" font-weight="bold" fill="#c2410c">π</text>
+                <text x="330" y="149" text-anchor="middle" font-size="9.5" fill="#334155">2π</text>
+                <text x="385" y="149" text-anchor="middle" font-size="9.5" fill="#334155">3π</text>
+
+                <!-- Legend -->
+                <rect x="38" y="34" width="148" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="45" y1="47" x2="65" y2="47" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="70" y="51" font-size="9.5" fill="#1e293b">f(x) = x/π on (−π, π]</text>
+                <circle cx="55" cy="64" r="3.8" fill="#ea580c"/>
+                <text x="70" y="68" font-size="9.5" fill="#c2410c">Jump limit S(±π) = 0</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(\dfrac{x}{\pi} = \dfrac{2}{\pi}\displaystyle\sum_{n=1}^{\infty} \dfrac{(-1)^{n+1}}{n}\sin(nx)\) for \(x \in (-\pi, \pi)\), and setting \(x = \dfrac{\pi}{2}\) gives \(1 - \dfrac{1}{3} + \dfrac{1}{5} - \dfrac{1}{7} + \cdots = \dfrac{\pi}{4}\).</p>
+            </div>
+        </details>
+        </div>
+
+        <div class="problem">
+        <p class="problem-tag">Example 2</p>
+        <p>Find the Fourier series expansion of the \(2\pi\)-periodic parabolic wave defined on \((-\pi, \pi]\) by</p>
+        \[
+            f(x) = x^2, \qquad -\pi &lt; x \le \pi, \qquad f(x) = f(x + 2\pi) \quad (\forall x \in \mathbb{R})
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Observe that \(f(x) = x^2\) is an even function on \((-\pi, \pi]\) with \(l = \pi\) and matches continuously at the endpoints (\(f(-\pi) = \pi^2 = f(\pi)\)), so \(B_n = 0\) and the Fourier cosine series converges uniformly everywhere on \([-\pi, \pi]\).</p>
+
+            <p><strong>1. Constant Term (\(A_0\)):</strong> Integrating \(f(x) = x^2\) over \((-\pi, \pi)\):</p>
+            \[
+                A_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} x^2\,dx = \frac{1}{\pi}\left[\frac{x^3}{3}\right]_{-\pi}^{\pi} = \frac{1}{\pi}\left[\frac{\pi^3}{3} - \frac{(-\pi)^3}{3}\right] = \frac{2}{3}\pi^2
+            \]
+
+            <p><strong>2. Cosine Coefficients (\(A_n\)):</strong> Applying tabular integration by parts (\(D: x^2 \to 2x \to 2 \to 0\); \(I: \cos(nx) \to \frac{\sin(nx)}{n} \to -\frac{\cos(nx)}{n^2} \to -\frac{\sin(nx)}{n^3}\) with alternating signs \(+, -, +\)):</p>
+            \[
+                \begin{aligned}
+                A_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} x^2 \cos(nx)\,dx \\[6pt]
+                &= \frac{1}{\pi}\left[x^2\frac{\sin(nx)}{n} + 2x\frac{\cos(nx)}{n^2} - 2\frac{\sin(nx)}{n^3}\right]_{-\pi}^{\pi} \\[6pt]
+                &= \frac{1}{\pi}\left[\left(0 + \frac{2\pi(-1)^n}{n^2} - 0\right) - \left(0 + \frac{2(-\pi)(-1)^n}{n^2} - 0\right)\right] \\[6pt]
+                &= \frac{1}{\pi}\left[\frac{2\pi(-1)^n}{n^2} + \frac{2\pi(-1)^n}{n^2}\right] = \frac{4(-1)^n}{n^2} \quad (n \ge 1)
+                \end{aligned}
+            \]
+
+            <p><strong>3. Sine Coefficients (\(B_n\)):</strong> Because \(x^2 \sin(nx)\) is an odd function integrated over the symmetric interval \([-\pi, \pi]\):</p>
+            \[
+                B_n = \frac{1}{\pi}\int_{-\pi}^{\pi} x^2 \sin(nx)\,dx = 0
+            \]
+
+            <p><strong>4. Fourier Cosine Series Expansion:</strong> Substituting \(\frac{A_0}{2} = \frac{\pi^2}{3}\), \(A_n = \frac{4(-1)^n}{n^2}\), and \(B_n = 0\) gives, for all \(x \in [-\pi, \pi]\):</p>
+            \[
+                x^2 = \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2}\cos(nx) = \frac{\pi^2}{3} - 4\cos(x) + \cos(2x) - \frac{4}{9}\cos(3x) + \cdots
+            \]
+
+            <p><strong>5. Periodic Parabolic Extension Plot:</strong> The plot below shows the continuous \(2\pi\)-periodic parabolic wave \(f(x) = x^2\) across \((-3\pi, 3\pi)\) together with its mean value \(\frac{A_0}{2} = \frac{\pi^2}{3}\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">2π-Periodic Even Parabolic Wave f(x) = x² (Uniform Convergence)</text>
+
+                <!-- Mean value line A0/2 = pi^2 / 3 -->
+                <line x1="45" y1="161.7" x2="395" y2="161.7" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="4,3"/>
+                <text x="393" y="155" text-anchor="end" font-size="9.5" font-weight="bold" fill="#c2410c">A₀/2 = π²/3</text>
+
+                <!-- Axes -->
+                <line x1="35" y1="205" x2="405" y2="205" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="405,205 398,201 398,209" fill="#334155"/>
+                <text x="411" y="209" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="220" y1="230" x2="220" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="220,34 216,41 224,41" fill="#334155"/>
+                <text x="208" y="33" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Periodic extension parabolas on (-3pi, -pi) and (pi, 3pi) -->
+                <path d="M 55,75 Q 110,335 165,75" fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="5,3"/>
+                <path d="M 275,75 Q 330,335 385,75" fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="5,3"/>
+
+                <!-- Principal parabola on [-pi, pi] -->
+                <path d="M 165,75 Q 220,335 275,75" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Vertical guide lines at x = -pi and x = pi -->
+                <line x1="165" y1="75" x2="165" y2="205" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="275" y1="75" x2="275" y2="205" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Continuous cusp dots at (-pi, pi^2) and (pi, pi^2) -->
+                <circle cx="165" cy="75" r="4" fill="#2563eb"/>
+                <circle cx="275" cy="75" r="4" fill="#2563eb"/>
+
+                <!-- Y-axis label pi^2 -->
+                <line x1="216" y1="75" x2="224" y2="75" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="79" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">π²</text>
+
+                <!-- X-axis tick labels -->
+                <text x="55" y="220" text-anchor="middle" font-size="9.5" fill="#334155">−3π</text>
+                <text x="110" y="220" text-anchor="middle" font-size="9.5" fill="#334155">−2π</text>
+                <text x="165" y="220" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">−π</text>
+                <text x="275" y="220" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">π</text>
+                <text x="330" y="220" text-anchor="middle" font-size="9.5" fill="#334155">2π</text>
+                <text x="385" y="220" text-anchor="middle" font-size="9.5" fill="#334155">3π</text>
+
+                <!-- Legend -->
+                <rect x="44" y="34" width="144" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="51" y1="47" x2="71" y2="47" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="76" y="51" font-size="9.5" fill="#1e293b">f(x) = x² on [−π, π]</text>
+                <line x1="51" y1="64" x2="71" y2="64" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="4,2"/>
+                <text x="76" y="68" font-size="9.5" fill="#c2410c">Mean value π²/3</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(x^2 = \dfrac{\pi^2}{3} + \displaystyle\sum_{n=1}^{\infty} \dfrac{4(-1)^n}{n^2}\cos(nx)\) for all \(x \in [-\pi, \pi]\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>DEDUCTION OF INFINITE SERIES FROM FOURIER EXPANSIONS</h3>
+
+        <p>Because the Fourier cosine series of a continuous, piecewise smooth \(2\pi\)-periodic function \(f(x)\) on \([-\pi, \pi]\) converges pointwise to \(f(x)\) everywhere on the closed interval—including at the endpoints \(x = \pm\pi\) when \(f(-\pi) = f(\pi)\)—evaluating the expansion at specific points \(x = x_0 \in [-\pi, \pi]\) yields exact closed-form sums for classic numerical infinite series. For \(f(x) = x^2\) on \([-\pi, \pi]\):</p>
+        \[
+        x^2 = \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2}\cos(nx), \qquad x \in [-\pi, \pi]
+        \]
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Using the Fourier cosine series expansion of \(f(x) = x^2\) on \([-\pi, \pi]\), find the exact sums of the following three infinite series:</p>
+        <ol>
+            <li><strong>Case 1 (Alternating reciprocal squares):</strong> \(1 - \dfrac{1}{2^2} + \dfrac{1}{3^2} - \dfrac{1}{4^2} + \cdots\)</li>
+            <li><strong>Case 2 (Sum of all reciprocal squares / Basel series):</strong> \(1 + \dfrac{1}{2^2} + \dfrac{1}{3^2} + \dfrac{1}{4^2} + \cdots\)</li>
+            <li><strong>Case 3 (Sum of odd reciprocal squares):</strong> \(1 + \dfrac{1}{3^2} + \dfrac{1}{5^2} + \dfrac{1}{7^2} + \cdots\)</li>
+        </ol>
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Substitute \(x = 0\) into the Fourier series of \(f(x) = x^2\) to obtain the alternating series (Case 1), substitute \(x = \pi\) to obtain the all-positive Basel series (Case 2), and add the two resulting equations together to cancel the even-denominator terms and isolate the odd-denominator sum (Case 3).</p>
+
+            <p><strong>1. Case 1 — Evaluating at \(x = 0\):</strong> Substituting \(x = 0\) (where \(f(0) = 0\) and \(\cos(0) = 1\)) into \(x^2 = \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2}\cos(nx)\) gives:</p>
+            \[
+                \begin{aligned}
+                0 &= \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2} \\[6pt]
+                \implies \sum_{n=1}^{\infty} \frac{4(-1)^n}{n^2} &= -\frac{\pi^2}{3} \\[6pt]
+                4\left[-1 + \frac{1}{2^2} - \frac{1}{3^2} + \frac{1}{4^2} - \cdots\right] &= -\frac{\pi^2}{3}
+                \end{aligned}
+            \]
+            <p>Dividing both sides by \(-4\) yields equation \((1)\):</p>
+            \[
+                1 - \frac{1}{2^2} + \frac{1}{3^2} - \frac{1}{4^2} + \cdots = \frac{\pi^2}{12} \qquad \text{--- (1)}
+            \]
+
+            <p><strong>2. Case 2 — Evaluating at \(x = \pi\):</strong> Because \(f(x) = x^2\) satisfies \(f(-\pi) = f(\pi) = \pi^2\), the Fourier series converges to \(\pi^2\) at \(x = \pi\). Using \(\cos(n\pi) = (-1)^n\) and \((-1)^n(-1)^n = (-1)^{2n} = 1\):</p>
+            \[
+                \begin{aligned}
+                \pi^2 &= \frac{\pi^2}{3} + \sum_{n=1}^{\infty} \frac{4(-1)^{2n}}{n^2} \\[6pt]
+                \sum_{n=1}^{\infty} \frac{4}{n^2} &= \pi^2 - \frac{\pi^2}{3} = \frac{2\pi^2}{3}
+                \end{aligned}
+            \]
+            <p>Dividing both sides by \(4\) yields equation \((2)\):</p>
+            \[
+                1 + \frac{1}{2^2} + \frac{1}{3^2} + \frac{1}{4^2} + \cdots = \frac{\pi^2}{6} \qquad \text{--- (2)}
+            \]
+
+            <p><strong>3. Case 3 — Adding Equations \((1)\) and \((2)\):</strong> Summing \((1)\) and \((2)\) term-by-term cancels every even reciprocal square \(\pm\frac{1}{(2k)^2}\) and doubles every odd reciprocal square \(\frac{1}{(2k-1)^2}\):</p>
+            \[
+                \begin{aligned}
+                2\left[1 + \frac{1}{3^2} + \frac{1}{5^2} + \cdots\right] &= \frac{\pi^2}{12} + \frac{\pi^2}{6} = \frac{\pi^2 + 2\pi^2}{12} = \frac{\pi^2}{4} \\[6pt]
+                \implies 1 + \frac{1}{3^2} + \frac{1}{5^2} + \cdots &= \frac{\pi^2}{8}
+                \end{aligned}
+            \]
+
+            <p><strong>4. Evaluation Nodes &amp; Exact Series Plot:</strong> The diagram below shows \(f(x) = x^2\) on \([-\pi, \pi]\) along with the vertex evaluation at \(x = 0\) (Case 1) and endpoint evaluation at \(x = \pi\) (Case 2), summarizing all three exact sums:</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="275" viewBox="0 0 440 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Evaluating f(x) = x² at x = 0 and x = π for Exact Series Sums</text>
+
+                <!-- Mean value line y = pi^2 / 3 -->
+                <line x1="85" y1="164.7" x2="285" y2="164.7" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+                <text x="179" y="159" text-anchor="end" font-size="9" font-weight="bold" fill="#64748b">π²/3</text>
+
+                <!-- Vertical guide lines at x = -pi and x = pi -->
+                <line x1="85" y1="70" x2="85" y2="212" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <line x1="285" y1="70" x2="285" y2="212" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+                <!-- Axes -->
+                <line x1="35" y1="212" x2="395" y2="212" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="395,212 388,208 388,216" fill="#334155"/>
+                <text x="402" y="216" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="185" y1="234" x2="185" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="185,34 181,41 189,41" fill="#334155"/>
+                <text x="174" y="33" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Parabola f(x) = x^2 on [-pi, pi] -->
+                <path d="M 85,70 Q 185,354 285,70" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Y-axis tick pi^2 -->
+                <line x1="181" y1="70" x2="189" y2="70" stroke="#334155" stroke-width="1.1"/>
+                <text x="177" y="74" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">π²</text>
+
+                <!-- X-axis tick labels -->
+                <text x="85" y="226" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">−π</text>
+                <text x="285" y="226" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#15803d">π</text>
+
+                <!-- Case 1 Evaluation Node at (0, 0) -->
+                <circle cx="185" cy="212" r="4.8" fill="#ea580c"/>
+                <text x="185" y="246" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">x = 0 (Case 1: π²/12)</text>
+
+                <!-- Case 2 Evaluation Node at (pi, pi^2) -->
+                <circle cx="285" cy="70" r="4.8" fill="#16a34a"/>
+                <text x="293" y="73" font-size="9.5" font-weight="bold" fill="#15803d">x = π (Case 2: π²/6)</text>
+
+                <!-- Left Legend -->
+                <rect x="36" y="32" width="136" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="43" y1="49" x2="63" y2="49" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="68" y="53" font-size="9.5" fill="#1e293b">f(x) = x² on [−π, π]</text>
+
+                <!-- Right Summary Card -->
+                <rect x="296" y="102" width="134" height="84" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="363" y="117" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b">Exact Series Sums</text>
+                <line x1="303" y1="122" x2="423" y2="122" stroke="#e2e8f0" stroke-width="1"/>
+                <text x="304" y="137" font-size="9" font-weight="bold" fill="#c2410c">1 − 1/2² + 1/3² − ⋯ = π²/12</text>
+                <text x="304" y="156" font-size="9" font-weight="bold" fill="#15803d">1 + 1/2² + 1/3² + ⋯ = π²/6</text>
+                <text x="304" y="175" font-size="9" font-weight="bold" fill="#1d4ed8">1 + 1/3² + 1/5² + ⋯ = π²/8</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong>
+                <br>1. \(1 - \dfrac{1}{2^2} + \dfrac{1}{3^2} - \dfrac{1}{4^2} + \cdots = \dfrac{\pi^2}{12}\)
+                <br>2. \(1 + \dfrac{1}{2^2} + \dfrac{1}{3^2} + \dfrac{1}{4^2} + \cdots = \dfrac{\pi^2}{6}\)
+                <br>3. \(1 + \dfrac{1}{3^2} + \dfrac{1}{5^2} + \cdots = \dfrac{\pi^2}{8}\)
+            </p>
+            </div>
+        </details>
+        </div>
+
+        <h3>HALF-RANGE SINE AND COSINE SERIES EXPANSIONS</h3>
+
+        <p>We want to expand the function</p>
+        \[
+        f(x) = x, \qquad 0 \le x < \pi
+        \]
+        <p>which is given only on half of the symmetric interval \([-\pi, \pi]\). To use a Fourier series we first <strong>extend</strong> \(f\) to the other half, and then to all of \(\mathbb{R}\) by periodicity. There are two natural choices: an <strong>even</strong> extension, which gives a cosine series, and an <strong>odd</strong> extension, which gives a sine series. Both series equal \(f(x)\) on \(0 < x < \pi\).</p>
+
+        <p>The Fourier series of a function \(\phi\) on \(-l \le x \le l\) is</p>
+        \[
+        \phi(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} \left[ A_n \cos\!\left(\frac{n\pi x}{l}\right) + B_n \sin\!\left(\frac{n\pi x}{l}\right) \right]
+        \]
+        \[
+        A_0 = \frac{1}{l}\int_{-l}^{l} \phi(x)\,dx, \qquad
+        A_n = \frac{1}{l}\int_{-l}^{l} \phi(x)\cos\!\left(\frac{n\pi x}{l}\right)dx, \qquad
+        B_n = \frac{1}{l}\int_{-l}^{l} \phi(x)\sin\!\left(\frac{n\pi x}{l}\right)dx
+        \]
+        <p>Here \(l = \pi\), so \(\dfrac{n\pi x}{l} = nx\).</p>
+
+        <h4>CASE 1: FOURIER COSINE SERIES (EVEN EXTENSION)</h4>
+        <p>Reflect \(f\) about the \(y\)-axis and repeat with period \(2\pi\):</p>
+        \[
+        \phi(x) =
+        \begin{cases}
+            x, & 0 \le x < \pi \\
+            -x, & -\pi \le x < 0
+        \end{cases}
+        \qquad \phi(x) = \phi(x + 2\pi)\quad \forall x \in \mathbb{R}
+        \]
+        <ul>
+        <li>This is \(\phi(x) = |x|\) on \([-\pi,\pi]\), repeated. It is an <strong>even</strong> function and its graph is a zigzag with no jumps.</li>
+        </ul>
+
+        <p><strong>Coefficient \(A_0\):</strong></p>
+        \[
+        A_0 = \frac{1}{\pi}\int_{-\pi}^{\pi}\phi(x)\,dx = \frac{1}{\pi}\left[ \int_{-\pi}^{0} (-x)\,dx + \int_{0}^{\pi} x\,dx \right] = \frac{1}{\pi}\left[ \frac{\pi^2}{2} + \frac{\pi^2}{2} \right] = \pi
+        \]
+
+        <p><strong>Coefficient \(A_n\):</strong> since \(\phi(x)\cos(nx)\) is even, the two halves of the integral are equal:</p>
+        \[
+        A_n = \frac{1}{\pi}\int_{-\pi}^{\pi}\phi(x)\cos(nx)\,dx = \frac{2}{\pi}\int_{0}^{\pi} x\cos(nx)\,dx
+        \]
+        <p>Integrate by parts with \(u = x\) and \(dv = \cos(nx)\,dx\):</p>
+        \[
+        A_n = \frac{2}{\pi}\left[ \frac{x\sin(nx)}{n} + \frac{\cos(nx)}{n^2} \right]_0^{\pi}
+        = \frac{2}{\pi}\cdot\frac{\cos(n\pi) - 1}{n^2}
+        = \frac{2}{\pi}\cdot\frac{(-1)^n - 1}{n^2}
+        \]
+
+        <p><strong>Coefficient \(B_n\):</strong> \(\phi(x)\sin(nx)\) is (even)\(\times\)(odd), so the integrand is <strong>odd</strong> and the integral over \([-\pi,\pi]\) vanishes:</p>
+        \[
+        B_n = 0
+        \]
+
+        <p><strong>Fourier cosine series:</strong></p>
+        \[
+        \boxed{\;\phi(x) = \frac{\pi}{2} + \sum_{n=1}^{\infty} \frac{2}{\pi}\cdot\frac{(-1)^n - 1}{n^2}\cos(nx), \qquad 0 \le x \le \pi\;}
+        \]
+        <ul>
+        <li>The factor \((-1)^n - 1\) equals \(0\) for even \(n\) and \(-2\) for odd \(n\). So only odd harmonics survive:
+            \[
+            x = \frac{\pi}{2} - \frac{4}{\pi}\sum_{k=1}^{\infty}\frac{\cos\big((2k-1)x\big)}{(2k-1)^2}, \qquad 0 \le x \le \pi
+            \]
+        </li>
+        <li>Check at \(x = 0\): the series gives \(\dfrac{\pi}{2} - \dfrac{4}{\pi}\cdot\dfrac{\pi^2}{8} = 0\), using \(\sum \dfrac{1}{(2k-1)^2} = \dfrac{\pi^2}{8}\). This matches \(f(0) = 0\).</li>
+        <li>The coefficients decay like \(1/n^2\), which is fast. The even extension is continuous, so the series converges quickly and uniformly.</li>
+        </ul>
+
+        <h4>CASE 2: FOURIER SINE SERIES (ODD EXTENSION)</h4>
+        <p>Reflect \(f\) through the origin and repeat with period \(2\pi\):</p>
+        \[
+        \phi(x) = x, \qquad -\pi \le x \le \pi
+        \]
+        <p>Now \(\phi\) is an <strong>odd</strong> function, and its graph is a sawtooth.</p>
+
+        <p><strong>Coefficients \(A_0\) and \(A_n\):</strong> \(\phi(x)\) and \(\phi(x)\cos(nx)\) are odd, so their integrals over \([-\pi,\pi]\) vanish:</p>
+        \[
+        A_0 = 0, \qquad A_n = 0
+        \]
+
+        <p><strong>Coefficient \(B_n\):</strong> \(\phi(x)\sin(nx)\) is (odd)\(\times\)(odd) = even, so</p>
+        \[
+        B_n = \frac{1}{\pi}\int_{-\pi}^{\pi}\phi(x)\sin(nx)\,dx = \frac{2}{\pi}\int_{0}^{\pi} x\sin(nx)\,dx
+        \]
+        <p>Integrate by parts with \(u = x\) and \(dv = \sin(nx)\,dx\):</p>
+        \[
+        B_n = \frac{2}{\pi}\left[ -\frac{x\cos(nx)}{n} + \frac{\sin(nx)}{n^2} \right]_0^{\pi}
+        = \frac{2}{\pi}\left[ -\frac{\pi(-1)^n}{n} \right]
+        = \frac{2(-1)^{n+1}}{n}
+        \]
+
+        <p><strong>Fourier sine series:</strong></p>
+        \[
+        \boxed{\;\phi(x) = \sum_{n=1}^{\infty} \frac{2(-1)^{n+1}}{n}\sin(nx), \qquad -\pi < x < \pi\;}
+        \]
+        <ul>
+        <li>Check at \(x = \pi/2\): \(\sin(n\pi/2)\) is \(1, 0, -1, 0, \dots\), so the series gives \(2\left(1 - \tfrac{1}{3} + \tfrac{1}{5} - \cdots\right) = 2\cdot\dfrac{\pi}{4} = \dfrac{\pi}{2}\). This matches \(f(\pi/2)\).</li>
+        <li>The coefficients decay only like \(1/n\), which is slow. The odd extension has a <strong>jump</strong> at \(x = \pm\pi\), where \(\phi\) goes from \(\pi\) to \(-\pi\).</li>
+        <li>At the jump the series converges to the average of the two sides, which is \(0\), not \(\pi\). So the sine series equals \(x\) on the open interval \(0 < x < \pi\) only.</li>
+        </ul>
+
+        <h4>COMPARISON</h4>
+        <ul>
+        <li><strong>Even extension</strong> gives \(B_n = 0\), so a cosine series. It is continuous and converges fast, with coefficients \(\sim 1/n^2\).</li>
+        <li><strong>Odd extension</strong> gives \(A_n = 0\), so a sine series. It has a jump at \(\pm\pi\) and converges slowly, with coefficients \(\sim 1/n\).</li>
+        <li>Both represent the same function \(f(x) = x\) on \(0 < x < \pi\). They differ only in how \(f\) is continued outside this interval.</li>
+        </ul>
+
+
+        <h3>HALF-RANGE FOURIER COSINE SERIES</h3>
+
+        <p>To represent a function \(f(x)\) defined only on the half-interval \([0, c]\) exclusively as a series of cosine terms, we construct its <strong>even periodic extension</strong> \(\phi(x)\) by reflecting \(f(x)\) symmetrically across the \(y\)-axis (\(\phi(-x) = \phi(x)\)) and extending periodically. Because every product \(\phi(x)\sin\left(\frac{n\pi x}{l}\right)\) is odd on \([-l, l]\), all sine coefficients vanish identically (\(B_n = 0\)), leaving a pure <strong>Fourier cosine series</strong>:</p>
+        \[
+        \phi(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} A_n \cos\left(\frac{n\pi x}{l}\right), \qquad A_n = \frac{2}{l}\int_{0}^{l} \phi(x)\cos\left(\frac{n\pi x}{l}\right) dx \quad (n \ge 0)
+        \]
+        <p>When \(f(x)\) on \([0, c]\) is already symmetric about the midpoint \(x = \frac{c}{2}\), its even reflection about \(x = 0\) is periodic with full period \(c\) (so the half-period reduces to \(l = \frac{c}{2}\)).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Find the half-range Fourier cosine series representation of the piecewise linear function defined on \([0, c]\) by</p>
+        \[
+            f(x) = \begin{cases}
+            \dfrac{c}{4} - x, & 0 \le x \le \dfrac{c}{2} \\[8pt]
+            x - \dfrac{3c}{4}, & \dfrac{c}{2} &lt; x \le c
+            \end{cases}
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Reflect \(f(x)\) evenly across the \(y\)-axis to obtain the left-hand branch \(\frac{c}{4} + x\) on \(\left[-\frac{c}{2}, 0\right]\), observe that the resulting even extension \(\phi(x)\) is \(c\)-periodic with half-period \(l = \frac{c}{2}\), set \(B_n = 0\), and integrate over \(\left[0, \frac{c}{2}\right]\) to compute \(A_0\) and \(A_n\).</p>
+
+            <p><strong>1. Even Mirror Reflection &amp; Period Reduction (\(l = \frac{c}{2}\)):</strong> On \([0, c]\), \(f(x)\) traces a V-shaped wave from \(\left(0, \frac{c}{4}\right)\) down through \(\left(\frac{c}{4}, 0\right)\) to \(\left(\frac{c}{2}, -\frac{c}{4}\right)\), and back up through \(\left(\frac{3c}{4}, 0\right)\) to \(\left(c, \frac{c}{4}\right)\). Reflecting the first branch \(y = \frac{c}{4} - x\) across the \(y\)-axis (\(x \mapsto -x\)) gives the mirror segment on \(\left[-\frac{c}{2}, 0\right]\):</p>
+            \[
+                \frac{x}{-c/4} + \frac{y}{c/4} = 1 \implies -x + y = \frac{c}{4} \implies y = \frac{c}{4} + x \quad \left(-\frac{c}{2} \le x \le 0\right)
+            \]
+            <p>Because the second branch \(x - \frac{3c}{4}\) on \(\left[\frac{c}{2}, c\right]\) is simply the \(c\)-periodic translate of \(\frac{c}{4} + x\) on \(\left[-\frac{c}{2}, 0\right]\) (via \(x \mapsto x - c\)), the even extension \(\phi(x)\) satisfies \(\phi(x + c) = \phi(x)\) for all \(x \in \mathbb{R}\) with fundamental interval \([-l, l] = \left[-\frac{c}{2}, \frac{c}{2}\right]\) and half-period \(l = \frac{c}{2}\):</p>
+            \[
+                \phi(x) = \begin{cases}
+                \dfrac{c}{4} + x, & -\dfrac{c}{2} \le x \le 0 \\[8pt]
+                \dfrac{c}{4} - x, & 0 \le x \le \dfrac{c}{2}
+                \end{cases},
+                \qquad B_n = 0 \quad (\forall n \ge 1)
+            \]
+
+            <p><strong>2. Constant Term (\(A_0\)):</strong> Using even symmetry on \([-l, l]\) with \(l = \frac{c}{2}\) (\(\frac{1}{l} = \frac{2}{c}\)):</p>
+            \[
+                \begin{aligned}
+                A_0 &= \frac{2}{c} \cdot 2 \int_{0}^{c/2} \left(\frac{c}{4} - x\right) dx \\[6pt]
+                &= \frac{4}{c}\left[\frac{cx}{4} - \frac{x^2}{2}\right]_{0}^{c/2} \\[6pt]
+                &= \frac{4}{c}\left[\frac{c}{4}\cdot\frac{c}{2} - \frac{1}{2}\cdot\frac{c^2}{4}\right] = \frac{4}{c}\left(\frac{c^2}{8} - \frac{c^2}{8}\right) = 0
+                \end{aligned}
+            \]
+
+            <p><strong>3. Cosine Coefficients (\(A_n\)):</strong> With \(l = \frac{c}{2}\), the harmonic argument becomes \(\frac{n\pi x}{l} = \frac{n\pi x}{c/2} = \frac{2n\pi x}{c}\). Integrating by parts over \(\left[0, \frac{c}{2}\right]\):</p>
+            \[
+                \begin{aligned}
+                A_n &= \frac{2}{c} \cdot 2 \int_{0}^{c/2} \left(\frac{c}{4} - x\right)\cos\left(\frac{2n\pi x}{c}\right) dx \\[6pt]
+                &= \frac{4}{c}\left[\left(\frac{c}{4} - x\right)\frac{\sin\left(\frac{2n\pi x}{c}\right)}{\left(\frac{2n\pi}{c}\right)} - \frac{\cos\left(\frac{2n\pi x}{c}\right)}{\left(\frac{2n\pi}{c}\right)^2}\right]_{0}^{c/2}
+                \end{aligned}
+            \]
+            <p>At both \(x = \frac{c}{2}\) (where \(\sin(n\pi) = 0\) and \(\cos(n\pi) = (-1)^n\)) and \(x = 0\) (where \(\sin(0) = 0\) and \(\cos(0) = 1\)), the sine terms vanish:</p>
+            \[
+                \begin{aligned}
+                A_n &= \frac{4}{c}\left[-\frac{(-1)^n}{\left(\frac{2n\pi}{c}\right)^2} - \left(-\frac{1}{\left(\frac{2n\pi}{c}\right)^2}\right)\right] \\[6pt]
+                &= \frac{4}{c}\left(\frac{c}{2n\pi}\right)^2 \big[1 - (-1)^n\big] \\[6pt]
+                &= \frac{4}{c} \cdot \frac{c^2}{4n^2\pi^2}\big[(-1)^{n+1} + 1\big] = \frac{c}{(n\pi)^2}\big[(-1)^{n+1} + 1\big] \quad (n \ge 1)
+                \end{aligned}
+            \]
+
+            <p><strong>4. Half-Range Cosine Series Expansion:</strong> Substituting \(A_0 = 0\), \(B_n = 0\), and \(A_n\) into \(\phi(x) = \frac{A_0}{2} + \sum_{n=1}^{\infty} A_n \cos\left(\frac{n\pi x}{l}\right)\) with \(l = \frac{c}{2}\):</p>
+            \[
+                f(x) = \sum_{n=1}^{\infty} \frac{c}{(n\pi)^2}\big[(-1)^{n+1} + 1\big]\cos\left(\frac{2n\pi x}{c}\right)
+                = \frac{2c}{\pi^2}\sum_{k=1}^{\infty} \frac{1}{(2k - 1)^2}\cos\left(\frac{2(2k - 1)\pi x}{c}\right)
+            \]
+
+            <p><strong>5. Even Mirror Extension Plot:</strong> The plot below shows the given function \(f(x)\) on \([0, c]\) (solid blue) together with its even mirror reflection on \([-c, 0]\) (dashed orange), highlighting the reduced fundamental period \([-l, l] = \left[-\frac{c}{2}, \frac{c}{2}\right]\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="275" viewBox="0 0 440 275" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">Even Mirror Extension φ(x) with Fundamental Interval [−c/2, c/2]</text>
+
+                <!-- Shaded fundamental period [-l, l] = [-c/2, c/2] -->
+                <rect x="144" y="76" width="152" height="128" fill="#eff6ff" opacity="0.85"/>
+                <line x1="144" y1="76" x2="144" y2="204" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <line x1="296" y1="76" x2="296" y2="204" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+                <!-- Axes -->
+                <line x1="36" y1="140" x2="404" y2="140" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="404,140 397,136 397,144" fill="#334155"/>
+                <text x="411" y="144" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="220" y1="238" x2="220" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="220,34 216,41 224,41" fill="#334155"/>
+                <text x="208" y="33" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Even mirror extension on [-c, 0] (dashed orange) -->
+                <polyline points="68,92 144,188 220,92" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Original f(x) on [0, c] (solid blue) -->
+                <polyline points="220,92 296,188 372,92" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Key vertices -->
+                <circle cx="68" cy="92" r="3.4" fill="#ea580c"/>
+                <circle cx="144" cy="188" r="3.6" fill="#ea580c"/>
+                <circle cx="220" cy="92" r="4" fill="#1e293b"/>
+                <circle cx="296" cy="188" r="3.8" fill="#2563eb"/>
+                <circle cx="372" cy="92" r="3.8" fill="#2563eb"/>
+
+                <!-- Branch equation annotations -->
+                <text x="155" y="114" text-anchor="end" font-size="9.5" font-weight="bold" fill="#c2410c">y = c/4 + x</text>
+                <text x="285" y="114" text-anchor="start" font-size="9.5" font-weight="bold" fill="#1d4ed8">y = c/4 − x</text>
+                <text x="352" y="166" text-anchor="start" font-size="9.5" font-weight="bold" fill="#1d4ed8">y = x − 3c/4</text>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="216" y1="92" x2="224" y2="92" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="90" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">c/4</text>
+
+                <line x1="216" y1="188" x2="224" y2="188" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="191" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">−c/4</text>
+
+                <!-- X-axis tick labels -->
+                <text x="68" y="154" text-anchor="middle" font-size="9" fill="#334155">−c</text>
+                <text x="106" y="154" text-anchor="middle" font-size="9" fill="#334155">−3c/4</text>
+                <text x="144" y="154" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">−c/2</text>
+                <text x="182" y="154" text-anchor="middle" font-size="9" fill="#334155">−c/4</text>
+                <text x="258" y="154" text-anchor="middle" font-size="9" fill="#334155">c/4</text>
+                <text x="296" y="154" text-anchor="middle" font-size="9" font-weight="bold" fill="#1d4ed8">c/2</text>
+                <text x="334" y="154" text-anchor="middle" font-size="9" fill="#334155">3c/4</text>
+                <text x="372" y="154" text-anchor="middle" font-size="9" fill="#334155">c</text>
+
+                <!-- Period bracket label -->
+                <text x="220" y="218" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Fundamental Period 2l = c  (l = c/2)</text>
+
+                <!-- Legend -->
+                <rect x="38" y="34" width="154" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="45" y1="47" x2="65" y2="47" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="70" y="51" font-size="9.5" fill="#1e293b">Given f(x) on [0, c]</text>
+                <line x1="45" y1="64" x2="65" y2="64" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,2"/>
+                <text x="70" y="68" font-size="9.5" fill="#c2410c">Even mirror on [−c, 0]</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(f(x) = \displaystyle\sum_{n=1}^{\infty} \dfrac{c}{(n\pi)^2}\big[(-1)^{n+1} + 1\big]\cos\left(\dfrac{2n\pi x}{c}\right) = \dfrac{2c}{\pi^2}\displaystyle\sum_{k=1}^{\infty} \dfrac{1}{(2k - 1)^2}\cos\left(\dfrac{2(2k - 1)\pi x}{c}\right)\) for \(0 \le x \le c\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>FOURIER SERIES OF AN ODD PERIODIC SQUARE WAVE</h3>
+
+        <p>For a \(2l\)-periodic square wave \(f(x)\) defined symmetrically on \((-l, l]\) that satisfies the odd parity condition \(f(-x) = -f(x)\) on the open intervals \((-l, 0) \cup (0, l)\), all cosine coefficients vanish identically (\(A_0 = 0\) and \(A_n = 0\) for all \(n \ge 1\)). The expansion reduces to a pure <strong>Fourier sine series</strong>:</p>
+        \[
+        f(x) \sim \sum_{n=1}^{\infty} B_n \sin\left(\frac{n\pi x}{l}\right), \qquad B_n = \frac{1}{l}\int_{-l}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right) dx = \frac{2}{l}\int_{0}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right) dx
+        \]
+        <p>At every jump discontinuity \(x = kl\) (\(k \in \mathbb{Z}\)), the series converges to the midpoint \(\frac{1}{2}[f(kl_+) + f(kl_-)] = 0\).</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Find the Fourier series expansion of the \(10\)-periodic square wave defined on \((-5, 5]\) by</p>
+        \[
+            f(x) = \begin{cases}
+            3, & 0 &lt; x &lt; 5 \\[4pt]
+            -3, & -5 &lt; x \le 0
+            \end{cases},
+            \qquad f(x) = f(x + 10) \quad (\forall x \in \mathbb{R})
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Identify the period \(2l = 10 \implies l = 5\), note that \(f(x)\) is odd on \((-5, 0) \cup (0, 5)\) so \(A_0 = 0\) and \(A_n = 0\), and use even-product symmetry on \([-5, 5]\) to evaluate \(B_n = \frac{2}{5}\int_{0}^{5} 3\sin\left(\frac{n\pi x}{5}\right) dx\).</p>
+
+            <p><strong>1. Half-Period &amp; Parity Reduction (\(A_0 = 0, \, A_n = 0\)):</strong> Comparing \(f(x) = f(x + 10)\) with \(f(x) = f(x + 2l)\) gives \(2l = 10 \implies l = 5\). Because \(f(-x) = -f(x)\) for all \(x \in (-5, 5) \setminus \{0\}\), the integrands \(f(x)\) and \(f(x)\cos\left(\frac{n\pi x}{5}\right)\) are odd functions on \((-5, 5)\):</p>
+            \[
+                A_0 = \frac{1}{5}\int_{-5}^{5} f(x)\,dx = 0, \qquad A_n = \frac{1}{5}\int_{-5}^{5} f(x)\cos\left(\frac{n\pi x}{5}\right) dx = 0 \quad (\forall n \ge 1)
+            \]
+
+            <p><strong>2. Sine Coefficients (\(B_n\)):</strong> Because both \(f(x)\) and \(\sin\left(\frac{n\pi x}{5}\right)\) are odd on \((-5, 5)\), their product \(f(x)\sin\left(\frac{n\pi x}{5}\right)\) is even, allowing us to double the integral over \([0, 5]\) where \(f(x) = 3\):</p>
+            \[
+                \begin{aligned}
+                B_n &= \frac{1}{5}\int_{-5}^{5} f(x)\sin\left(\frac{n\pi x}{5}\right) dx \\[6pt]
+                &= \frac{2}{5}\int_{0}^{5} 3\sin\left(\frac{n\pi x}{5}\right) dx \\[6pt]
+                &= \frac{6}{5}\left[-\frac{\cos\left(\frac{n\pi x}{5}\right)}{\left(\frac{n\pi}{5}\right)}\right]_{0}^{5} \\[6pt]
+                &= -\frac{6}{n\pi}\big[\cos(n\pi) - \cos(0)\big] \\[6pt]
+                &= -\frac{6}{n\pi}\big[(-1)^n - 1\big] = \frac{6}{n\pi}\big[(-1)^{n+1} + 1\big] \quad (n \ge 1)
+                \end{aligned}
+            \]
+            <p>Notice that for even \(n = 2k\), \((-1)^{2k+1} + 1 = 0\) so \(B_{2k} = 0\), whereas for odd \(n = 2k - 1\), \((-1)^{2k} + 1 = 2\) so \(B_{2k-1} = \frac{12}{(2k - 1)\pi}\).</p>
+
+            <p><strong>3. Fourier Sine Series Expansion:</strong> Substituting \(A_0 = 0\), \(A_n = 0\), and \(B_n\) into \(f(x) \sim \frac{A_0}{2} + \sum_{n=1}^{\infty} \left[A_n\cos\left(\frac{n\pi x}{5}\right) + B_n\sin\left(\frac{n\pi x}{5}\right)\right]\) gives:</p>
+            \[
+                f(x) = \sum_{n=1}^{\infty} \frac{6}{n\pi}\big[(-1)^{n+1} + 1\big]\sin\left(\frac{n\pi x}{5}\right)
+                = \frac{12}{\pi}\left[\sin\left(\frac{\pi x}{5}\right) + \frac{1}{3}\sin\left(\frac{3\pi x}{5}\right) + \frac{1}{5}\sin\left(\frac{5\pi x}{5}\right) + \cdots\right]
+            \]
+
+            <p><strong>4. Periodic Square Wave &amp; Jump Midpoint Plot:</strong> The plot below illustrates the \(10\)-periodic square wave across \([-10, 10]\), showing the fundamental period \((-5, 5)\) in solid blue, periodic extensions in dashed blue, and the jump-discontinuity convergence values \(S(x) = 0\) at \(x = -5, 0, 5\) in orange:</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">10-Periodic Odd Square Wave f(x) with Half-Period l = 5</text>
+
+                <!-- Axes -->
+                <line x1="35" y1="135" x2="405" y2="135" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="405,135 398,131 398,139" fill="#334155"/>
+                <text x="411" y="139" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="220" y1="235" x2="220" y2="32" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="220,32 216,39 224,39" fill="#334155"/>
+                <text x="208" y="31" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Vertical jump dashed guides at x = -10, -5, 5, 10 -->
+                <line x1="70" y1="85" x2="70" y2="135" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="145" y1="85" x2="145" y2="185" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="295" y1="85" x2="295" y2="185" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="370" y1="135" x2="370" y2="185" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Periodic extension segments on (-10, -5) and (5, 10) -->
+                <line x1="70" y1="85" x2="145" y2="85" stroke="#93c5fd" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <line x1="295" y1="185" x2="370" y2="185" stroke="#93c5fd" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Principal period segments on (-5, 0) and (0, 5) -->
+                <line x1="145" y1="185" x2="220" y2="185" stroke="#2563eb" stroke-width="2.6"/>
+                <line x1="220" y1="85" x2="295" y2="85" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Open endpoint circles at jump edges -->
+                <circle cx="145" cy="185" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                <circle cx="220" cy="185" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                <circle cx="220" cy="85" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                <circle cx="295" cy="85" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+
+                <!-- Midpoint convergence dots at x = -5, 0, 5 -->
+                <circle cx="145" cy="135" r="4.2" fill="#ea580c"/>
+                <circle cx="220" cy="135" r="4.2" fill="#ea580c"/>
+                <circle cx="295" cy="135" r="4.2" fill="#ea580c"/>
+
+                <!-- Y-axis ticks & labels -->
+                <line x1="216" y1="85" x2="224" y2="85" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="83" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">3</text>
+
+                <line x1="216" y1="185" x2="224" y2="185" stroke="#334155" stroke-width="1.1"/>
+                <text x="212" y="194" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">−3</text>
+
+                <!-- X-axis tick labels -->
+                <text x="70" y="150" text-anchor="middle" font-size="9.5" fill="#334155">−10</text>
+                <text x="145" y="150" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">−5</text>
+                <text x="295" y="150" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">5</text>
+                <text x="370" y="150" text-anchor="middle" font-size="9.5" fill="#334155">10</text>
+
+                <!-- Legend -->
+                <rect x="36" y="32" width="156" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="43" y1="45" x2="63" y2="45" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="68" y="49" font-size="9.5" fill="#1e293b">f(x) on (−5, 5)</text>
+                <circle cx="53" cy="62" r="3.8" fill="#ea580c"/>
+                <text x="68" y="66" font-size="9.5" fill="#c2410c">Jump limit S(0, ±5) = 0</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(f(x) = \displaystyle\sum_{n=1}^{\infty} \dfrac{6}{n\pi}\big[(-1)^{n+1} + 1\big]\sin\left(\dfrac{n\pi x}{5}\right) = \dfrac{12}{\pi}\displaystyle\sum_{k=1}^{\infty} \dfrac{1}{2k - 1}\sin\left(\dfrac{(2k - 1)\pi x}{5}\right)\).</p>
+            </div>
+        </details>
+        </div>
+
+        <h3>FOURIER SERIES OF A HALF-WAVE RECTIFIED SINE WAVE</h3>
+
+        <p>When a \(2\pi\)-periodic function \(f(x)\) is defined on \([0, 2\pi]\) and exhibits isolated resonant harmonics where \(1 - n = 0\), the general trigonometric formulas for \(A_n\) and \(B_n\) develop a removable \(0/0\) indeterminate form at \(n = 1\). Consequently, the fundamental mode (\(n = 1\)) must be integrated separately before evaluating the general formulas for \(n \ge 2\):</p>
+        \[
+        f(x) \sim \frac{A_0}{2} + \big[A_1\cos(x) + B_1\sin(x)\big] + \sum_{n=2}^{\infty} \big[A_n\cos(nx) + B_n\sin(nx)\big]
+        \]
+        <p>By \(2\pi\)-periodicity (\(f(x + 2\pi) = f(x)\)), shifting the right half-period \([\pi, 2\pi]\) by \(-2\pi\) maps the domain onto the symmetric interval \([-\pi, \pi]\) without altering the Fourier coefficients.</p>
+
+        <div class="problem">
+        <p class="problem-tag">Problem</p>
+        <p>Find the Fourier series expansion of the \(2\pi\)-periodic half-wave rectified sine function defined on \([0, 2\pi]\) by</p>
+        \[
+            f(x) = \begin{cases}
+            \sin(x), & 0 \le x \le \pi \\[4pt]
+            0, & \pi \le x \le 2\pi
+            \end{cases},
+            \qquad f(x) = f(x + 2\pi) \quad (\forall x \in \mathbb{R})
+        \]
+
+        <details class="solution">
+            <summary>Solution</summary>
+            <div class="solution-body">
+            <p><strong>Idea:</strong> Use \(2\pi\)-periodicity to rewrite \(f(x)\) on the symmetric fundamental interval \([-\pi, \pi]\) (\(l = \pi\)), compute \(A_0\), evaluate \(A_n\) and \(B_n\) for \(n \neq 1\) via product-to-sum identities, and separately integrate the \(n = 1\) fundamental coefficients \(A_1\) and \(B_1\).</p>
+
+            <p><strong>1. Symmetric Domain Shift to \([-\pi, \pi]\):</strong> Since \(f(x) = 0\) on \([\pi, 2\pi]\) and \(f(x - 2\pi) = f(x)\), shifting \([\pi, 2\pi]\) left by \(2\pi\) gives the equivalent representation \(\phi(x)\) on \([-\pi, \pi]\) with half-period \(l = \pi\):</p>
+            \[
+                \phi(x) = \begin{cases}
+                0, & -\pi \le x \le 0 \\[4pt]
+                \sin(x), & 0 \le x \le \pi
+                \end{cases}
+            \]
+
+            <p><strong>2. Constant Term (\(A_0\)):</strong> Integrating across \([-\pi, \pi]\):</p>
+            \[
+                \begin{aligned}
+                A_0 &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx = \frac{1}{\pi}\left[\int_{-\pi}^{0} 0\,dx + \int_{0}^{\pi} \sin(x)\,dx\right] \\[6pt]
+                &= \frac{1}{\pi}\Big[-\cos(x)\Big]_{0}^{\pi} = -\frac{1}{\pi}\big[(-1) - 1\big] = \frac{2}{\pi}
+                \end{aligned}
+            \]
+
+            <p><strong>3. Cosine Coefficients (\(A_n\) for \(n \neq 1\), and \(A_1\)):</strong> For \(n \ge 2\), applying \(\sin(x)\cos(nx) = \frac{1}{2}\big[\sin((n+1)x) + \sin((1-n)x)\big]\) gives:</p>
+            \[
+                \begin{aligned}
+                A_n &= \frac{1}{\pi}\left[\int_{-\pi}^{0} 0\,dx + \int_{0}^{\pi} \sin(x)\cos(nx)\,dx\right] \\[6pt]
+                &= \frac{1}{\pi}\int_{0}^{\pi} \frac{1}{2}\big[\sin((n+1)x) + \sin((1-n)x)\big]\,dx \\[6pt]
+                &= \frac{1}{2\pi}\left[-\frac{\cos((n+1)x)}{n + 1} - \frac{\cos((1-n)x)}{1 - n}\right]_{0}^{\pi} \\[6pt]
+                &= \frac{1}{2\pi}\left[\left(-\frac{(-1)^{n+1}}{n + 1} - \frac{(-1)^{1-n}}{1 - n}\right) - \left(-\frac{1}{n + 1} - \frac{1}{1 - n}\right)\right] \quad (n \neq 1)
+                \end{aligned}
+            \]
+            <p>Since \((-1)^{n+1} = (-1)^{1-n} = -(-1)^n\) for every integer \(n\), combining the two fractions simplifies \(A_n\) to:</p>
+            \[
+                A_n = \frac{1 + (-1)^n}{2\pi}\left(\frac{1}{n + 1} + \frac{1}{1 - n}\right) = \frac{1 + (-1)^n}{2\pi} \cdot \frac{2}{1 - n^2} = -\frac{1 + (-1)^n}{\pi(n^2 - 1)} \quad (n \ge 2)
+            \]
+            <p>For \(n = 1\), evaluating the integral directly yields:</p>
+            \[
+                A_1 = \frac{1}{\pi}\int_{0}^{\pi} \sin(x)\cos(x)\,dx = \frac{1}{2\pi}\int_{0}^{\pi} \sin(2x)\,dx = \frac{1}{2\pi}\left[-\frac{\cos(2x)}{2}\right]_{0}^{\pi} = -\frac{1}{4\pi}(1 - 1) = 0
+            \]
+
+            <p><strong>4. Sine Coefficients (\(B_n\) for \(n \neq 1\), and \(B_1\)):</strong> For \(n \ge 2\), using \(\sin(x)\sin(nx) = \frac{1}{2}\big[\cos((1-n)x) - \cos((1+n)x)\big]\):</p>
+            \[
+                \begin{aligned}
+                B_n &= \frac{1}{\pi}\int_{0}^{\pi} \sin(x)\sin(nx)\,dx \\[6pt]
+                &= \frac{1}{2\pi}\int_{0}^{\pi} \big[\cos((1 - n)x) - \cos((1 + n)x)\big]\,dx \\[6pt]
+                &= \frac{1}{2\pi}\left[\frac{\sin((1 - n)x)}{1 - n} - \frac{\sin((1 + n)x)}{1 + n}\right]_{0}^{\pi} = \frac{1}{2\pi}\big[0 - 0\big] = 0 \quad (n \ge 2)
+                \end{aligned}
+            \]
+            <p>For \(n = 1\), integrating \(\sin^2(x)\) via the half-angle identity gives:</p>
+            \[
+                B_1 = \frac{1}{\pi}\int_{0}^{\pi} \sin^2(x)\,dx = \frac{1}{\pi}\int_{0}^{\pi} \frac{1 - \cos(2x)}{2}\,dx = \frac{1}{2\pi}\left[x - \frac{\sin(2x)}{2}\right]_{0}^{\pi} = \frac{1}{2\pi}\big[\pi - 0\big] = \frac{1}{2}
+            \]
+
+            <p><strong>5. Complete Series Expansion &amp; Waveform Plot:</strong> Assembling \(\frac{A_0}{2} = \frac{1}{\pi}\), \(A_1 = 0\), \(B_1 = \frac{1}{2}\), \(B_n = 0\) (\(n \ge 2\)), and \(A_{2k} = -\frac{2}{\pi(4k^2 - 1)}\) gives the continuous Fourier expansion everywhere on \(\mathbb{R}\). The plot below shows \(f(x)\) across \([-2\pi, 4\pi]\), highlighting the shifted symmetric period \([-\pi, \pi]\) and the DC mean level \(\frac{A_0}{2} = \frac{1}{\pi}\):</p>
+
+            <div style="display: flex; justify-content: center; margin: 14px 0;">
+                <svg width="440" height="265" viewBox="0 0 440 265" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-family: sans-serif;">
+                <text x="220" y="19" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">2π-Periodic Half-Wave Rectified Sine Wave f(x)</text>
+
+                <!-- Shaded symmetric integration interval [-pi, pi] -->
+                <rect x="100" y="76" width="110" height="114" fill="#eff6ff" opacity="0.85"/>
+                <line x1="100" y1="76" x2="100" y2="190" stroke="#93c5fd" stroke-width="1.1" stroke-dasharray="3,3"/>
+                <line x1="210" y1="76" x2="210" y2="190" stroke="#93c5fd" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+                <!-- Mean value line A0/2 = 1/pi -->
+                <line x1="42" y1="158.2" x2="385" y2="158.2" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="4,3"/>
+                <text x="383" y="152" text-anchor="end" font-size="9.5" font-weight="bold" fill="#c2410c">A₀/2 = 1/π</text>
+
+                <!-- Axes -->
+                <line x1="32" y1="190" x2="405" y2="190" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="405,190 398,186 398,194" fill="#334155"/>
+                <text x="411" y="194" font-size="12" font-style="italic" fill="#1e293b">x</text>
+
+                <line x1="155" y1="224" x2="155" y2="34" stroke="#334155" stroke-width="1.4"/>
+                <polygon points="155,34 151,41 159,41" fill="#334155"/>
+                <text x="143" y="33" font-size="12" font-style="italic" fill="#1e293b">y</text>
+
+                <!-- Periodic extension branches on [-2pi, -pi] and [2pi, 4pi] (dashed light blue) -->
+                <path d="M 45,190 C 65,56.7 80,56.7 100,190" fill="none" stroke="#93c5fd" stroke-width="2.1" stroke-dasharray="5,3"/>
+                <path d="M 265,190 C 285,56.7 300,56.7 320,190 L 375,190" fill="none" stroke="#93c5fd" stroke-width="2.1" stroke-dasharray="5,3"/>
+
+                <!-- Principal symmetric period phi(x) on [-pi, pi] + [pi, 2pi] (solid blue) -->
+                <path d="M 100,190 L 155,190 C 175,56.7 190,56.7 210,190 L 265,190" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+
+                <!-- Key nodes on x-axis -->
+                <circle cx="100" cy="190" r="3.4" fill="#2563eb"/>
+                <circle cx="155" cy="190" r="3.6" fill="#2563eb"/>
+                <circle cx="210" cy="190" r="3.4" fill="#2563eb"/>
+                <circle cx="265" cy="190" r="3.4" fill="#2563eb"/>
+
+                <!-- Y-axis peak tick y = 1 -->
+                <line x1="151" y1="90" x2="159" y2="90" stroke="#334155" stroke-width="1.1"/>
+                <text x="147" y="94" text-anchor="end" font-size="9.5" font-weight="bold" fill="#334155">1</text>
+
+                <!-- X-axis tick labels -->
+                <text x="45" y="205" text-anchor="middle" font-size="9.5" fill="#334155">−2π</text>
+                <text x="100" y="205" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">−π</text>
+                <text x="210" y="205" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">π</text>
+                <text x="265" y="205" text-anchor="middle" font-size="9.5" fill="#334155">2π</text>
+                <text x="320" y="205" text-anchor="middle" font-size="9.5" fill="#334155">3π</text>
+                <text x="375" y="205" text-anchor="middle" font-size="9.5" fill="#334155">4π</text>
+
+                <!-- Symmetric interval caption -->
+                <text x="155" y="220" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e3a8a">Shifted domain [−π, π]</text>
+
+                <!-- Legend -->
+                <rect x="242" y="32" width="154" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="249" y1="45" x2="269" y2="45" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="274" y="49" font-size="9.5" fill="#1e293b">f(x) on [−π, 2π]</text>
+                <line x1="249" y1="62" x2="269" y2="62" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="4,2"/>
+                <text x="274" y="66" font-size="9.5" fill="#c2410c">Mean value 1/π</text>
+                </svg>
+            </div>
+
+            <p class="answer"><strong>Answer:</strong> \(f(x) = \dfrac{1}{\pi} + \dfrac{1}{2}\sin(x) - \displaystyle\sum_{n=2}^{\infty} \dfrac{1 + (-1)^n}{\pi(n^2 - 1)}\cos(nx) = \dfrac{1}{\pi} + \dfrac{1}{2}\sin(x) - \dfrac{2}{\pi}\left[\dfrac{\cos(2x)}{1 \cdot 3} + \dfrac{\cos(4x)}{3 \cdot 5} + \dfrac{\cos(6x)}{5 \cdot 7} + \cdots\right]\).</p>
+            </div>
+        </details>
+        </div>
+
+        
+        
+      	<hr>
+    </div>
+</body>

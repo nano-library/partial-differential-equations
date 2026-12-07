@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>CTCS Scheme for the One-Dimensional Wave Equation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="7.html" rel="prev">\(\leftarrow\) Separation of Variables: Wave Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+            <a class="nav-btn next" href="9.html" rel="next">1D Heat Equation \(\rightarrow\)</a>
+        </nav>
+    </div>
+    <div id="title">
+        <h2>CTCS Scheme for the One-Dimensional Wave Equation</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+            <h3>FINITE DIFFERENCE METHOD FOR THE 1D WAVE EQUATION</h3>
+
+<p>Consider the one-dimensional linear wave equation governing vibrations of a string of length \(l\) with wave speed \(c > 0\):</p>
+\[
+  \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < l, \quad t > 0 \tag{1}
+\]
+
+<p>To obtain a unique solution, the PDE is paired with boundary conditions at the spatial endpoints and two initial conditions (displacement and velocity) at \(t = 0\):</p>
+<ul>
+  <li><strong>Boundary Conditions (B.C.):</strong> \(u(0, t) = A\) and \(u(l, t) = B\) for \(t > 0\).</li>
+  <li><strong>Initial Conditions (I.C.):</strong> \(u(x, 0) = \phi(x)\) and \(\left.\dfrac{\partial u}{\partial t}\right|_{(x,0)} = \psi(x)\) for \(0 \le x \le l\).</li>
+</ul>
+
+<h4>CTCS Discretization (Central-Time Central-Space)</h4>
+
+<p>We discretize the \((x, t)\) domain into a uniform mesh with spatial step \(\Delta x = \frac{l}{N}\) and time step \(\Delta t\), writing \(u_{i,j} \approx u(x_i, t_j)\) where \(x_i = i\,\Delta x\) and \(t_j = j\,\Delta t\). Approximating both second-order derivatives with second-order central differences gives:</p>
+\[
+  \left.\frac{\partial^2 u}{\partial x^2}\right|_{(x_i, t_j)} \approx \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2} \tag{2}
+\]
+\[
+  \left.\frac{\partial^2 u}{\partial t^2}\right|_{(x_i, t_j)} \approx \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta t)^2} \tag{3}
+\]
+
+<p>Substituting (2) and (3) into the wave equation (1) yields:</p>
+\[
+  \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta t)^2} = \frac{c^2}{(\Delta x)^2}\left(u_{i+1, j} - 2u_{i, j} + u_{i-1, j}\right)
+\]
+
+<p>Define the dimensionless <strong>Courant number</strong> (mesh ratio) \(r = \dfrac{c\,\Delta t}{\Delta x}\). Rearranging for the unknown value \(u_{i, j+1}\) at the next time level gives the explicit three-level CTCS scheme:</p>
+\[
+  \begin{aligned}
+  u_{i, j+1} &= r^2\left(u_{i+1, j} - 2u_{i, j} + u_{i-1, j}\right) + 2u_{i, j} - u_{i, j-1} \\
+  &= r^2 u_{i-1, j} + 2(1 - r^2)u_{i, j} + r^2 u_{i+1, j} - u_{i, j-1}
+  \end{aligned} \tag{4}
+\]
+<p>for interior spatial nodes \(i = 1, 2, \dots, N-1\) and time steps \(j \ge 1\).</p>
+
+<svg viewBox="0 0 540 270" xmlns="http://www.w3.org/2000/svg" style="max-width: 540px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="540" height="270" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Grid lines -->
+  <g stroke="#cbd5e1" stroke-width="1">
+    <line x1="90" y1="45" x2="90" y2="215" stroke="#475569" stroke-width="2"/>
+    <line x1="175" y1="45" x2="175" y2="215"/>
+    <line x1="260" y1="45" x2="260" y2="215"/>
+    <line x1="345" y1="45" x2="345" y2="215"/>
+    <line x1="430" y1="45" x2="430" y2="215" stroke="#475569" stroke-width="2"/>
+    <line x1="90" y1="70" x2="430" y2="70"/>
+    <line x1="90" y1="120" x2="430" y2="120"/>
+    <line x1="90" y1="170" x2="430" y2="170"/>
+    <line x1="90" y1="215" x2="430" y2="215" stroke="#475569" stroke-width="2"/>
+  </g>
+  <!-- Stencil connectors -->
+  <line x1="175" y1="120" x2="345" y2="120" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="260" y1="170" x2="260" y2="120" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="260" y1="120" x2="260" y2="70" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <!-- Known Stencil Nodes -->
+  <circle cx="175" cy="120" r="6" fill="#2563eb"/>
+  <circle cx="260" cy="120" r="6" fill="#2563eb"/>
+  <circle cx="345" cy="120" r="6" fill="#2563eb"/>
+  <circle cx="260" cy="170" r="6" fill="#2563eb"/>
+  <!-- Target Node -->
+  <circle cx="260" cy="70" r="7" fill="#dc2626"/>
+  <!-- Labels -->
+  <text x="260" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626">(i, j+1) target</text>
+  <text x="167" y="108" text-anchor="end" font-size="11.5" fill="#1e40af">(i−1, j)</text>
+  <text x="272" y="108" text-anchor="start" font-size="11.5" fill="#1e40af">(i, j)</text>
+  <text x="353" y="108" text-anchor="start" font-size="11.5" fill="#1e40af">(i+1, j)</text>
+  <text x="272" y="184" text-anchor="start" font-size="11.5" fill="#1e40af">(i, j−1)</text>
+  <!-- Axes & BC/IC labels -->
+  <text x="78" y="135" text-anchor="end" font-size="12" font-weight="600" fill="#334155">B.C.</text>
+  <text x="442" y="135" text-anchor="start" font-size="12" font-weight="600" fill="#334155">B.C.</text>
+  <text x="90" y="233" text-anchor="middle" font-size="11.5" fill="#334155">x = 0</text>
+  <text x="260" y="233" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">I.C. (t = 0)</text>
+  <text x="430" y="233" text-anchor="middle" font-size="11.5" fill="#334155">x = l</text>
+  <text x="270" y="254" text-anchor="middle" font-size="12" fill="#475569">CTCS 5-Point Computational Stencil on the Space–Time Grid</text>
+</svg>
+
+<h4>Starting the Scheme at the First Time Level (\(j = 0\))</h4>
+
+<p>Because (4) is a three-level scheme, computing \(u_{i, 1}\) at \(j = 0\) requires values from a fictitious time level \(t_{-1} = -\Delta t\):</p>
+\[
+  u_{i, 1} = r^2 u_{i-1, 0} + 2(1 - r^2)u_{i, 0} + r^2 u_{i+1, 0} - u_{i, -1} \tag{5}
+\]
+
+<p>To eliminate the ghost value \(u_{i, -1}\) while maintaining second-order accuracy, we discretize the initial velocity condition at \(t = 0\) using a central difference in time:</p>
+\[
+  \left.\frac{\partial u}{\partial t}\right|_{(x_i, 0)} \approx \frac{u_{i, 1} - u_{i, -1}}{2\,\Delta t} = \psi(x_i) \implies u_{i, -1} = u_{i, 1} - 2\,\Delta t\,\psi(x_i) \tag{6}
+\]
+
+<svg viewBox="0 0 460 195" xmlns="http://www.w3.org/2000/svg" style="max-width: 460px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="460" height="195" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Initial line t=0 -->
+  <line x1="65" y1="95" x2="295" y2="95" stroke="#475569" stroke-width="2"/>
+  <text x="72" y="87" font-size="11.5" font-weight="600" fill="#475569">t = 0 (I.C.)</text>
+  <!-- Vertical stencil line -->
+  <line x1="180" y1="35" x2="180" y2="95" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="180" y1="95" x2="180" y2="155" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+  <!-- Nodes -->
+  <circle cx="180" cy="35" r="6" fill="#2563eb"/>
+  <circle cx="180" cy="95" r="6" fill="#0f172a"/>
+  <circle cx="180" cy="155" r="6" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+  <!-- Labels -->
+  <text x="194" y="39" font-size="12" fill="#1e40af">(i, 1) at t = Δt</text>
+  <text x="194" y="88" font-size="12" fill="#0f172a">(i, 0) at t = 0</text>
+  <text x="194" y="159" font-size="12" fill="#dc2626">(i, −1) ghost node at t = −Δt</text>
+  <text x="320" y="99" font-size="12" font-weight="600" fill="#334155">∂u/∂t ≈ (uᵢ,₁ − uᵢ,₋₁) / 2Δt</text>
+</svg>
+
+<p>Substituting (6) into (5) and solving for \(u_{i, 1}\) yields the explicit starting formula for the first time step:</p>
+\[
+  u_{i, 1} = \frac{1}{2}\left[r^2 u_{i-1, 0} + 2(1 - r^2)u_{i, 0} + r^2 u_{i+1, 0} + 2\,\Delta t\,\psi(x_i)\right] \tag{7}
+\]
+
+<hr>
+
+<h3>VON NEUMANN STABILITY ANALYSIS</h3>
+
+<p>To determine when round-off errors remain bounded, rewrite (4) using spatial index \(p\) and temporal index \(q\):</p>
+\[
+  u_{p, q+1} = r^2 u_{p-1, q} + 2(1 - r^2)u_{p, q} + r^2 u_{p+1, q} - u_{p, q-1}
+\]
+
+<p>Substitute a single Fourier mode \(u_{p, q} = \lambda^q e^{i\beta p h}\), where \(h = \Delta x\), \(\beta\) is the wavenumber, \(i = \sqrt{-1}\), and \(\lambda\) is the amplification factor:</p>
+\[
+  \lambda^{q+1} e^{i\beta p h} = r^2 \lambda^q e^{i\beta(p-1)h} + 2(1 - r^2)\lambda^q e^{i\beta p h} + r^2 \lambda^q e^{i\beta(p+1)h} - \lambda^{q-1} e^{i\beta p h}
+\]
+
+<p>Dividing through by \(\lambda^q e^{i\beta p h}\) and using \(e^{i\beta h} + e^{-i\beta h} = 2\cos(\beta h)\) gives:</p>
+\[
+  \lambda = r^2\left(e^{-i\beta h} + e^{i\beta h}\right) + 2(1 - r^2) - \lambda^{-1} = 2(1 - r^2) + 2r^2\cos(\beta h) - \lambda^{-1}
+\]
+
+<p>Multiplying by \(\lambda\) produces a quadratic characteristic equation:</p>
+\[
+  \lambda^2 - z\lambda + 1 = 0 \implies \lambda = \frac{z \pm \sqrt{z^2 - 4}}{2}
+\]
+<p>where \(z\) simplifies via the half-angle identity \(\cos(\beta h) - 1 = -2\sin^2\left(\frac{\beta h}{2}\right)\):</p>
+\[
+  z = 2 - 2r^2 + 2r^2\cos(\beta h) = 2 - 4r^2\sin^2\left(\frac{\beta h}{2}\right)
+\]
+
+<p>Von Neumann stability requires \(|\lambda| \le 1\) for all wavenumbers \(\beta\):</p>
+<ul>
+  <li><strong>Case 1 (\(\lambda \in \mathbb{R}\), \(z^2 - 4 \ge 0\)):</strong> Here \(|z| \ge 2\). Whenever \(|z| > 2\), one root satisfies \(|\lambda| > 1\), so the <strong>CTCS scheme is unstable</strong>. (At the limiting value \(|z| = 2\), \(\lambda = \pm 1\).)</li>
+  <li><strong>Case 2 (\(\lambda \in \mathbb{C}\), \(z^2 - 4 < 0\)):</strong> Here \(-2 < z < 2\), giving complex-conjugate roots \(\lambda = \dfrac{z \pm i\sqrt{4 - z^2}}{2}\) with unit modulus:
+    \[
+      |\lambda|^2 = \frac{z^2}{4} + \frac{4 - z^2}{4} = 1 \implies |\lambda| = 1
+    \]
+  </li>
+</ul>
+
+<p>Thus the scheme is stable (and non-dissipative) when \(-2 \le z \le 2\) for all \(\beta\):</p>
+\[
+  -2 \le 2 - 4r^2\sin^2\left(\frac{\beta h}{2}\right) \le 2
+\]
+
+<p>Since \(0 \le \sin^2\left(\frac{\beta h}{2}\right) \le 1\), the upper inequality holds automatically, while the lower inequality requires \(2 - 4r^2 \ge -2 \implies r^2 \le 1\), yielding the <strong>Courant–Friedrichs–Lewy (CFL) stability condition</strong>:</p>
+\[
+  |r| = \left|\frac{c\,\Delta t}{\Delta x}\right| \le 1 \iff \frac{\Delta t}{\Delta x} \le \frac{1}{c}
+\]
+
+<p>Geometrically, the 1D wave equation has two families of characteristic lines, \(x + ct = c_1\) (slope \(-1/c\)) and \(x - ct = c_2\) (slope \(+1/c\)). The CFL condition ensures that the numerical domain of dependence encloses the true analytical domain of dependence.</p>
+
+<svg viewBox="0 0 500 225" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="500" height="225" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Grid -->
+  <g stroke="#cbd5e1" stroke-width="1">
+    <line x1="110" y1="35" x2="110" y2="185"/>
+    <line x1="250" y1="35" x2="250" y2="185"/>
+    <line x1="390" y1="35" x2="390" y2="185"/>
+    <line x1="80" y1="60" x2="420" y2="60"/>
+    <line x1="80" y1="150" x2="420" y2="150"/>
+  </g>
+  <!-- Numerical stencil triangle -->
+  <polygon points="250,60 110,150 390,150" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <!-- Analytical characteristic cone -->
+  <polygon points="250,60 165,150 335,150" fill="#fecaca" fill-opacity="0.6" stroke="#dc2626" stroke-width="2"/>
+  <!-- Nodes -->
+  <circle cx="250" cy="60" r="5.5" fill="#0f172a"/>
+  <circle cx="110" cy="150" r="5" fill="#2563eb"/>
+  <circle cx="250" cy="150" r="5" fill="#2563eb"/>
+  <circle cx="390" cy="150" r="5" fill="#2563eb"/>
+  <!-- Labels -->
+  <text x="250" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">(xᵢ, tⱼ₊₁)</text>
+  <text x="110" y="168" text-anchor="middle" font-size="11.5" fill="#1e40af">xᵢ − Δx</text>
+  <text x="250" y="168" text-anchor="middle" font-size="11.5" fill="#1e40af">xᵢ</text>
+  <text x="390" y="168" text-anchor="middle" font-size="11.5" fill="#1e40af">xᵢ + Δx</text>
+  <text x="148" y="96" text-anchor="end" font-size="11.5" font-weight="600" fill="#dc2626">x − ct = c₂</text>
+  <text x="352" y="96" text-anchor="start" font-size="11.5" font-weight="600" fill="#dc2626">x + ct = c₁</text>
+  <text x="250" y="206" text-anchor="middle" font-size="12" fill="#475569">CFL Condition (Δt/Δx ≤ 1/c): Numerical Stencil (Blue) Encloses Characteristics (Red)</text>
+</svg>
+
+<hr>
+
+<h3>CONSISTENCY AND CONVERGENCE</h3>
+
+<p>The <strong>local truncation error</strong> \(\tau_{i, j}\) is defined by substituting the exact smooth solution \(u(x_i, t_j)\) into the finite difference equation:</p>
+\[
+  \tau_{i, j} = \frac{u(x_i, t_j + \Delta t) - 2u(x_i, t_j) + u(x_i, t_j - \Delta t)}{(\Delta t)^2} - c^2 \frac{u(x_i + \Delta x, t_j) - 2u(x_i, t_j) + u(x_i - \Delta x, t_j)}{(\Delta x)^2}
+\]
+
+<p>Expanding each term in a Taylor series about \((x_i, t_j)\):</p>
+\[
+  u(x_i, t_j \pm \Delta t) = u \pm \Delta t\,\frac{\partial u}{\partial t} + \frac{(\Delta t)^2}{2!}\frac{\partial^2 u}{\partial t^2} \pm \frac{(\Delta t)^3}{3!}\frac{\partial^3 u}{\partial t^3} + \frac{(\Delta t)^4}{4!}\frac{\partial^4 u}{\partial t^4} + \cdots
+\]
+\[
+  u(x_i \pm \Delta x, t_j) = u \pm \Delta x\,\frac{\partial u}{\partial x} + \frac{(\Delta x)^2}{2!}\frac{\partial^2 u}{\partial x^2} \pm \frac{(\Delta x)^3}{3!}\frac{\partial^3 u}{\partial x^3} + \frac{(\Delta x)^4}{4!}\frac{\partial^4 u}{\partial x^4} + \cdots
+\]
+
+<p>Odd-order derivatives cancel upon addition, giving:</p>
+\[
+  \tau_{i, j} = \left.\left(\frac{\partial^2 u}{\partial t^2} - c^2 \frac{\partial^2 u}{\partial x^2}\right)\right|_{(x_i, t_j)} + \frac{(\Delta t)^2}{12}\frac{\partial^4 u}{\partial t^4} - \frac{c^2 (\Delta x)^2}{12}\frac{\partial^4 u}{\partial x^4} + \cdots
+\]
+
+<p>Because \(u\) satisfies the wave equation (1), the bracketed PDE term vanishes identically. Substituting \(\Delta t = \dfrac{r\,\Delta x}{c}\) yields:</p>
+\[
+  \tau_{i, j} = \frac{1}{12}\frac{r^2 (\Delta x)^2}{c^2}\frac{\partial^4 u}{\partial t^4} - \frac{c^2}{12}(\Delta x)^2\frac{\partial^4 u}{\partial x^4} + \cdots = \mathcal{O}\left((\Delta x)^2 + (\Delta t)^2\right)
+\]
+
+<ul>
+  <li><strong>Consistency:</strong> \(\|\tau\| \to 0\) as \(\Delta x \to 0\) (with \(r\) fixed), so the CTCS scheme is consistent of order 2.</li>
+  <li><strong>Convergence (Lax Equivalence Theorem):</strong> For a well-posed linear initial-value problem, \(\text{Stability} + \text{Consistency} \iff \text{Convergence}\). Hence the CTCS scheme converges to the exact solution whenever \(|r| \le 1\).</li>
+</ul>
+
+<div class="problem">
+<p class="problem-tag">Problem 1</p>
+<p>Use the explicit CTCS finite difference scheme to solve the 1D wave equation</p>
+\[
+  \frac{\partial^2 u}{\partial t^2} = \frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0
+\]
+<p>subject to the boundary conditions \(u(0, t) = u(1, t) = 0\) and initial conditions \(u(x, 0) = \sin(\pi x)\), \(\left.\dfrac{\partial u}{\partial t}\right|_{(x,0)} = 0\) for \(0 \le x \le 1\). Take \(\Delta x = 0.25\) and \(r = 0.5\), and compute the solution at the first time level.</p>
+
+<details class="solution">
+<summary>Solution</summary>
+<div class="solution-body">
+<p><strong>Step 1 — Grid parameters:</strong> Comparing with the standard wave equation gives \(c = 1\). From \(r = \dfrac{c\,\Delta t}{\Delta x}\), the time step is:</p>
+\[
+  \Delta t = \frac{r\,\Delta x}{c} = \frac{0.5 \times 0.25}{1} = 0.125
+\]
+<p>Since \(r = 0.5 \le 1\), the CFL stability condition is satisfied. The spatial nodes are \(x_i = 0, 0.25, 0.50, 0.75, 1.00\) (\(i = 0, 1, 2, 3, 4\)), and the first time level is \(t_1 = 0.125\) (\(j = 1\)).</p>
+
+<svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 1rem auto; font-family: system-ui, -apple-system, sans-serif;">
+  <rect x="0" y="0" width="500" height="220" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Grid -->
+  <g stroke="#cbd5e1" stroke-width="1.2">
+    <line x1="95" y1="35" x2="95" y2="175" stroke="#475569" stroke-width="2"/>
+    <line x1="175" y1="35" x2="175" y2="175"/>
+    <line x1="255" y1="35" x2="255" y2="175"/>
+    <line x1="335" y1="35" x2="335" y2="175"/>
+    <line x1="415" y1="35" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+    <line x1="95" y1="65" x2="415" y2="65"/>
+    <line x1="95" y1="120" x2="415" y2="120"/>
+    <line x1="95" y1="175" x2="415" y2="175" stroke="#475569" stroke-width="2"/>
+  </g>
+  <!-- Initial nodes j=0 -->
+  <circle cx="95" cy="175" r="5" fill="#475569"/>
+  <circle cx="175" cy="175" r="5" fill="#2563eb"/>
+  <circle cx="255" cy="175" r="5" fill="#2563eb"/>
+  <circle cx="335" cy="175" r="5" fill="#2563eb"/>
+  <circle cx="415" cy="175" r="5" fill="#475569"/>
+  <!-- Level 1 target nodes j=1 -->
+  <circle cx="95" cy="120" r="5" fill="#475569"/>
+  <circle cx="175" cy="120" r="6" fill="#dc2626"/>
+  <circle cx="255" cy="120" r="6" fill="#dc2626"/>
+  <circle cx="335" cy="120" r="6" fill="#dc2626"/>
+  <circle cx="415" cy="120" r="5" fill="#475569"/>
+  <!-- Labels -->
+  <text x="85" y="179" text-anchor="end" font-size="11.5" fill="#334155">t = 0</text>
+  <text x="85" y="124" text-anchor="end" font-size="11.5" fill="#334155">0.125</text>
+  <text x="85" y="69" text-anchor="end" font-size="11.5" fill="#334155">0.250</text>
+  <text x="95" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+  <text x="175" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.25</text>
+  <text x="255" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.50</text>
+  <text x="335" y="195" text-anchor="middle" font-size="11.5" fill="#334155">0.75</text>
+  <text x="415" y="195" text-anchor="middle" font-size="11.5" fill="#334155">1.00</text>
+  <text x="175" y="109" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">u₁,₁</text>
+  <text x="255" y="109" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">u₂,₁</text>
+  <text x="335" y="109" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">u₃,₁</text>
+</svg>
+
+<p><strong>Step 2 — Initial values (\(j = 0\)):</strong> Using \(u_{i, 0} = \sin(\pi x_i)\) and the boundary conditions \(u_{0, j} = u_{4, j} = 0\):</p>
+\[
+  u_{0, 0} = 0, \quad u_{1, 0} = \sin(0.25\pi) \approx 0.7071, \quad u_{2, 0} = \sin(0.5\pi) = 1, \quad u_{3, 0} = \sin(0.75\pi) \approx 0.7071, \quad u_{4, 0} = 0
+\]
+
+<p><strong>Step 3 — First time level (\(j = 1\), \(t = 0.125\)):</strong> Since \(\psi(x) = 0\), \(r^2 = 0.25\), and \(2(1 - r^2) = 1.5\), equation (7) simplifies to:</p>
+\[
+  u_{i, 1} = \frac{1}{2}\left[0.25\,u_{i-1, 0} + 1.5\,u_{i, 0} + 0.25\,u_{i+1, 0}\right]
+\]
+
+<p>Evaluating at each interior node:</p>
+\[
+  \begin{aligned}
+  u_{1, 1} &= \frac{1}{2}\left[0.25(0) + 1.5(0.7071) + 0.25(1)\right] = \frac{1.31065}{2} = 0.655325 \\
+  u_{2, 1} &= \frac{1}{2}\left[0.25(0.7071) + 1.5(1) + 0.25(0.7071)\right] = \frac{1.85355}{2} = 0.926775 \\
+  u_{3, 1} &= \frac{1}{2}\left[0.25(1) + 1.5(0.7071) + 0.25(0)\right] = \frac{1.31065}{2} = 0.655325
+  \end{aligned}
+\]
+
+<p class="answer"><strong>Answer:</strong> At \(t = 0.125\), the interior grid values are \(u_{1,1} \approx 0.6553\), \(u_{2,1} \approx 0.9268\), and \(u_{3,1} \approx 0.6553\).</p>
+</div>
+</details>
+</div>
+
+
+
+            <hr>
+        </div>
+</body>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Laplace and Poisson Boundary-Value Problems</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.MathJax = {
+            options: { enableMenu: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+    <div id="navigation">
+        <nav class="concept-nav" aria-label="Concept navigation">
+            <a class="nav-btn prev" href="11.html" rel="prev">\(\leftarrow\) Finite Difference Schemes for the 1D Heat Equation</a>
+
+            <a class="nav-btn home" href="../index.html">Contents</a>
+
+        </nav>
+    </div>
+    <div id="title">
+        <h2>Laplace and Poisson Boundary-Value Problems</h2>
+        <hr>
+    </div>
+    <div id="chapter">
+        <h3>BOUNDARY VALUE PROBLEMS (FINITE DIFFERENCE METHOD)</h3>
+
+        <p>Unlike initial-value problems that march forward in time, <strong>boundary value problems (BVPs)</strong> specify conditions at the spatial boundaries of a domain. Discretizing the spatial derivatives with central finite differences converts the differential equation into a coupled system of algebraic equations across all interior grid points.</p>
+
+        <h4>General Second-Order Linear 1D BVP</h4>
+
+        <p>Consider a general second-order linear ordinary differential equation on \(0 < x < 1\) with Dirichlet boundary conditions:</p>
+        \[
+        a \frac{d^2 u}{dx^2} + b \frac{du}{dx} + c u = f(x), \quad a \ne 0, \qquad u(0) = A, \quad u(1) = B
+        \]
+
+        <p>Partitioning \([0, 1]\) into \(N\) uniform subintervals of width \(\Delta x = \frac{1}{N}\) (\(x_i = i\,\Delta x\), \(i = 0, 1, \dots, N\)) and replacing both derivatives with second-order central differences at each interior node \(i = 1, 2, \dots, N-1\) gives:</p>
+        \[
+        a\left(\frac{u_{i+1} - 2u_i + u_{i-1}}{(\Delta x)^2}\right) + b\left(\frac{u_{i+1} - u_{i-1}}{2\,\Delta x}\right) + c u_i = f(x_i)
+        \]
+
+        <p>Collecting coefficients of \(u_{i-1}\), \(u_i\), and \(u_{i+1}\) produces an \((N-1) \times (N-1)\) tridiagonal linear system for the interior unknowns, with known boundary values \(u_0 = A\) and \(u_N = B\) moved to the right-hand side.</p>
+
+        <svg viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="520" height="190" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Main 1D interval line -->
+        <line x1="70" y1="95" x2="450" y2="95" stroke="#475569" stroke-width="2.2"/>
+        <!-- Highlighted 3-point stencil -->
+        <line x1="165" y1="95" x2="355" y2="95" stroke="#dc2626" stroke-width="3.5"/>
+        <path d="M 165 95 Q 212 62, 260 95" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <path d="M 260 95 Q 308 62, 355 95" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- Grid ticks -->
+        <line x1="70" y1="87" x2="70" y2="103" stroke="#475569" stroke-width="2"/>
+        <line x1="165" y1="87" x2="165" y2="103" stroke="#475569" stroke-width="2"/>
+        <line x1="260" y1="87" x2="260" y2="103" stroke="#475569" stroke-width="2"/>
+        <line x1="355" y1="87" x2="355" y2="103" stroke="#475569" stroke-width="2"/>
+        <line x1="450" y1="87" x2="450" y2="103" stroke="#475569" stroke-width="2"/>
+        <!-- Nodes -->
+        <circle cx="70" cy="95" r="6" fill="#0f172a"/>
+        <circle cx="165" cy="95" r="5.5" fill="#2563eb"/>
+        <circle cx="260" cy="95" r="6.5" fill="#dc2626"/>
+        <circle cx="355" cy="95" r="5.5" fill="#2563eb"/>
+        <circle cx="450" cy="95" r="6" fill="#0f172a"/>
+        <!-- Labels -->
+        <text x="70" y="75" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">u(0) = A</text>
+        <text x="450" y="75" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">u(1) = B</text>
+        <text x="260" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">3-point central stencil</text>
+        <text x="70" y="122" text-anchor="middle" font-size="11.5" fill="#334155">x₀ = 0</text>
+        <text x="165" y="122" text-anchor="middle" font-size="11.5" fill="#1e40af">x₁ (1/4)</text>
+        <text x="260" y="122" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">x₂ (1/2)</text>
+        <text x="355" y="122" text-anchor="middle" font-size="11.5" fill="#1e40af">x₃ (3/4)</text>
+        <text x="450" y="122" text-anchor="middle" font-size="11.5" fill="#334155">x₄ = 1</text>
+        <text x="260" y="168" text-anchor="middle" font-size="12" fill="#475569">1D Uniform Mesh (Δx = 1/4) with Dirichlet Boundaries and 3-Point Stencil</text>
+        </svg>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Formulate and solve the finite difference matrix system for the 1D boundary value problem:</p>
+        \[
+        \frac{d^2 u}{dx^2} = -\pi^2 \sin(\pi x), \quad 0 < x < 1, \qquad u(0) = 0, \quad u(1) = 0
+        \]
+        <p>using a uniform step size \(\Delta x = \frac{1}{4}\).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Discretize the ODE:</strong> With \(\Delta x = \frac{1}{4}\), the grid nodes are \(x_0 = 0\), \(x_1 = \frac{1}{4}\), \(x_2 = \frac{1}{2}\), \(x_3 = \frac{3}{4}\), and \(x_4 = 1\), and \(\frac{1}{(\Delta x)^2} = 16\). Replacing \(\frac{d^2 u}{dx^2}\) with a central difference gives:</p>
+        \[
+        \frac{u_{i+1} - 2u_i + u_{i-1}}{(\Delta x)^2} = -\pi^2 \sin(\pi x_i) \implies 16\left(u_{i+1} - 2u_i + u_{i-1}\right) = -\pi^2 \sin(\pi x_i), \quad i = 1, 2, 3
+        \]
+
+        <p><strong>Step 2 — Write nodal equations and apply boundary conditions:</strong> Using \(u_0 = u(0) = 0\) and \(u_4 = u(1) = 0\):</p>
+        \[
+        \begin{aligned}
+        i = 1:\quad &16\left(u_2 - 2u_1 + u_0\right) = -\pi^2 \sin\left(\frac{\pi}{4}\right) \\
+        i = 2:\quad &16\left(u_3 - 2u_2 + u_1\right) = -\pi^2 \sin\left(\frac{\pi}{2}\right) \\
+        i = 3:\quad &16\left(u_4 - 2u_3 + u_2\right) = -\pi^2 \sin\left(\frac{3\pi}{4}\right)
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Tridiagonal matrix system:</strong></p>
+        \[
+        \begin{bmatrix}
+            -32 & 16 & 0 \\
+            16 & -32 & 16 \\
+            0 & 16 & -32
+        \end{bmatrix}
+        \begin{bmatrix} u_1 \\ u_2 \\ u_3 \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -\pi^2 \sin(\pi/4) - 0 \\
+            -\pi^2 \sin(\pi/2) \\
+            -\pi^2 \sin(3\pi/4) - 0
+        \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -\frac{\pi^2\sqrt{2}}{2} \\[4pt]
+            -\pi^2 \\[4pt]
+            -\frac{\pi^2\sqrt{2}}{2}
+        \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Solve for the interior values:</strong> By symmetry, \(u_1 = u_3\). From the first row, \(u_2 = 2u_1 - \frac{\pi^2\sqrt{2}}{64}\). Substituting into the second row \(32u_1 - 32u_2 = -\pi^2\) gives \(u_2 - u_1 = \frac{\pi^2}{32}\), so:</p>
+        \[
+        u_1 = u_3 = \frac{\pi^2(2 + \sqrt{2})}{64} \approx 0.5265, \qquad u_2 = \frac{\pi^2(4 + \sqrt{2})}{64} \approx 0.8349
+        \]
+
+        <p class="answer"><strong>Answer:</strong> The interior approximations are \(u_1 = u_3 \approx 0.5265\) and \(u_2 \approx 0.8349\).</p>
+        </div>
+        </details>
+        </div>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 2</p>
+        <p>Set up and solve the finite difference linear system for the boundary value problem:</p>
+        \[
+        \frac{d^2 u}{dx^2} = u + x, \quad 0 < x < 1, \qquad u(0) = 0, \quad u(1) = 0
+        \]
+        <p>using step size \(h = \Delta x = \frac{1}{4}\).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Discretize at interior nodes \(i = 1, 2, 3\):</strong> With \(\Delta x = \frac{1}{4}\), \(x_1 = \frac{1}{4}\), \(x_2 = \frac{1}{2}\), and \(x_3 = \frac{3}{4}\):</p>
+        \[
+        \frac{u_{i+1} - 2u_i + u_{i-1}}{(\Delta x)^2} = u_i + x_i \implies 16\left(u_{i+1} - 2u_i + u_{i-1}\right) = u_i + x_i
+        \]
+
+        <p><strong>Step 2 — Expand for \(i = 1, 2, 3\) and group \(u_i\) terms (\(-32u_i - u_i = -33u_i\)):</strong></p>
+        \[
+        \begin{aligned}
+        i = 1:\quad &16\left(u_2 - 2u_1 + u_0\right) = u_1 + x_1 \implies -33u_1 + 16u_2 = \frac{1}{4} - 16u_0 \\
+        i = 2:\quad &16\left(u_3 - 2u_2 + u_1\right) = u_2 + x_2 \implies 16u_1 - 33u_2 + 16u_3 = \frac{1}{2} \\
+        i = 3:\quad &16\left(u_4 - 2u_3 + u_2\right) = u_3 + x_3 \implies 16u_2 - 33u_3 = \frac{3}{4} - 16u_4
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Matrix form (using \(u_0 = u_4 = 0\)):</strong></p>
+        \[
+        \begin{bmatrix}
+            -33 & 16 & 0 \\
+            16 & -33 & 16 \\
+            0 & 16 & -33
+        \end{bmatrix}
+        \begin{bmatrix} u_1 \\ u_2 \\ u_3 \end{bmatrix}
+        =
+        \begin{bmatrix} \frac{1}{4} \\[4pt] \frac{1}{2} \\[4pt] \frac{3}{4} \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Solve the tridiagonal system:</strong> Expressing \(u_2 = \frac{33u_1 + 1/4}{16}\) from row 1 and \(u_3 = \frac{16u_2 - 3/4}{33}\) from row 3, and substituting into row 2 (\(16u_1 - 33u_2 + 16u_3 = \frac{1}{2}\)), yields:</p>
+        \[
+        u_1 = -\frac{2657}{76164} \approx -0.0349, \qquad u_2 = -\frac{715}{12694} \approx -0.0563, \qquad u_3 = -\frac{3811}{76164} \approx -0.0500
+        \]
+
+        <p class="answer"><strong>Answer:</strong> \(u_1 \approx -0.0349\), \(u_2 \approx -0.0563\), and \(u_3 \approx -0.0500\).</p>
+        </div>
+        </details>
+        </div>
+
+        <hr>
+
+        <h3>2D ELLIPTIC PDE: FINITE DIFFERENCE METHOD FOR POISSON'S EQUATION</h3>
+
+        <p>For two-dimensional elliptic boundary value problems such as <strong>Poisson's equation</strong> \(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = f(x, y)\) on a rectangular domain, replacing both second derivatives with central differences at \((x_i, y_j)\) yields the <strong>five-point Laplacian stencil</strong>:</p>
+        \[
+        \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2} + \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta y)^2} = f(x_i, y_j)
+        \]
+        <p>When \(\Delta x = \Delta y = h\), each interior node \((i, j)\) couples directly to its four orthogonal neighbors (east, west, north, and south):</p>
+        \[
+        u_{i+1, j} + u_{i-1, j} + u_{i, j+1} + u_{i, j-1} - 4u_{i, j} = h^2 f(x_i, y_j)
+        \]
+
+        <div class="problem">
+        <p class="problem-tag">Problem 3</p>
+        <p>Use the five-point finite difference method with \(\Delta x = \Delta y = 1\) to solve the 2D Poisson equation on the square domain \(0 < x < 3\), \(0 < y < 3\):</p>
+        \[
+        \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = -10\left(x^2 + y^2 + 10\right)
+        \]
+        <p>subject to zero Dirichlet boundary conditions along all four edges:</p>
+        \[
+        u(x, 0) = 0, \quad u(x, 3) = 0, \quad u(0, y) = 0, \quad u(3, y) = 0
+        \]
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Grid layout and interior unknowns:</strong> With \(\Delta x = \Delta y = 1\) on \([0, 3] \times [0, 3]\), the grid coordinates are \(x_i = i\) and \(y_j = j\) for \(i, j \in \{0, 1, 2, 3\}\). All boundary nodes (\(i = 0, 3\) or \(j = 0, 3\)) vanish, leaving four interior unknowns: \(u_{1,1}\), \(u_{2,1}\), \(u_{1,2}\), and \(u_{2,2}\).</p>
+
+        <svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg" style="max-width: 480px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="480" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Grid square [110..320] x [45..225] -> dx = 70, dy = 60 -->
+        <rect x="110" y="45" width="210" height="180" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+        <g stroke="#cbd5e1" stroke-width="1.2">
+            <line x1="180" y1="45" x2="180" y2="225"/>
+            <line x1="250" y1="45" x2="250" y2="225"/>
+            <line x1="110" y1="105" x2="320" y2="105"/>
+            <line x1="110" y1="165" x2="320" y2="165"/>
+        </g>
+        <!-- 5-point stencil highlight around (1,1) at (180, 165) -->
+        <line x1="110" y1="165" x2="250" y2="165" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <line x1="180" y1="105" x2="180" y2="225" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <!-- Boundary nodes (zero) -->
+        <g fill="#475569">
+            <circle cx="110" cy="45" r="4"/><circle cx="180" cy="45" r="4"/><circle cx="250" cy="45" r="4"/><circle cx="320" cy="45" r="4"/>
+            <circle cx="110" cy="105" r="4"/><circle cx="320" cy="105" r="4"/>
+            <circle cx="110" cy="165" r="4"/><circle cx="320" cy="165" r="4"/>
+            <circle cx="110" cy="225" r="4"/><circle cx="180" cy="225" r="4"/><circle cx="250" cy="225" r="4"/><circle cx="320" cy="225" r="4"/>
+        </g>
+        <!-- Interior nodes -->
+        <circle cx="180" cy="165" r="6" fill="#dc2626"/>
+        <circle cx="250" cy="165" r="6" fill="#2563eb"/>
+        <circle cx="180" cy="105" r="6" fill="#2563eb"/>
+        <circle cx="250" cy="105" r="6" fill="#2563eb"/>
+        <!-- Interior labels -->
+        <text x="180" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">u₁,₁ = 67.5</text>
+        <text x="250" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">u₂,₁ = 75</text>
+        <text x="180" y="93" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">u₁,₂ = 75</text>
+        <text x="250" y="93" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">u₂,₂ = 82.5</text>
+        <!-- Axis labels -->
+        <text x="110" y="242" text-anchor="middle" font-size="11" fill="#334155">0</text>
+        <text x="180" y="242" text-anchor="middle" font-size="11" fill="#334155">1</text>
+        <text x="250" y="242" text-anchor="middle" font-size="11" fill="#334155">2</text>
+        <text x="320" y="242" text-anchor="middle" font-size="11" fill="#334155">3</text>
+        <text x="98" y="229" text-anchor="end" font-size="11" fill="#334155">0</text>
+        <text x="98" y="169" text-anchor="end" font-size="11" fill="#334155">1</text>
+        <text x="98" y="109" text-anchor="end" font-size="11" fill="#334155">2</text>
+        <text x="98" y="49" text-anchor="end" font-size="11" fill="#334155">3</text>
+        <!-- Boundary condition annotations -->
+        <text x="215" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">u(x, 3) = 0</text>
+        <text x="332" y="138" text-anchor="start" font-size="11" font-weight="600" fill="#334155">u(3, y) = 0</text>
+        <text x="86" y="138" text-anchor="end" font-size="11" font-weight="600" fill="#334155">u(0, y) = 0</text>
+        <text x="240" y="266" text-anchor="middle" font-size="12" fill="#475569">2D Grid on [0, 3] × [0, 3] with 5-Point Stencil and Computed Values</text>
+        </svg>
+
+        <p><strong>Step 2 — Apply the 5-point difference equation at each interior node:</strong> Using \(u_{i+1, j} + u_{i-1, j} + u_{i, j+1} + u_{i, j-1} - 4u_{i, j} = -10(x_i^2 + y_j^2 + 10)\):</p>
+        \[
+        \begin{aligned}
+        (i=1, j=1):\quad &u_{2,1} - 2u_{1,1} + u_{0,1} + u_{1,2} - 2u_{1,1} + u_{1,0} = -10\left(1^2 + 1^2 + 10\right) = -120 \\[4pt]
+        (i=2, j=1):\quad &u_{3,1} - 2u_{2,1} + u_{1,1} + u_{2,2} - 2u_{2,1} + u_{2,0} = -10\left(2^2 + 1^2 + 10\right) = -150 \\[4pt]
+        (i=1, j=2):\quad &u_{2,2} - 2u_{1,2} + u_{0,2} + u_{1,3} - 2u_{1,2} + u_{1,1} = -10\left(1^2 + 2^2 + 10\right) = -150 \\[4pt]
+        (i=2, j=2):\quad &u_{3,2} - 2u_{2,2} + u_{1,2} + u_{2,3} - 2u_{2,2} + u_{2,1} = -10\left(2^2 + 2^2 + 10\right) = -180
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Matrix system (substituting zero boundary values):</strong></p>
+        \[
+        \begin{bmatrix}
+            -4 & 1 & 1 & 0 \\
+            1 & -4 & 0 & 1 \\
+            1 & 0 & -4 & 1 \\
+            0 & 1 & 1 & -4
+        \end{bmatrix}
+        \begin{bmatrix} u_{1,1} \\ u_{2,1} \\ u_{1,2} \\ u_{2,2} \end{bmatrix}
+        =
+        \begin{bmatrix} -120 \\ -150 \\ -150 \\ -180 \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Solve the \(4 \times 4\) linear system:</strong> By symmetry across \(y = x\), \(u_{2,1} = u_{1,2}\). From row 1, \(u_{2,1} = 2u_{1,1} - 60\); from row 4, \(u_{2,2} = u_{1,1} + 15\). Substituting both into row 2 (\(u_{1,1} - 4u_{2,1} + u_{2,2} = -150\)) gives:</p>
+        \[
+        u_{1,1} - 4(2u_{1,1} - 60) + (u_{1,1} + 15) = -150 \implies -6u_{1,1} = -405 \implies u_{1,1} = 67.5
+        \]
+        \[
+        u_{2,1} = u_{1,2} = 2(67.5) - 60 = 75, \qquad u_{2,2} = 67.5 + 15 = 82.5
+        \]
+
+        <p class="answer"><strong>Answer:</strong> The interior grid approximations are \(u_{1,1} = 67.5\), \(u_{2,1} = 75\), \(u_{1,2} = 75\), and \(u_{2,2} = 82.5\).</p>
+        </div>
+        </details>
+        </div>
+
+        <h3>2D POISSON EQUATION ON A NON-UNIFORM RECTANGULAR GRID</h3>
+
+        <p>When discretizing the two-dimensional Poisson equation \(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = f(x, y)\) with unequal spatial step sizes \(\Delta x \ne \Delta y\), the horizontal and vertical second derivatives carry different weights \(\frac{1}{(\Delta x)^2}\) and \(\frac{1}{(\Delta y)^2}\):</p>
+        \[
+        \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2} + \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta y)^2} = f(x_i, y_j)
+        \]
+
+        <svg viewBox="0 0 520 265" xmlns="http://www.w3.org/2000/svg" style="max-width: 520px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="520" height="265" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Outer domain [90..410] x [45..205] -> width 320 (4 cols of 80), height 160 (2 rows of 80) -->
+        <rect x="90" y="45" width="320" height="160" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+        <g stroke="#cbd5e1" stroke-width="1.2">
+            <line x1="170" y1="45" x2="170" y2="205"/>
+            <line x1="250" y1="45" x2="250" y2="205"/>
+            <line x1="330" y1="45" x2="330" y2="205"/>
+            <line x1="90" y1="125" x2="410" y2="125"/>
+        </g>
+        <!-- Highlight 5-point stencil at (1,1) -> (170, 125) -->
+        <line x1="90" y1="125" x2="250" y2="125" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <line x1="170" y1="45" x2="170" y2="205" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <!-- Boundary nodes -->
+        <g fill="#475569">
+            <circle cx="90" cy="45" r="4"/><circle cx="170" cy="45" r="4"/><circle cx="250" cy="45" r="4"/><circle cx="330" cy="45" r="4"/><circle cx="410" cy="45" r="4"/>
+            <circle cx="90" cy="125" r="4"/><circle cx="410" cy="125" r="4"/>
+            <circle cx="90" cy="205" r="4"/><circle cx="170" cy="205" r="4"/><circle cx="250" cy="205" r="4"/><circle cx="330" cy="205" r="4"/><circle cx="410" cy="205" r="4"/>
+        </g>
+        <!-- Interior nodes at j = 1 -->
+        <circle cx="170" cy="125" r="6" fill="#dc2626"/>
+        <circle cx="250" cy="125" r="6" fill="#2563eb"/>
+        <circle cx="330" cy="125" r="6" fill="#2563eb"/>
+        <!-- Node labels -->
+        <text x="182" y="114" text-anchor="start" font-size="11" font-weight="600" fill="#dc2626">u₁,₁</text>
+        <text x="262" y="114" text-anchor="start" font-size="11" font-weight="600" fill="#1e40af">u₂,₁</text>
+        <text x="342" y="114" text-anchor="start" font-size="11" font-weight="600" fill="#1e40af">u₃,₁</text>
+        <!-- X-axis ticks -->
+        <text x="90" y="223" text-anchor="middle" font-size="11" fill="#334155">0</text>
+        <text x="170" y="223" text-anchor="middle" font-size="11" fill="#334155">3/4</text>
+        <text x="250" y="223" text-anchor="middle" font-size="11" fill="#334155">6/4</text>
+        <text x="330" y="223" text-anchor="middle" font-size="11" fill="#334155">9/4</text>
+        <text x="410" y="223" text-anchor="middle" font-size="11" fill="#334155">12/4 (3)</text>
+        <!-- Y-axis ticks -->
+        <text x="78" y="209" text-anchor="end" font-size="11" fill="#334155">0</text>
+        <text x="78" y="129" text-anchor="end" font-size="11" font-weight="600" fill="#334155">3/2</text>
+        <text x="78" y="49" text-anchor="end" font-size="11" fill="#334155">3</text>
+        <!-- Step annotations -->
+        <text x="422" y="118" text-anchor="start" font-size="11" font-weight="600" fill="#334155">Δx = 3/4</text>
+        <text x="422" y="136" text-anchor="start" font-size="11" font-weight="600" fill="#334155">Δy = 3/2</text>
+        <text x="250" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">u(x, y) = 0 on boundary</text>
+        <text x="260" y="249" text-anchor="middle" font-size="12" fill="#475569">4 × 2 Mesh on [0, 3] × [0, 3] with Three Interior Unknowns Along y = 3/2</text>
+        </svg>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Use the five-point finite difference method with \(\Delta x = \frac{3}{4}\) and \(\Delta y = \frac{3}{2}\) to solve the 2D Poisson equation on the square domain \(0 < x < 3\), \(0 < y < 3\):</p>
+        \[
+        \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = -10\left(x^2 + y^2 + 10\right)
+        \]
+        <p>subject to homogeneous Dirichlet boundary conditions \(u(x, y) = 0\) on all four boundary edges.</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Grid coordinates and difference weights:</strong> With \(\Delta x = \frac{3}{4}\) (\(4\) subintervals) and \(\Delta y = \frac{3}{2}\) (\(2\) subintervals):</p>
+        \[
+        x_0 = 0, \quad x_1 = \frac{3}{4}, \quad x_2 = \frac{6}{4} = \frac{3}{2}, \quad x_3 = \frac{9}{4}, \quad x_4 = \frac{12}{4} = 3 \qquad \text{and} \qquad y_0 = 0, \quad y_1 = \frac{3}{2}, \quad y_2 = 3
+        \]
+        <p>Only a single interior horizontal row \(j = 1\) (\(y_1 = \frac{3}{2}\)) exists, containing three interior unknowns \(u_{1,1}\), \(u_{2,1}\), and \(u_{3,1}\). Substituting \(\frac{1}{(\Delta x)^2} = \frac{16}{9}\) and \(\frac{1}{(\Delta y)^2} = \frac{4}{9}\) into the discrete PDE gives:</p>
+        \[
+        \frac{16}{9}\left(u_{i+1, j} - 2u_{i, j} + u_{i-1, j}\right) + \frac{4}{9}\left(u_{i, j+1} - 2u_{i, j} + u_{i, j-1}\right) = -10\left(x_i^2 + y_j^2 + 10\right)
+        \]
+
+        <p><strong>Step 2 — Write nodal equations for \(j = 1\) (\(i = 1, 2, 3\)):</strong> Applying \(u_{0,1} = u_{4,1} = 0\) and \(u_{i,0} = u_{i,2} = 0\):</p>
+        \[
+        \begin{aligned}
+        i = 1, j = 1:\quad &\frac{16}{9}\left(u_{2,1} - 2u_{1,1} + u_{0,1}\right) + \frac{4}{9}\left(u_{1,2} - 2u_{1,1} + u_{1,0}\right) = -10\left(\frac{9}{16} + \frac{9}{4} + 10\right) \\[4pt]
+        i = 2, j = 1:\quad &\frac{16}{9}\left(u_{3,1} - 2u_{2,1} + u_{1,1}\right) + \frac{4}{9}\left(u_{2,2} - 2u_{2,1} + u_{2,0}\right) = -10\left(\frac{9}{4} + \frac{9}{4} + 10\right) \\[4pt]
+        i = 3, j = 1:\quad &\frac{16}{9}\left(u_{4,1} - 2u_{3,1} + u_{2,1}\right) + \frac{4}{9}\left(u_{3,2} - 2u_{3,1} + u_{3,0}\right) = -10\left(\frac{81}{16} + \frac{9}{4} + 10\right)
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Tridiagonal matrix formulation:</strong> Combining the diagonal coefficients \(-\frac{32}{9} - \frac{8}{9} = -\frac{40}{9}\) yields:</p>
+        \[
+        \begin{bmatrix}
+            -\frac{32}{9} - \frac{8}{9} & \frac{16}{9} & 0 \\[6pt]
+            \frac{16}{9} & -\frac{32}{9} - \frac{8}{9} & \frac{16}{9} \\[6pt]
+            0 & \frac{16}{9} & -\frac{32}{9} - \frac{8}{9}
+        \end{bmatrix}
+        \begin{bmatrix} u_{1,1} \\ u_{2,1} \\ u_{3,1} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -10\left(\frac{9}{16} + \frac{9}{4} + 10\right) \\[6pt]
+            -10\left(\frac{9}{4} + \frac{9}{4} + 10\right) \\[6pt]
+            -10\left(\frac{81}{16} + \frac{9}{4} + 10\right)
+        \end{bmatrix}
+        \implies
+        \begin{bmatrix}
+            -\frac{40}{9} & \frac{16}{9} & 0 \\[6pt]
+            \frac{16}{9} & -\frac{40}{9} & \frac{16}{9} \\[6pt]
+            0 & \frac{16}{9} & -\frac{40}{9}
+        \end{bmatrix}
+        \begin{bmatrix} u_{1,1} \\ u_{2,1} \\ u_{3,1} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -\frac{1025}{8} \\[6pt]
+            -145 \\[6pt]
+            -\frac{1385}{8}
+        \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Solve the linear system:</strong> Multiplying through by \(\frac{9}{8}\) reduces the system to \(-5u_{1,1} + 2u_{2,1} = -\frac{9225}{64}\), \(2u_{1,1} - 5u_{2,1} + 2u_{3,1} = -\frac{1305}{8}\), and \(2u_{2,1} - 5u_{3,1} = -\frac{12465}{64}\), giving:</p>
+        \[
+        u_{1,1} = \frac{69597}{1088} \approx 63.9678, \qquad u_{2,1} = \frac{23895}{272} \approx 87.8493, \qquad u_{3,1} = \frac{80613}{1088} \approx 74.0928
+        \]
+
+        <p class="answer"><strong>Answer:</strong> Along \(y = \frac{3}{2}\), the interior approximations are \(u_{1,1} \approx 63.9678\), \(u_{2,1} \approx 87.8493\), and \(u_{3,1} \approx 74.0928\).</p>
+        </div>
+        </details>
+        </div>
+
+        <hr>
+
+        <h3>UNIFORM SQUARE GRID RELAXATION FORMULA</h3>
+
+        <p>When \(\Delta x = \Delta y = h\), the five-point discretization of Poisson's equation \(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = f(x, y)\) simplifies to:</p>
+        \[
+        \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta x)^2} + \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta x)^2} = f(x_i, y_j)
+        \]
+        <p>Solving explicitly for the central node \(u_{i, j}\) yields the standard iterative relaxation update (used in Jacobi and Gauss–Seidel solvers):</p>
+        \[
+        u_{i, j} = \frac{1}{4}\Big[u_{i+1, j} + u_{i-1, j} + u_{i, j+1} + u_{i, j-1} - (\Delta x)^2 f(x_i, y_j)\Big]
+        \]
+
+        <h4>MATLAB Implementation for Solving the 2D Poisson PDE</h4>
+
+        <p>The MATLAB script below builds and solves the general five-point finite difference linear system \(A\mathbf{u} = \mathbf{b}\) on \([0, 3] \times [0, 3]\) for arbitrary grid divisions \(N_x, N_y\) (defaulting to \(N_x = 4, N_y = 2\) so \(\Delta x = \frac{3}{4}\) and \(\Delta y = \frac{3}{2}\)):</p>
+
+        <pre><code class="language-matlab">% Finite Difference Solver for 2D Poisson Equation:
+        %   u_xx + u_yy = -10*(x^2 + y^2 + 10),  0 < x < 3, 0 < y < 3
+        %   u(x, y) = 0 on boundary
+
+        Lx = 3; Ly = 3;
+        Nx = 4; Ny = 2;              % dx = 3/4, dy = 3/2
+        dx = Lx / Nx;
+        dy = Ly / Ny;
+
+        x = linspace(0, Lx, Nx + 1);
+        y = linspace(0, Ly, Ny + 1);
+
+        nx_in = Nx - 1;              % Interior x-nodes (3)
+        ny_in = Ny - 1;              % Interior y-nodes (1)
+        N = nx_in * ny_in;
+
+        cx = 1 / dx^2;               % 16/9
+        cy = 1 / dy^2;               % 4/9
+
+        A = zeros(N, N);
+        b = zeros(N, 1);
+
+        % Assemble 5-point stencil matrix A and RHS vector b
+        idx = @(i, j) (j - 1) * nx_in + i;
+
+        for j = 1:ny_in
+            for i = 1:nx_in
+                k = idx(i, j);
+                A(k, k) = -2 * (cx + cy);
+                if i > 1,     A(k, idx(i - 1, j)) = cx; end
+                if i < nx_in, A(k, idx(i + 1, j)) = cx; end
+                if j > 1,     A(k, idx(i, j - 1)) = cy; end
+                if j < ny_in, A(k, idx(i, j + 1)) = cy; end
+
+                xi = x(i + 1);
+                yj = y(j + 1);
+                b(k) = -10 * (xi^2 + yj^2 + 10);
+            end
+        end
+
+        % Solve linear system and embed interior solution into full grid
+        u_in = A \ b;
+        U = zeros(Ny + 1, Nx + 1);
+        U(2:Ny, 2:Nx) = reshape(u_in, nx_in, ny_in)';
+
+        disp('Interior solution [u_11; u_21; u_31]:');
+        disp(u_in);
+
+        % Optional surface plot for finer grids (e.g., Nx = 30, Ny = 30)
+        [X, Y] = meshgrid(x, y);
+        surf(X, Y, U);
+        xlabel('x'); ylabel('y'); zlabel('u(x, y)');
+        title('5-Point Finite Difference Solution of 2D Poisson Equation');</code></pre>
+
+        <h3>2D LAPLACE EQUATION IN POLAR COORDINATES</h3>
+
+        <p>In plane polar coordinates \((r, \theta)\), the two-dimensional Laplace equation \(\nabla^2 u = 0\) takes the form:</p>
+        \[
+        \frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} = 0
+        \]
+        <p>Because the coefficients \(\frac{1}{r}\) and \(\frac{1}{r^2}\) depend explicitly on the radial coordinate \(r\), the finite difference weights vary from ring to ring away from the origin \(r = 0\).</p>
+
+        <h4>Polar Five-Point Central Difference Discretization</h4>
+
+        <p>Partition the polar domain into uniform radial increments \(\Delta r\) (\(r_i = i\,\Delta r\)) and angular increments \(\Delta \theta\) (\(\theta_j = j\,\Delta \theta\)). Replacing the first and second partial derivatives at an interior node \((r_i, \theta_j)\) (\(r_i > 0\)) with second-order central differences gives:</p>
+        \[
+        \left.\frac{\partial u}{\partial r}\right|_{(i, j)} \approx \frac{u_{i+1, j} - u_{i-1, j}}{2\,\Delta r} \tag{1}
+        \]
+        \[
+        \left.\frac{\partial^2 u}{\partial r^2}\right|_{(i, j)} \approx \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta r)^2} \tag{2}
+        \]
+        \[
+        \left.\frac{\partial^2 u}{\partial \theta^2}\right|_{(i, j)} \approx \frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta \theta)^2} \tag{3}
+        \]
+
+        <p>Substituting (1), (2), and (3) into the polar Laplace equation yields the discretized five-point polar recurrence:</p>
+        \[
+        \frac{u_{i+1, j} - 2u_{i, j} + u_{i-1, j}}{(\Delta r)^2} + \frac{1}{r_i}\left(\frac{u_{i+1, j} - u_{i-1, j}}{2\,\Delta r}\right) + \frac{1}{r_i^2}\left(\frac{u_{i, j+1} - 2u_{i, j} + u_{i, j-1}}{(\Delta \theta)^2}\right) = 0
+        \]
+
+        <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg" style="max-width: 560px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="560" height="285" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Divider -->
+        <line x1="335" y1="20" x2="335" y2="265" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+        <!-- LEFT: Quarter-disk polar mesh (origin at 65, 225; radius R = 180 -> dr = 60) -->
+        <!-- Shaded quarter disk -->
+        <path d="M 65 225 L 245 225 A 180 180 0 0 0 65 45 Z" fill="#dbeafe" fill-opacity="0.35"/>
+        <!-- Concentric arcs r = 1/3 (60), 2/3 (120), 1 (180) -->
+        <path d="M 125 225 A 60 60 0 0 0 65 165" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+        <path d="M 185 225 A 120 120 0 0 0 65 105" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+        <path d="M 245 225 A 180 180 0 0 0 65 45" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+        <!-- Radial rays theta = 0, pi/6 (30 deg), pi/3 (60 deg), pi/2 (90 deg) -->
+        <line x1="65" y1="225" x2="258" y2="225" stroke="#0f172a" stroke-width="2"/>
+        <line x1="65" y1="225" x2="221" y2="135" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="65" y1="225" x2="155" y2="69" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="65" y1="225" x2="65" y2="32" stroke="#0f172a" stroke-width="2"/>
+
+        <!-- Boundary nodes -->
+        <g fill="#475569">
+            <circle cx="65" cy="225" r="4.5"/>
+            <!-- theta = 0 -->
+            <circle cx="125" cy="225" r="4"/><circle cx="185" cy="225" r="4"/><circle cx="245" cy="225" r="4.5"/>
+            <!-- theta = pi/2 -->
+            <circle cx="65" cy="165" r="4"/><circle cx="65" cy="105" r="4"/><circle cx="65" cy="45" r="4.5"/>
+            <!-- r = 1 arc -->
+            <circle cx="221" cy="135" r="4.5"/><circle cx="155" cy="69" r="4.5"/>
+        </g>
+        <!-- 4 Interior nodes -->
+        <circle cx="117" cy="195" r="5.5" fill="#dc2626"/>
+        <circle cx="169" cy="165" r="5.5" fill="#2563eb"/>
+        <circle cx="95" cy="173" r="5.5" fill="#2563eb"/>
+        <circle cx="125" cy="121" r="5.5" fill="#2563eb"/>
+
+        <!-- Node Labels -->
+        <text x="58" y="239" text-anchor="end" font-size="10" fill="#334155">(0,0)</text>
+        <text x="125" y="240" text-anchor="middle" font-size="10" fill="#334155">1/3</text>
+        <text x="185" y="240" text-anchor="middle" font-size="10" fill="#334155">2/3</text>
+        <text x="245" y="240" text-anchor="middle" font-size="10" fill="#334155">1</text>
+        <text x="263" y="229" text-anchor="start" font-size="10.5" font-weight="600" fill="#334155">θ = 0</text>
+        <text x="227" y="133" text-anchor="start" font-size="10.5" fill="#334155">θ = π/6</text>
+        <text x="160" y="65" text-anchor="start" font-size="10.5" fill="#334155">θ = π/3</text>
+        <text x="65" y="25" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">θ = π/2</text>
+        <text x="195" y="92" text-anchor="start" font-size="10.5" font-weight="600" fill="#0f172a">r = 1</text>
+
+        <!-- Interior node tags -->
+        <text x="123" y="206" text-anchor="start" font-size="10" font-weight="600" fill="#dc2626">(1,1)</text>
+        <text x="175" y="176" text-anchor="start" font-size="10" font-weight="600" fill="#1e40af">(2,1)</text>
+        <text x="90" y="166" text-anchor="end" font-size="10" font-weight="600" fill="#1e40af">(1,2)</text>
+        <text x="120" y="114" text-anchor="end" font-size="10" font-weight="600" fill="#1e40af">(2,2)</text>
+
+        <!-- RIGHT: Polar 5-point stencil -->
+        <text x="448" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">Polar 5-Point Stencil</text>
+        <!-- Angular arc through (i,j) -->
+        <path d="M 385 105 A 125 125 0 0 1 495 198" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+        <!-- Radial line through (i,j) -->
+        <line x1="388" y1="196" x2="508" y2="96" stroke="#dc2626" stroke-width="2.2"/>
+        <!-- Stencil nodes -->
+        <circle cx="402" cy="184" r="5" fill="#dc2626"/>
+        <circle cx="448" cy="146" r="6" fill="#0f172a"/>
+        <circle cx="494" cy="108" r="5" fill="#dc2626"/>
+        <circle cx="408" cy="112" r="5" fill="#2563eb"/>
+        <circle cx="484" cy="182" r="5" fill="#2563eb"/>
+        <!-- Stencil labels -->
+        <text x="457" y="151" text-anchor="start" font-size="11" font-weight="600" fill="#0f172a">(i, j)</text>
+        <text x="396" y="201" text-anchor="end" font-size="10.5" fill="#b91c1c">(i−1, j)</text>
+        <text x="500" y="102" text-anchor="start" font-size="10.5" fill="#b91c1c">(i+1, j)</text>
+        <text x="404" y="102" text-anchor="end" font-size="10.5" fill="#1e40af">(i, j+1)</text>
+        <text x="488" y="198" text-anchor="start" font-size="10.5" fill="#1e40af">(i, j−1)</text>
+        <text x="280" y="271" text-anchor="middle" font-size="12" fill="#475569">Quarter-Disk Polar Grid (Δr = 1/3, Δθ = π/6) and Curvilinear 5-Point Stencil</text>
+        </svg>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 1</p>
+        <p>Solve the 2D Laplace equation in polar coordinates on the quarter-disk \(0 < r < 1\), \(0 < \theta < \frac{\pi}{2}\):</p>
+        \[
+        \frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} = 0
+        \]
+        <p>subject to the Dirichlet boundary condition \(u(r, \theta) = r^2 \cos(2\theta)\) along the entire boundary, using uniform step sizes \(\Delta r = \frac{1}{3}\) and \(\Delta \theta = \frac{\pi}{6}\).</p>
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Grid coordinates and boundary values:</strong> With \(\Delta r = \frac{1}{3}\) and \(\Delta \theta = \frac{\pi}{6}\):</p>
+        \[
+        r_i = 0, \frac{1}{3}, \frac{2}{3}, 1 \quad (i = 0, 1, 2, 3), \qquad \theta_j = 0, \frac{\pi}{6}, \frac{\pi}{3}, \frac{\pi}{2} \quad (j = 0, 1, 2, 3)
+        \]
+        <p>Along the three boundary segments, \(u(r, \theta) = r^2 \cos(2\theta)\) evaluates to:</p>
+        <ul>
+        <li><strong>Bottom edge (\(\theta = 0\), \(j = 0\)):</strong> \(u(r, 0) = r^2 \implies u_{0,0} = 0,\; u_{1,0} = \frac{1}{9},\; u_{2,0} = \frac{4}{9},\; u_{3,0} = 1\).</li>
+        <li><strong>Outer arc (\(r = 1\), \(i = 3\)):</strong> \(u(1, \theta) = \cos(2\theta) \implies u_{3,1} = \cos\left(\frac{\pi}{3}\right) = \frac{1}{2},\; u_{3,2} = \cos\left(\frac{2\pi}{3}\right) = -\frac{1}{2}\).</li>
+        <li><strong>Left edge (\(\theta = \frac{\pi}{2}\), \(j = 3\)):</strong> \(u\left(r, \frac{\pi}{2}\right) = -r^2 \implies u_{0,3} = 0,\; u_{1,3} = -\frac{1}{9},\; u_{2,3} = -\frac{4}{9},\; u_{3,3} = -1\).</li>
+        <li><strong>Origin (\(r = 0\), \(i = 0\)):</strong> \(u_{0,1} = u_{0,2} = 0\).</li>
+        </ul>
+
+        <p><strong>Step 2 — Discretize at the four interior nodes:</strong> Using \(\frac{1}{(\Delta r)^2} = 9\), \(\frac{1}{2\,\Delta r} = \frac{3}{2}\), and \(\frac{1}{(\Delta \theta)^2} = \frac{36}{\pi^2}\):</p>
+        \[
+        \begin{aligned}
+        (i=1, j=1,\; r_1 = \tfrac{1}{3}):\quad &9\left(u_{2,1} - 2u_{1,1} + u_{0,1}\right) + 3 \cdot \frac{3}{2}\left(u_{2,1} - u_{0,1}\right) + 9 \cdot \frac{36}{\pi^2}\left(u_{1,2} - 2u_{1,1} + u_{1,0}\right) = 0 \\[4pt]
+        (i=2, j=1,\; r_2 = \tfrac{2}{3}):\quad &9\left(u_{3,1} - 2u_{2,1} + u_{1,1}\right) + \frac{3}{2} \cdot \frac{3}{2}\left(u_{3,1} - u_{1,1}\right) + \frac{9}{4} \cdot \frac{36}{\pi^2}\left(u_{2,2} - 2u_{2,1} + u_{2,0}\right) = 0 \\[4pt]
+        (i=1, j=2,\; r_1 = \tfrac{1}{3}):\quad &9\left(u_{2,2} - 2u_{1,2} + u_{0,2}\right) + 3 \cdot \frac{3}{2}\left(u_{2,2} - u_{0,2}\right) + 9 \cdot \frac{36}{\pi^2}\left(u_{1,3} - 2u_{1,2} + u_{1,1}\right) = 0 \\[4pt]
+        (i=2, j=2,\; r_2 = \tfrac{2}{3}):\quad &9\left(u_{3,2} - 2u_{2,2} + u_{1,2}\right) + \frac{3}{2} \cdot \frac{3}{2}\left(u_{3,2} - u_{1,2}\right) + \frac{9}{4} \cdot \frac{36}{\pi^2}\left(u_{2,3} - 2u_{2,2} + u_{2,1}\right) = 0
+        \end{aligned}
+        \]
+
+        <p><strong>Step 3 — Assemble the \(4 \times 4\) matrix system:</strong> Ordering the interior unknowns as \([u_{1,1},\, u_{2,1},\, u_{1,2},\, u_{2,2}]^T\) and moving known boundary terms to the right-hand side gives:</p>
+        \[
+        \begin{bmatrix}
+            -18 - \dfrac{648}{\pi^2} & \dfrac{27}{2} & \dfrac{324}{\pi^2} & 0 \\[10pt]
+            \dfrac{27}{4} & -18 - \dfrac{162}{\pi^2} & 0 & \dfrac{81}{\pi^2} \\[10pt]
+            \dfrac{324}{\pi^2} & 0 & -18 - \dfrac{648}{\pi^2} & \dfrac{27}{2} \\[10pt]
+            0 & \dfrac{81}{\pi^2} & \dfrac{27}{4} & -18 - \dfrac{162}{\pi^2}
+        \end{bmatrix}
+        \begin{bmatrix} u_{1,1} \\[8pt] u_{2,1} \\[8pt] u_{1,2} \\[8pt] u_{2,2} \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -\dfrac{324}{\pi^2} u_{1,0} \\[10pt]
+            -\dfrac{45}{4} u_{3,1} - \dfrac{81}{\pi^2} u_{2,0} \\[10pt]
+            -\dfrac{324}{\pi^2} u_{1,3} \\[10pt]
+            -\dfrac{45}{4} u_{3,2} - \dfrac{81}{\pi^2} u_{2,3}
+        \end{bmatrix}
+        =
+        \begin{bmatrix}
+            -\dfrac{36}{\pi^2} \\[10pt]
+            -\dfrac{45}{8} - \dfrac{36}{\pi^2} \\[10pt]
+            \dfrac{36}{\pi^2} \\[10pt]
+            \dfrac{45}{8} + \dfrac{36}{\pi^2}
+        \end{bmatrix}
+        \]
+
+        <p><strong>Step 4 — Solve the linear system:</strong> By angular anti-symmetry about \(\theta = \frac{\pi}{4}\), \(u_{1,2} = -u_{1,1}\) and \(u_{2,2} = -u_{2,1}\), reducing the system to two equations:</p>
+        \[
+        \left(18 + \frac{972}{\pi^2}\right) u_{1,1} - \frac{27}{2} u_{2,1} = \frac{36}{\pi^2}, \qquad -\frac{27}{4} u_{1,1} + \left(18 + \frac{243}{\pi^2}\right) u_{2,1} = \frac{45}{8} + \frac{36}{\pi^2}
+        \]
+        <p>Solving simultaneously yields:</p>
+        \[
+        u_{1,1} \approx 0.0576, \quad u_{2,1} \approx 0.2267, \quad u_{1,2} \approx -0.0576, \quad u_{2,2} \approx -0.2267
+        \]
+        <p>(Compare with the exact analytical solution \(u(r, \theta) = r^2\cos(2\theta)\): \(u\left(\frac{1}{3}, \frac{\pi}{6}\right) = \frac{1}{18} \approx 0.0556\) and \(u\left(\frac{2}{3}, \frac{\pi}{6}\right) = \frac{2}{9} \approx 0.2222\).)</p>
+
+        <p class="answer"><strong>Answer:</strong> \(u_{1,1} \approx 0.0576\), \(u_{2,1} \approx 0.2267\), \(u_{1,2} \approx -0.0576\), and \(u_{2,2} \approx -0.2267\).</p>
+        </div>
+        </details>
+        </div>
+
+        <hr>
+
+        <h3>2D LAPLACE EQUATION: METHOD OF SEPARATION OF VARIABLES</h3>
+
+        <p>For a rectangular domain \(0 < x < a\), \(0 < y < b\) with homogeneous Dirichlet conditions on three sides and a prescribed normal derivative (Neumann flux) on the fourth side, seeking a non-trivial product solution \(u(x, y) = X(x)Y(y) \not\equiv 0\) decouples the 2D Laplace equation into two second-order ordinary differential equations:</p>
+        \[
+        \frac{d^2 X}{dx^2} Y(y) + X(x)\frac{d^2 Y}{dy^2} = 0 \implies \frac{1}{X(x)}\frac{d^2 X}{dx^2} = -\frac{1}{Y(y)}\frac{d^2 Y}{dy^2} = \lambda
+        \]
+
+        <svg viewBox="0 0 480 230" xmlns="http://www.w3.org/2000/svg" style="max-width: 480px; width: 100%; height: auto; display: block; margin: 1.25rem auto; font-family: system-ui, -apple-system, sans-serif;">
+        <rect x="0" y="0" width="480" height="230" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Rectangle [105..325] x [45..180] -->
+        <rect x="105" y="45" width="220" height="135" fill="#dbeafe" fill-opacity="0.3" stroke="#0f172a" stroke-width="2.2"/>
+        <!-- Highlighted right Neumann boundary -->
+        <line x1="325" y1="45" x2="325" y2="180" stroke="#dc2626" stroke-width="3.2"/>
+        <!-- Interior grid lines -->
+        <line x1="105" y1="90" x2="325" y2="90" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4,3"/>
+        <line x1="105" y1="135" x2="325" y2="135" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4,3"/>
+        <!-- Boundary labels -->
+        <text x="215" y="34" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">y = b : u(x, b) = 0</text>
+        <text x="215" y="198" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">y = 0 : u(x, 0) = 0</text>
+        <text x="95" y="116" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">u(0, y) = 0</text>
+        <text x="336" y="108" text-anchor="start" font-size="11" font-weight="600" fill="#dc2626">x = a :</text>
+        <text x="336" y="125" text-anchor="start" font-size="11" font-weight="600" fill="#dc2626">∂u/∂x = T sin³(πy/b)</text>
+        <text x="215" y="116" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">∇²u = 0</text>
+        <text x="240" y="218" text-anchor="middle" font-size="12" fill="#475569">Rectangular Boundary-Value Domain [0, a] × [0, b] with Mixed B.C.s</text>
+        </svg>
+
+        <div class="problem">
+        <p class="problem-tag">Problem 2</p>
+        <p>Use the method of separation of variables to solve the 2D Laplace equation on the rectangle \(0 < x < a\), \(0 < y < b\):</p>
+        \[
+        \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0
+        \]
+        <p>subject to the boundary conditions:</p>
+        \[
+        u(0, y) = 0, \quad u(x, 0) = 0, \quad u(x, b) = 0, \quad \left.\frac{\partial u}{\partial x}\right|_{(a, y)} = T \sin^3\left(\frac{\pi y}{b}\right)
+        \]
+
+        <details class="solution">
+        <summary>Solution</summary>
+        <div class="solution-body">
+        <p><strong>Step 1 — Separate variables:</strong> Assume \(u(x, y) = X(x)Y(y) \not\equiv 0\). Computing \(\frac{\partial^2 u}{\partial x^2} = \frac{d^2 X}{dx^2}Y(y)\) and \(\frac{\partial^2 u}{\partial y^2} = X(x)\frac{d^2 Y}{dy^2}\) and substituting into the PDE gives:</p>
+        \[
+        \frac{d^2 X}{dx^2}Y(y) + X(x)\frac{d^2 Y}{dy^2} = 0 \implies \frac{1}{X(x)}\frac{d^2 X}{dx^2} = -\frac{1}{Y(y)}\frac{d^2 Y}{dy^2} = \lambda
+        \]
+        <p>This yields two decoupled ODEs with homogeneous boundary conditions along \(y = 0\), \(y = b\), and \(x = 0\):</p>
+        \[
+        \frac{d^2 Y}{dy^2} + \lambda Y(y) = 0, \quad Y(0) = 0, \quad Y(b) = 0 \qquad \text{and} \qquad \frac{d^2 X}{dx^2} - \lambda X(x) = 0, \quad X(0) = 0
+        \]
+
+        <p><strong>Step 2 — Solve the eigenvalue problem for \(Y(y)\):</strong> Non-trivial solutions occur only when \(\lambda > 0\). Setting \(\lambda = p^2\) (\(p > 0\)) gives \(Y(y) = c_1\cos(py) + c_2\sin(py)\). Applying \(Y(0) = 0 \implies c_1 = 0\) and \(Y(b) = 0 \implies \sin(pb) = 0\) gives:</p>
+        \[
+        p_n = \frac{n\pi}{b}, \qquad \lambda_n = \left(\frac{n\pi}{b}\right)^2, \qquad Y_n(y) = \sin\left(\frac{n\pi y}{b}\right), \quad n = 1, 2, 3, \dots
+        \]
+
+        <p><strong>Step 3 — Solve for \(X(x)\) and form the superposition series:</strong> For \(\lambda_n = \left(\frac{n\pi}{b}\right)^2\), \(X'' - \left(\frac{n\pi}{b}\right)^2 X = 0\) with \(X(0) = 0\) gives \(X_n(x) = \sinh\left(\frac{n\pi x}{b}\right)\). Summing over all modes:</p>
+        \[
+        u(x, y) = \sum_{n=1}^{\infty} A_n \sinh\left(\frac{n\pi x}{b}\right) \sin\left(\frac{n\pi y}{b}\right)
+        \]
+
+        <p><strong>Step 4 — Match the Neumann condition at \(x = a\):</strong> Differentiating with respect to \(x\) at \(x = a\) and using the triple-angle identity \(\sin^3\theta = \frac{3\sin\theta - \sin(3\theta)}{4}\):</p>
+        \[
+        \sum_{n=1}^{\infty} A_n \frac{n\pi}{b}\cosh\left(\frac{n\pi a}{b}\right)\sin\left(\frac{n\pi y}{b}\right) = T\sin^3\left(\frac{\pi y}{b}\right) = \frac{3T}{4}\sin\left(\frac{\pi y}{b}\right) - \frac{T}{4}\sin\left(\frac{3\pi y}{b}\right)
+        \]
+        <p>Equating coefficients of \(\sin\left(\frac{n\pi y}{b}\right)\) yields \(A_1 = \dfrac{3Tb}{4\pi\cosh(\pi a/b)}\), \(A_3 = -\dfrac{Tb}{12\pi\cosh(3\pi a/b)}\), and \(A_n = 0\) for all other \(n\).</p>
+
+        <p class="answer"><strong>Answer:</strong> \(u(x, y) = \dfrac{3Tb}{4\pi\cosh(\pi a/b)}\sinh\left(\frac{\pi x}{b}\right)\sin\left(\frac{\pi y}{b}\right) - \dfrac{Tb}{12\pi\cosh(3\pi a/b)}\sinh\left(\frac{3\pi x}{b}\right)\sin\left(\frac{3\pi y}{b}\right)\).</p>
+        </div>
+        </details>
+        </div>
+
+        <hr>
+    </div>
+</body>
